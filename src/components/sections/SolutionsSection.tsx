@@ -1,91 +1,136 @@
-
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Monitor, GraduationCap, BookOpen, Server } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ParallaxWrapper } from "@/components/ParallaxWrapper";
 
 const solutions = [
   {
-    title: "Advanced Offline CBT and LMS",
-    description: "A comprehensive platform to create, deliver, and manage educational content, track student progress, and foster interactive learning environments.",
-    image: "/media/lms.png",
-    dataAiHint: "LMS dashboard",
-    link: "#lms-details",
+    tag: "School Management",
+    title: "Prime School Portal",
+    description:
+      "Academic administration, communication, and parent access in one online system. Manage students, deliver results, track fees, and connect families — from one dashboard.",
+    image: "/media/Primeportal dashboard.png",
+    imageAlt: "Prime School Portal admin dashboard",
+    dataAiHint: "school admin portal",
+    link: "/solutions/prime-portal",
+    icon: <Monitor className="h-5 w-5" />,
+    highlights: ["Results & report cards", "Fee tracking & Paystack payments", "Parent portal & messaging", "Multi-branch support"],
   },
   {
-    title: "Comprehensive School Portal",
-    description: "An all-in-one solution to streamline administrative tasks, manage student data, facilitate communication, and improve overall school efficiency.",
-    image: "/media/sms.jpg",
-    dataAiHint: "admin panel",
-    link: "#management-software",
+    tag: "JAMB & WAEC Prep",
+    title: "Bravo CBT — UTME / SSCE",
+    description:
+      "A fully offline exam trainer for Nigerian SS students. 56,000+ verified JAMB and WAEC past questions, timed mock exams in real CBT format, instant scoring, and a wrong-answer notebook.",
+    image: "/media/bravo-exam.png",
+    imageAlt: "Bravo CBT UTME practice dashboard",
+    dataAiHint: "CBT exam software",
+    link: "/bravo",
+    icon: <GraduationCap className="h-5 w-5" />,
+    highlights: ["56,000+ JAMB & WAEC past questions", "Timed mocks — real CBT format", "Instant scores & explanations", "100% offline after activation"],
   },
   {
-    title: "Realtime Student Management (RSM)",
-    description: "An attendance system that allows students to sign in and out, sends notifications to parents to keep them in the loop, and tracks spending by replacing physical cash with a voucher system.",
-    image: "/media/attd.png",
-    dataAiHint: "student management dashboard",
-    link: "#rms",
+    tag: "Junior Classes",
+    title: "Bravo JSCE",
+    description:
+      "Focused CBT preparation for JSS students targeting the Junior School Certificate Examination. Timed mocks, subject drills, past questions, and instant scoring — no internet required.",
+    image: "/media/bravo-dashboard.png",
+    imageAlt: "Bravo JSCE exam practice",
+    dataAiHint: "junior school exam practice",
+    link: "/solutions/bravo-jsce",
+    icon: <BookOpen className="h-5 w-5" />,
+    highlights: ["JSCE / BECE past questions", "Timed mock exams", "Wrong-answer revision list", "100% offline after activation"],
   },
   {
-    title: "ExamVault",
-    description: "Teach without limits. Test without bias. Trusted exam integrity for true student performance.",
-    image: "/media/examv.png",
-    dataAiHint: "exam platform",
-    link: "#examvault"
+    tag: "School Exam Hall",
+    title: "Bravo Central",
+    description:
+      "An offline CBT server for school internal examinations. Runs on your school network — no internet needed to deliver exams to every student in the lab simultaneously.",
+    image: "/media/bravo central.png",
+    imageAlt: "Bravo Central offline CBT server interface",
+    dataAiHint: "school exam server",
+    link: "/solutions/bravo-central",
+    icon: <Server className="h-5 w-5" />,
+    highlights: ["No internet on exam day", "No install on student devices", "Simultaneous sittings", "Instant tamper-proof results"],
   },
 ];
 
 export function SolutionsSection() {
   return (
-    <section id="solutions" className="relative py-16 md:py-24 bg-background overflow-hidden">
-      <div className="container mx-auto px-4 md:px-6 relative z-10">
-        <div className="text-center mb-12 animate-in fade-in slide-in-from-top-8 duration-700 ease-out">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">Our Core Solutions</h2>
+    <section id="solutions" className="py-16 md:py-24 bg-background">
+      <div className="container mx-auto px-4 md:px-6">
+
+        {/* Header */}
+        <div className="text-center mb-14 animate-in fade-in slide-in-from-top-8 duration-700 ease-out">
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+            Our Core Solutions
+          </h2>
           <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Tailored software to meet the unique needs of primary and secondary schools in Nigeria.
+            Tailored software for primary and secondary schools in Nigeria.
           </p>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {solutions.map((solution, index) => (
-            <ParallaxWrapper 
-              key={solution.title}
-              offset={index % 2 === 0 ? 30 : -30} // Staggered parallax effect
-              className="h-full"
-            >
-              <Card 
-                className="overflow-hidden shadow-xl hover:shadow-2xl transition-shadow duration-300 flex flex-col h-full animate-in fade-in slide-in-from-bottom-12 duration-700 ease-out"
-                style={{ animationDelay: `${index * 200}ms` }}
-              >
-                <CardHeader className="p-6">
-                  <div className="flex items-start gap-4">
 
-                    <div>
-                      <CardTitle className="text-xl font-semibold">{solution.title}</CardTitle>
-                      <CardDescription className="mt-1 text-base text-muted-foreground leading-relaxed">{solution.description}</CardDescription>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent className="p-6 pt-0 flex-grow flex flex-col justify-between">
-                  <div className="mb-6 rounded-md overflow-hidden">
-                    <Image
-                      src={solution.image}
-                      alt={solution.title}
-                      width={400}
-                      height={300}
-                      className="w-full h-auto object-cover aspect-[4/3]"
-                      data-ai-hint={solution.dataAiHint}
-                    />
-                  </div>
-                  <Button asChild variant="default" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground mt-auto">
+        {/* Solution cards — alternating layout */}
+        <div className="space-y-6">
+          {solutions.map((solution, index) => (
+            <div
+              key={solution.title}
+              className="group grid md:grid-cols-2 gap-0 rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out"
+              style={{ animationDelay: `${index * 120}ms` }}
+            >
+              {/* Image — alternates left/right */}
+              <div className={`relative overflow-hidden bg-muted min-h-[260px] md:min-h-[320px] ${index % 2 === 1 ? "md:order-last" : ""}`}>
+                <Image
+                  src={solution.image}
+                  alt={solution.imageAlt}
+                  fill
+                  className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
+                  data-ai-hint={solution.dataAiHint}
+                />
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 to-transparent" />
+              </div>
+
+              {/* Content */}
+              <div className="flex flex-col justify-center p-8 md:p-10 bg-card">
+                {/* Tag + icon */}
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground border border-border rounded-full px-3 py-1">
+                    {solution.icon}
+                    {solution.tag}
+                  </span>
+                </div>
+
+                <h3 className="text-2xl font-extrabold text-foreground mb-3 leading-tight">
+                  {solution.title}
+                </h3>
+
+                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                  {solution.description}
+                </p>
+
+                {/* Highlights */}
+                <ul className="space-y-2 mb-8">
+                  {solution.highlights.map((h) => (
+                    <li key={h} className="flex items-center gap-2.5 text-sm text-foreground/75">
+                      <span className="h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+
+                <div>
+                  <Button
+                    asChild
+                    className="bg-foreground hover:bg-foreground/85 text-background font-semibold group/btn transition-all duration-200"
+                  >
                     <Link href={solution.link}>
-                      Learn More <ArrowRight className="ml-2 h-5 w-5" />
+                      Learn More
+                      <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
                     </Link>
                   </Button>
-                </CardContent>
-              </Card>
-            </ParallaxWrapper>
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       </div>

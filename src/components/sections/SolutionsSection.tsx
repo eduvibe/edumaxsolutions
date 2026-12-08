@@ -53,7 +53,7 @@ export function SolutionsSection() {
         {/* Header */}
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-            Our Core Solutions
+            Deployed Solutions
           </h2>
           <p className="mt-3 text-base text-muted-foreground max-w-xl mx-auto">
             Tailored software for primary and secondary schools in Nigeria.

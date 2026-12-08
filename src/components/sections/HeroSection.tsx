@@ -11,42 +11,50 @@ import { useState } from "react";
 
 const services = [
   {
-    icon: <Laptop className="h-6 w-6" />,
+    icon: Laptop,
     title: "Offline CBT & LMS",
     description: "Computer-based testing and learning management — no internet required after setup.",
     link: "/solutions/bravo-central",
   },
   {
-    icon: <Layout className="h-6 w-6" />,
+    icon: Layout,
     title: "School Websites",
     description: "Responsive, modern school websites that handle admissions and enquiries online.",
     link: "/#solutions",
   },
   {
-    icon: <GraduationCap className="h-6 w-6" />,
+    icon: GraduationCap,
     title: "School Portal",
-    description: "Results, fees, timetables and parent communication in one place.",
+    description: "Results, fees, timetables and parent communication — all in one place.",
     link: "/solutions/prime-portal",
   },
   {
-    icon: <CalendarDays className="h-6 w-6" />,
+    icon: CalendarDays,
     title: "Academics Planning",
     description: "Curriculum consulting by a certified Educational Administrator.",
     link: "/#solutions",
   },
 ];
 
-// Orbital radius and angles — scaled to fit any screen via viewBox
-const ANGLES = [270, 0, 90, 180]; // top, right, bottom, left
-const VB = 320; // viewBox size
-const CX = VB / 2;
-const R_OUTER = 128;
-const R_INNER = 90;
-const NODE_R = 22;
+// Orbital geometry — all in SVG viewBox units (500×500)
+const VB = 500;
+const CX = 250;
+const CY = 250;
+const ORBIT_R = 185;   // radius of the node ring
+const CENTER_R = 120;  // radius of the centre content circle
+const NODE_R = 28;     // radius of each service node button
+
+// Place 4 nodes: top, right, bottom, left
+const NODE_ANGLES_DEG = [270, 0, 90, 180];
+
+function degToRad(d: number) {
+  return (d * Math.PI) / 180;
+}
 
 export function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const active = services[activeIndex];
+  const ActiveIcon = active.icon;
 
   return (
     <section className="relative pt-20 md:pt-32 bg-gradient-to-br from-foreground/5 via-background to-background overflow-hidden">
@@ -62,6 +70,7 @@ export function HeroSection() {
       </ParallaxWrapper>
 
       <div className="container mx-auto px-4 md:px-6 relative z-10">
+
         {/* ── Hero headline + image ── */}
         <div className="grid md:grid-cols-2 gap-10 items-center mb-16">
           <div className="space-y-6 text-center md:text-left animate-in fade-in slide-in-from-bottom-10 duration-700 ease-out">
@@ -101,136 +110,213 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* ── Our Services — SVG orbital ── */}
+        {/* ── Our Services ── */}
         <div className="pb-12 md:pb-20">
-          <div className="text-center mb-8">
+          <div className="text-center mb-10">
             <span className="inline-block py-1 px-4 rounded-full bg-foreground/8 text-foreground text-sm font-semibold tracking-widest uppercase border border-foreground/15">
               Our Services
             </span>
           </div>
 
-          {/* Two-column on md+: orbit left, detail panel right */}
-          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12 justify-center">
-
-            {/* SVG orbit — scales via viewBox, max-width caps it */}
-            <div className="w-full max-w-[300px] md:max-w-[340px] shrink-0">
+          {/* Orbital — SVG scales via viewBox, capped width on desktop */}
+          <div className="flex justify-center">
+            <div className="relative w-full max-w-[340px] sm:max-w-[400px] md:max-w-[460px]">
               <svg
                 viewBox={`0 0 ${VB} ${VB}`}
                 className="w-full h-auto"
-                aria-label="Our services diagram"
+                style={{ overflow: "visible" }}
+                aria-label="EduMax services diagram"
               >
-                {/* Outer dashed ring */}
+                {/* ── Outer orbit ring — slow spin ── */}
                 <circle
-                  cx={CX} cy={CX} r={R_OUTER}
-                  stroke="currentColor" strokeOpacity="0.12" strokeWidth="1"
-                  strokeDasharray="6 8" fill="none"
+                  cx={CX} cy={CY} r={ORBIT_R}
+                  fill="none"
+                  stroke="currentColor" strokeOpacity="0.13" strokeWidth="1.5"
+                  strokeDasharray="8 10"
                   className="text-foreground"
-                  style={{ transformOrigin: `${CX}px ${CX}px`, animation: "edumax-spin 28s linear infinite" }}
+                  style={{
+                    transformOrigin: `${CX}px ${CY}px`,
+                    animation: "edumax-spin 30s linear infinite",
+                  }}
                 />
-                {/* Inner dashed ring */}
+
+                {/* ── Inner dashed ring — counter-spin ── */}
                 <circle
-                  cx={CX} cy={CX} r={R_INNER}
+                  cx={CX} cy={CY} r={ORBIT_R - 28}
+                  fill="none"
                   stroke="currentColor" strokeOpacity="0.07" strokeWidth="1"
-                  strokeDasharray="4 10" fill="none"
+                  strokeDasharray="4 12"
                   className="text-foreground"
-                  style={{ transformOrigin: `${CX}px ${CX}px`, animation: "edumax-spin-reverse 20s linear infinite" }}
+                  style={{
+                    transformOrigin: `${CX}px ${CY}px`,
+                    animation: "edumax-spin-reverse 22s linear infinite",
+                  }}
                 />
-                {/* Spokes */}
-                {ANGLES.map((deg, i) => {
-                  const rad = (deg * Math.PI) / 180;
+
+                {/* ── Spoke lines from centre to each node ── */}
+                {NODE_ANGLES_DEG.map((deg, i) => {
+                  const rad = degToRad(deg);
                   return (
                     <line
-                      key={i}
-                      x1={CX} y1={CX}
-                      x2={CX + R_OUTER * Math.cos(rad)}
-                      y2={CX + R_OUTER * Math.sin(rad)}
+                      key={`spoke-${i}`}
+                      x1={CX} y1={CY}
+                      x2={CX + ORBIT_R * Math.cos(rad)}
+                      y2={CY + ORBIT_R * Math.sin(rad)}
                       stroke="currentColor"
-                      strokeOpacity={i === activeIndex ? 0.3 : 0.07}
-                      strokeWidth="1" strokeDasharray="3 5"
+                      strokeOpacity={i === activeIndex ? 0.35 : 0.08}
+                      strokeWidth="1"
+                      strokeDasharray="4 6"
                       className="text-foreground transition-all duration-500"
                     />
                   );
                 })}
-                {/* Centre circle background */}
-                <circle cx={CX} cy={CX} r={R_INNER - 8} fill="white" fillOpacity="0.03" stroke="currentColor" strokeOpacity="0.08" strokeWidth="1" />
 
-                {/* Orbit nodes */}
+                {/* ── Centre content circle ── */}
+                {/* Shadow/glow ring */}
+                <circle
+                  cx={CX} cy={CY} r={CENTER_R + 4}
+                  fill="none"
+                  stroke="currentColor" strokeOpacity="0.06" strokeWidth="8"
+                  className="text-foreground"
+                />
+                {/* White fill circle */}
+                <circle
+                  cx={CX} cy={CY} r={CENTER_R}
+                  fill="white"
+                  stroke="currentColor" strokeOpacity="0.1" strokeWidth="1.5"
+                  className="text-foreground"
+                  style={{ filter: "drop-shadow(0 4px 24px rgba(0,0,0,0.10))" }}
+                />
+
+                {/* ── Orbit node buttons ── */}
                 {services.map((svc, i) => {
-                  const deg = ANGLES[i];
-                  const rad = (deg * Math.PI) / 180;
-                  const nx = CX + R_OUTER * Math.cos(rad);
-                  const ny = CX + R_OUTER * Math.sin(rad);
+                  const deg = NODE_ANGLES_DEG[i];
+                  const rad = degToRad(deg);
+                  const nx = CX + ORBIT_R * Math.cos(rad);
+                  const ny = CY + ORBIT_R * Math.sin(rad);
                   const isActive = i === activeIndex;
+                  const Icon = svc.icon;
+
                   return (
-                    <g key={i} style={{ cursor: "pointer" }} onClick={() => setActiveIndex(i)} role="button" aria-label={svc.title}>
-                      {/* Pulse on active */}
+                    <g
+                      key={`node-${i}`}
+                      onClick={() => setActiveIndex(i)}
+                      style={{ cursor: "pointer" }}
+                      role="button"
+                      aria-label={svc.title}
+                      aria-pressed={isActive}
+                    >
+                      {/* Pulse ring on active */}
                       {isActive && (
-                        <circle cx={nx} cy={ny} r={NODE_R + 6} fill="currentColor" fillOpacity="0.06" className="text-foreground animate-ping" style={{ animationDuration: "2s" }} />
+                        <circle
+                          cx={nx} cy={ny} r={NODE_R + 10}
+                          fill="currentColor" fillOpacity="0.07"
+                          className="text-foreground"
+                          style={{ animation: "edumax-pulse 2s ease-out infinite" }}
+                        />
                       )}
+                      {/* Node circle */}
                       <circle
                         cx={nx} cy={ny} r={NODE_R}
-                        fill={isActive ? "currentColor" : "white"}
-                        fillOpacity={isActive ? 1 : 0.9}
+                        fill={isActive ? "rgb(10 10 10)" : "white"}
                         stroke="currentColor"
-                        strokeOpacity={isActive ? 1 : 0.2}
-                        strokeWidth="1.5"
+                        strokeOpacity={isActive ? 1 : 0.18}
+                        strokeWidth={isActive ? 2 : 1.5}
                         className="text-foreground transition-all duration-300"
+                        style={{ filter: isActive ? "drop-shadow(0 2px 8px rgba(0,0,0,0.25))" : undefined }}
                       />
+                      {/* Node icon — rendered as foreignObject for Lucide */}
+                      <foreignObject
+                        x={nx - NODE_R + 8}
+                        y={ny - NODE_R + 8}
+                        width={(NODE_R - 8) * 2}
+                        height={(NODE_R - 8) * 2}
+                        style={{ pointerEvents: "none" }}
+                      >
+                        {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+                        {/* foreignObject requires xmlns on the inner html element in some renderers */}
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Icon
+                            className="transition-colors duration-300"
+                            style={{
+                              width: 20,
+                              height: 20,
+                              color: isActive ? "white" : "rgb(60 60 60)",
+                            }}
+                          />
+                        </div>
+                      </foreignObject>
+
+                      {/* Node label — positioned outside the ring */}
+                      {(() => {
+                        const PAD = 14;
+                        let tx = nx;
+                        let ty = ny;
+                        let anchor = "middle";
+                        if (deg === 270) { ty = ny - NODE_R - PAD; anchor = "middle"; }
+                        if (deg === 90)  { ty = ny + NODE_R + PAD + 10; anchor = "middle"; }
+                        if (deg === 0)   { tx = nx + NODE_R + PAD; ty = ny + 5; anchor = "start"; }
+                        if (deg === 180) { tx = nx - NODE_R - PAD; ty = ny + 5; anchor = "end"; }
+                        return (
+                          <text
+                            x={tx} y={ty}
+                            textAnchor={anchor as "middle" | "start" | "end"}
+                            fontSize="13"
+                            fontWeight={isActive ? "700" : "500"}
+                            fill="currentColor"
+                            fillOpacity={isActive ? 0.9 : 0.5}
+                            className="text-foreground transition-all duration-300 select-none"
+                          >
+                            {svc.title}
+                          </text>
+                        );
+                      })()}
                     </g>
                   );
                 })}
-
-                {/* Centre EduMax logo mark (simple E) */}
-                <text
-                  x={CX} y={CX + 6}
-                  textAnchor="middle"
-                  fontSize="18"
-                  fontWeight="800"
-                  fill="currentColor"
-                  fillOpacity="0.15"
-                  className="text-foreground select-none"
-                >
-                  E
-                </text>
               </svg>
-            </div>
 
-            {/* Active service detail card */}
-            <div className="w-full max-w-sm">
-              {services.map((svc, i) => (
-                <button
-                  key={i}
-                  onClick={() => setActiveIndex(i)}
-                  className={`w-full text-left flex items-start gap-4 px-5 py-4 rounded-xl border transition-all duration-300 mb-2 last:mb-0 ${
-                    i === activeIndex
-                      ? "bg-foreground text-background border-foreground shadow-lg"
-                      : "bg-card border-border hover:border-foreground/30 hover:bg-muted/40"
-                  }`}
+              {/* ── Centre content — absolutely positioned over SVG centre ── */}
+              {/* We use a positioned div overlay instead of foreignObject for better rendering */}
+              <div
+                className="absolute flex flex-col items-center justify-center text-center px-3 pointer-events-none"
+                style={{
+                  // Centre the div over the SVG circle.
+                  // SVG viewBox is 500×500, centre at 250,250, circle r=120.
+                  // As a percentage of rendered SVG width:
+                  left: `${((CX - CENTER_R) / VB) * 100}%`,
+                  top:  `${((CY - CENTER_R) / VB) * 100}%`,
+                  width:  `${(CENTER_R * 2 / VB) * 100}%`,
+                  height: `${(CENTER_R * 2 / VB) * 100}%`,
+                }}
+              >
+                {/* Icon badge */}
+                <div
+                  className="rounded-full bg-foreground text-background flex items-center justify-center mb-2 transition-all duration-300"
+                  style={{ width: "28%", height: "28%", minWidth: 28, minHeight: 28 }}
                 >
-                  <span className={`mt-0.5 p-2 rounded-lg shrink-0 ${i === activeIndex ? "bg-background/15" : "bg-foreground/8"}`}>
-                    <span className={i === activeIndex ? "text-background" : "text-foreground"}>
-                      {svc.icon}
-                    </span>
-                  </span>
-                  <div className="min-w-0">
-                    <p className={`text-sm font-bold leading-snug ${i === activeIndex ? "text-background" : "text-foreground"}`}>
-                      {svc.title}
-                    </p>
-                    <p className={`text-xs leading-relaxed mt-0.5 line-clamp-2 ${i === activeIndex ? "text-background/70" : "text-muted-foreground"}`}>
-                      {svc.description}
-                    </p>
-                    {i === activeIndex && (
-                      <Link
-                        href={svc.link}
-                        className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-background/80 underline underline-offset-2 hover:text-background transition-colors"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        Learn more <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    )}
-                  </div>
-                </button>
-              ))}
+                  <ActiveIcon style={{ width: "55%", height: "55%" }} />
+                </div>
+
+                {/* Title */}
+                <p className="font-bold text-foreground leading-tight transition-all duration-300" style={{ fontSize: "clamp(9px, 2.5vw, 13px)" }}>
+                  {active.title}
+                </p>
+
+                {/* Description */}
+                <p className="text-muted-foreground leading-snug mt-1 transition-all duration-300" style={{ fontSize: "clamp(7px, 1.8vw, 10px)" }}>
+                  {active.description}
+                </p>
+
+                {/* Link */}
+                <a
+                  href={active.link}
+                  className="mt-1 font-semibold text-foreground underline underline-offset-2 hover:opacity-70 transition-opacity pointer-events-auto"
+                  style={{ fontSize: "clamp(7px, 1.8vw, 10px)" }}
+                >
+                  Learn more →
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -244,6 +330,10 @@ export function HeroSection() {
         @keyframes edumax-spin-reverse {
           from { transform: rotate(0deg); }
           to   { transform: rotate(-360deg); }
+        }
+        @keyframes edumax-pulse {
+          0%   { transform: scale(1);   opacity: 0.7; }
+          100% { transform: scale(1.6); opacity: 0; }
         }
       `}</style>
     </section>

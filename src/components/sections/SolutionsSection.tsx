@@ -8,7 +8,7 @@ const solutions = [
     title: "Prime School Portal",
     description:
       "Academic administration, results, fees, and parent communication in one online system. Supports one campus or multiple branches.",
-    image: "/media/Primeportal dashboard.png",
+    image: "/media/primeportal-dashboard.png",
     imageAlt: "Prime School Portal admin dashboard",
     link: "/solutions/prime-portal",
     icon: <Monitor className="h-4 w-4" />,
@@ -38,7 +38,7 @@ const solutions = [
     title: "Bravo Central",
     description:
       "An offline CBT server for school internal exams. Runs on your school network — no internet needed, no install on student devices.",
-    image: "/media/bravo central.png",
+    image: "/media/bravo-central.png",
     imageAlt: "Bravo Central offline CBT server",
     link: "/solutions/bravo-central",
     icon: <Server className="h-4 w-4" />,

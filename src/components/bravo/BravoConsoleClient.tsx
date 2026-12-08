@@ -148,7 +148,7 @@ export function BravoConsoleClient() {
     }
     if (repRes?.ok) setReports(((await repRes.json()) as { reports: ReportRow[] }).reports);
     if (staffRes?.ok) setStaff(((await staffRes.json()) as { staff: StaffRow[] }).staff);
-  }, [authedFetch, reportStatus, me, can]);
+  }, [authedFetch, reportStatus, me, can, resultsEventId]);
 
   async function signIn() {
     const token = tokenInput.trim();

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Wifi, WifiOff } from "lucide-react";
+import { ArrowRight, WifiOff } from "lucide-react";
 import { FloatingDecor } from "@/components/FloatingDecor";
 import { ParallaxWrapper } from "@/components/ParallaxWrapper";
 import { RequestDemoModal } from "@/components/RequestDemoModal";

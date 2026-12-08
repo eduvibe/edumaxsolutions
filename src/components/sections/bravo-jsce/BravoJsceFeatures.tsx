@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const capabilities = [
   {
     number: "01",
@@ -69,9 +71,9 @@ export function BravoJsceFeatures() {
           <p className="text-sm text-muted-foreground leading-relaxed">
             Bravo JSCE is purpose-built for JSS students targeting the Junior School Certificate
             Examination. If your students are preparing for JAMB UTME or WAEC SSCE, see{" "}
-            <a href="/bravo" className="underline underline-offset-2 text-foreground hover:opacity-70 transition-opacity">
+            <Link href="/bravo" className="underline underline-offset-2 text-foreground hover:opacity-70 transition-opacity">
               Bravo CBT for UTME/SSCE
-            </a>
+            </Link>
             {" "}— it covers over 56,000 verified past questions across both exams.
           </p>
         </aside>

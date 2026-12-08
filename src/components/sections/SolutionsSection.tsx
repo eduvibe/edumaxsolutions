@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { ArrowRight, Monitor, GraduationCap, BookOpen, Server } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,49 +7,41 @@ const solutions = [
     tag: "School Management",
     title: "Prime School Portal",
     description:
-      "Academic administration, communication, and parent access in one online system. Manage students, deliver results, track fees, and connect families — from one dashboard.",
+      "Academic administration, results, fees, and parent communication in one online system. Supports one campus or multiple branches.",
     image: "/media/Primeportal dashboard.png",
     imageAlt: "Prime School Portal admin dashboard",
-    dataAiHint: "school admin portal",
     link: "/solutions/prime-portal",
-    icon: <Monitor className="h-5 w-5" />,
-    highlights: ["Results & report cards", "Fee tracking & Paystack payments", "Parent portal & messaging", "Multi-branch support"],
+    icon: <Monitor className="h-4 w-4" />,
   },
   {
     tag: "JAMB & WAEC Prep",
     title: "Bravo CBT — UTME / SSCE",
     description:
-      "A fully offline exam trainer for Nigerian SS students. 56,000+ verified JAMB and WAEC past questions, timed mock exams in real CBT format, instant scoring, and a wrong-answer notebook.",
+      "56,000+ verified JAMB and WAEC past questions. Timed mock exams in real CBT format, instant scoring, and a wrong-answer notebook — 100% offline.",
     image: "/media/bravo-exam.png",
     imageAlt: "Bravo CBT UTME practice dashboard",
-    dataAiHint: "CBT exam software",
     link: "/bravo",
-    icon: <GraduationCap className="h-5 w-5" />,
-    highlights: ["56,000+ JAMB & WAEC past questions", "Timed mocks — real CBT format", "Instant scores & explanations", "100% offline after activation"],
+    icon: <GraduationCap className="h-4 w-4" />,
   },
   {
     tag: "Junior Classes",
     title: "Bravo JSCE",
     description:
-      "Focused CBT preparation for JSS students targeting the Junior School Certificate Examination. Timed mocks, subject drills, past questions, and instant scoring — no internet required.",
+      "Focused CBT preparation for JSS students targeting the Junior School Certificate Examination. Timed mocks, subject drills, instant scores — no internet required.",
     image: "/media/bravo-dashboard.png",
     imageAlt: "Bravo JSCE exam practice",
-    dataAiHint: "junior school exam practice",
     link: "/solutions/bravo-jsce",
-    icon: <BookOpen className="h-5 w-5" />,
-    highlights: ["JSCE / BECE past questions", "Timed mock exams", "Wrong-answer revision list", "100% offline after activation"],
+    icon: <BookOpen className="h-4 w-4" />,
   },
   {
     tag: "School Exam Hall",
     title: "Bravo Central",
     description:
-      "An offline CBT server for school internal examinations. Runs on your school network — no internet needed to deliver exams to every student in the lab simultaneously.",
+      "An offline CBT server for school internal exams. Runs on your school network — no internet needed, no install on student devices.",
     image: "/media/bravo central.png",
-    imageAlt: "Bravo Central offline CBT server interface",
-    dataAiHint: "school exam server",
+    imageAlt: "Bravo Central offline CBT server",
     link: "/solutions/bravo-central",
-    icon: <Server className="h-5 w-5" />,
-    highlights: ["No internet on exam day", "No install on student devices", "Simultaneous sittings", "Instant tamper-proof results"],
+    icon: <Server className="h-4 w-4" />,
   },
 ];
 
@@ -60,77 +51,58 @@ export function SolutionsSection() {
       <div className="container mx-auto px-4 md:px-6">
 
         {/* Header */}
-        <div className="text-center mb-14 animate-in fade-in slide-in-from-top-8 duration-700 ease-out">
+        <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
             Our Core Solutions
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="mt-3 text-base text-muted-foreground max-w-xl mx-auto">
             Tailored software for primary and secondary schools in Nigeria.
           </p>
         </div>
 
-        {/* Solution cards — alternating layout */}
-        <div className="space-y-6">
+        {/* 2×2 card grid */}
+        <div className="grid sm:grid-cols-2 gap-6">
           {solutions.map((solution, index) => (
-            <div
+            <Link
               key={solution.title}
-              className="group grid md:grid-cols-2 gap-0 rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-lg transition-shadow duration-300 animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out"
-              style={{ animationDelay: `${index * 120}ms` }}
+              href={solution.link}
+              className="group flex flex-col rounded-2xl border border-border bg-card overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+              style={{ animationDelay: `${index * 100}ms` }}
             >
-              {/* Image — alternates left/right */}
-              <div className={`relative overflow-hidden bg-muted min-h-[260px] md:min-h-[320px] ${index % 2 === 1 ? "md:order-last" : ""}`}>
+              {/* Screenshot — fixed aspect ratio, contained */}
+              <div className="relative w-full overflow-hidden bg-muted" style={{ aspectRatio: "16/9" }}>
                 <Image
                   src={solution.image}
                   alt={solution.imageAlt}
                   fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 600px"
                   className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
-                  data-ai-hint={solution.dataAiHint}
                 />
-                {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-foreground/30 to-transparent" />
+                {/* Subtle bottom fade so content reads cleanly */}
+                <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-card to-transparent" />
               </div>
 
-              {/* Content */}
-              <div className="flex flex-col justify-center p-8 md:p-10 bg-card">
-                {/* Tag + icon */}
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground border border-border rounded-full px-3 py-1">
-                    {solution.icon}
-                    {solution.tag}
-                  </span>
-                </div>
+              {/* Text content */}
+              <div className="flex flex-col flex-1 p-5">
+                {/* Tag */}
+                <span className="inline-flex items-center gap-1.5 self-start text-xs font-semibold uppercase tracking-widest text-muted-foreground border border-border rounded-full px-2.5 py-0.5 mb-3">
+                  {solution.icon}
+                  {solution.tag}
+                </span>
 
-                <h3 className="text-2xl font-extrabold text-foreground mb-3 leading-tight">
+                <h3 className="text-lg font-extrabold text-foreground mb-2 leading-snug">
                   {solution.title}
                 </h3>
 
-                <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                <p className="text-sm text-muted-foreground leading-relaxed flex-1">
                   {solution.description}
                 </p>
 
-                {/* Highlights */}
-                <ul className="space-y-2 mb-8">
-                  {solution.highlights.map((h) => (
-                    <li key={h} className="flex items-center gap-2.5 text-sm text-foreground/75">
-                      <span className="h-1.5 w-1.5 rounded-full bg-foreground/40 shrink-0" />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-
-                <div>
-                  <Button
-                    asChild
-                    className="bg-foreground hover:bg-foreground/85 text-background font-semibold group/btn transition-all duration-200"
-                  >
-                    <Link href={solution.link}>
-                      Learn More
-                      <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
-                    </Link>
-                  </Button>
-                </div>
+                <span className="inline-flex items-center gap-1 mt-4 text-sm font-semibold text-foreground group-hover:gap-2 transition-all duration-200">
+                  Learn More <ArrowRight className="h-4 w-4" />
+                </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

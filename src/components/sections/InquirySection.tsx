@@ -1,51 +1,37 @@
-
-import { InquiryForm } from "@/components/InquiryForm";
-import { Mail, Phone } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { RequestDemoModal } from "@/components/RequestDemoModal";
+import { MessageCircle } from "lucide-react";
 
 export function InquirySection() {
   return (
-    <section id="contact" className="py-16 md:py-24 bg-background">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12 animate-in fade-in slide-in-from-top-8 duration-700 ease-out">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-              Get in Touch or Request a Demo
-            </h2>
-            <p className="mt-4 text-lg text-muted-foreground">
-              We&apos;re here to help you find the perfect solution for your school. Fill out the form below, or email us, and we&apos;ll contact you shortly.
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-12 items-start animate-in fade-in slide-in-from-bottom-12 duration-700 ease-out delay-200">
-            <div className="space-y-6">
-                <h3 className="text-xl font-semibold text-primary">Contact Information</h3>
-                <p className="text-muted-foreground">
-                Feel free to reach out to us directly via email for any inquiries or demo requests.
-                </p>
-                <div className="space-y-3">
-                    <div className="flex items-start gap-3">
-                        <Phone className="h-5 w-5 text-primary mt-1"/>
-                        <div className="flex flex-col">
-                            <a href="tel:+2348059403939" className="text-foreground hover:text-primary transition-colors">+234 805 940 3939</a>
-                            <a href="tel:+2348067819642" className="text-foreground hover:text-primary transition-colors">+234 806 781 9642</a>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <Mail className="h-5 w-5 text-primary"/>
-                        <a href="mailto:info@edumaxsolutions.com.ng" className="text-foreground hover:text-primary transition-colors">info@edumaxsolutions.com.ng</a>
-                    </div>
-                </div>
-                 <h3 className="text-xl font-semibold text-primary mt-8">Our Office</h3>
-                 <p className="text-muted-foreground">
-                    No 1 Liberty Estate, Greenroof Bus/Stop Magboro,<br/>
-                    Ogun State Nigeria
-                 </p>
-            </div>
-            <div>
-                 <InquiryForm />
-            </div>
-          </div>
+    <section id="contact" className="py-20 md:py-28 bg-foreground">
+      <div className="container mx-auto px-4 md:px-6 text-center">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-background/50 mb-5">
+          Let&apos;s talk
+        </p>
+        <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-background leading-tight max-w-2xl mx-auto">
+          Ready to transform your school?
+        </h2>
+        <p className="mt-5 text-base text-background/60 max-w-lg mx-auto leading-relaxed">
+          Tell us about your school and we&apos;ll find the right solution together. Takes less than two minutes.
+        </p>
+        <div className="mt-10">
+          <RequestDemoModal>
+            <Button
+              size="lg"
+              className="bg-background text-foreground hover:bg-background/90 font-bold px-10 py-6 text-base shadow-xl hover:scale-[1.03] transition-all duration-200"
+            >
+              <MessageCircle className="mr-2 h-5 w-5" />
+              Get in Touch
+            </Button>
+          </RequestDemoModal>
         </div>
+        <p className="mt-6 text-sm text-background/35">
+          Or email us directly at{" "}
+          <a href="mailto:info@edumaxsolutions.com.ng" className="text-background/60 underline underline-offset-2 hover:text-background transition-colors">
+            info@edumaxsolutions.com.ng
+          </a>
+        </p>
       </div>
     </section>
   );

@@ -12,34 +12,36 @@ type RevealOnScrollProps = {
   direction?: "up" | "down" | "left" | "right" | "zoom" | "none";
   delayMs?: number;
   durationMs?: number;
-  smooth?: boolean;
 };
 
 export function RevealOnScroll({
   children,
   className,
   once = true,
-  rootMargin = "0px 0px -6% 0px",
-  threshold = 0.1,
+  rootMargin = "0px 0px -8% 0px",
+  threshold = 0.08,
   direction = "up",
   delayMs = 0,
-  durationMs = 600,
-  smooth = false,
+  durationMs = 650,
 }: RevealOnScrollProps) {
   const ref = React.useRef<HTMLDivElement | null>(null);
+  // mounted: false on server, true after hydration — prevents invisible SSR flash
+  const [mounted, setMounted] = React.useState(false);
   const [isVisible, setIsVisible] = React.useState(false);
 
   React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  React.useEffect(() => {
+    if (!mounted) return;
     const el = ref.current;
     if (!el) return;
 
-    // Respect reduced-motion preference
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setIsVisible(true);
       return;
     }
-
-    if (isVisible && once) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -55,19 +57,29 @@ export function RevealOnScroll({
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [isVisible, once, rootMargin, threshold]);
+  }, [mounted, once, rootMargin, threshold]);
 
-  // Smaller initial offsets for subtlety
-  const initialTransform: Record<string, string> = {
-    up:    "translateY(24px)",
-    down:  "translateY(-24px)",
-    left:  "translateX(24px)",
-    right: "translateX(-24px)",
-    zoom:  "scale(0.96)",
+  const E = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+  const hiddenTransform: Record<string, string> = {
+    up:    "translateY(32px)",
+    down:  "translateY(-32px)",
+    left:  "translateX(32px)",
+    right: "translateX(-32px)",
+    zoom:  "scale(0.95)",
     none:  "none",
   };
 
-  const easing = smooth ? "cubic-bezier(0.25, 0.46, 0.45, 0.94)" : "cubic-bezier(0.16, 1, 0.3, 1)";
+  const visibleTransform = direction === "zoom" ? "scale(1)" : "translateY(0) translateX(0)";
+
+  // Before hydration: render normally, no animation
+  if (!mounted) {
+    return (
+      <div ref={ref} className={cn(className)}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -75,8 +87,8 @@ export function RevealOnScroll({
       className={cn("will-change-transform", className)}
       style={{
         opacity: isVisible ? 1 : 0,
-        transform: isVisible ? (direction === "zoom" ? "scale(1)" : "translate(0,0)") : initialTransform[direction],
-        transition: `opacity ${durationMs}ms ${easing} ${delayMs}ms, transform ${durationMs}ms ${easing} ${delayMs}ms`,
+        transform: isVisible ? visibleTransform : hiddenTransform[direction],
+        transition: `opacity ${durationMs}ms ${E} ${delayMs}ms, transform ${durationMs}ms ${E} ${delayMs}ms`,
       }}
     >
       {children}

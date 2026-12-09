@@ -80,37 +80,37 @@ export function Header() {
                     {/* Active underline */}
                     {solutionsActive && <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-foreground rounded-full" />}
 
-                    {/* Mega-menu panel */}
+                    {/* Mega-menu panel — full width, anchored to header bottom */}
                     {megaOpen && (
-                      <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 w-max min-w-[520px]">
-                        <div className="rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
-                          {/* Top band */}
-                          <div className="px-6 py-4 border-b border-border bg-muted/40">
-                            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Our Solutions</p>
-                          </div>
-                          {/* Grid of solutions */}
-                          <div className="grid grid-cols-2 gap-px bg-border">
-                            {SOLUTION_LINKS.map((s) => (
-                              <Link
-                                key={s.href}
-                                href={s.href}
-                                onClick={() => setMegaOpen(false)}
-                                className={cn(
-                                  "flex flex-col gap-1 px-5 py-5 bg-card hover:bg-muted/50 transition-colors group",
-                                  pathname === s.href && "bg-muted/40"
-                                )}
-                              >
-                                <span className="text-sm font-bold text-foreground group-hover:text-foreground leading-snug">{s.label}</span>
-                                <span className="text-xs text-muted-foreground leading-relaxed">{s.description}</span>
-                              </Link>
-                            ))}
-                          </div>
-                          {/* Footer row */}
-                          <div className="px-6 py-3 border-t border-border bg-muted/20 flex items-center justify-between">
-                            <span className="text-xs text-muted-foreground">Tailored software for Nigerian schools</span>
-                            <Link href="/#solutions" onClick={() => setMegaOpen(false)} className="text-xs font-semibold text-foreground underline underline-offset-2 hover:opacity-70 transition-opacity">
-                              View all →
-                            </Link>
+                      <div
+                        className="fixed left-0 right-0 pt-0"
+                        style={{ top: "80px" }}
+                        onMouseEnter={() => { if (closeTimer.current) clearTimeout(closeTimer.current); setMegaOpen(true); }}
+                        onMouseLeave={() => { closeTimer.current = setTimeout(() => setMegaOpen(false), 180); }}
+                      >
+                        <div className="border-b border-border bg-card shadow-lg">
+                          <div className="container mx-auto px-4 md:px-6">
+                            {/* Single row — 4 items */}
+                            <div className="flex items-stretch divide-x divide-border">
+                              {SOLUTION_LINKS.map((s) => (
+                                <Link
+                                  key={s.href}
+                                  href={s.href}
+                                  onClick={() => setMegaOpen(false)}
+                                  className={cn(
+                                    "flex flex-col gap-1 flex-1 px-6 py-6 hover:bg-muted/50 transition-colors group",
+                                    pathname === s.href && "bg-muted/40"
+                                  )}
+                                >
+                                  <span className="text-sm font-bold text-foreground leading-snug group-hover:underline underline-offset-2">
+                                    {s.label}
+                                  </span>
+                                  <span className="text-xs text-muted-foreground leading-relaxed">
+                                    {s.description}
+                                  </span>
+                                </Link>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>

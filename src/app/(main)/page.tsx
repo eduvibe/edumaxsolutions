@@ -17,6 +17,12 @@ export default function HomePage() {
         <Separator />
       </RevealOnScroll>
       <RevealOnScroll>
+        <InquirySection />
+      </RevealOnScroll>
+      <RevealOnScroll className="my-8 md:my-12">
+        <Separator />
+      </RevealOnScroll>
+      <RevealOnScroll>
         <FaqSection />
       </RevealOnScroll>
       <RevealOnScroll className="my-8 md:my-12">
@@ -24,12 +30,6 @@ export default function HomePage() {
       </RevealOnScroll>
       <RevealOnScroll>
         <FounderProfileSection />
-      </RevealOnScroll>
-      <RevealOnScroll className="my-8 md:my-12">
-        <Separator />
-      </RevealOnScroll>
-      <RevealOnScroll>
-        <InquirySection />
       </RevealOnScroll>
     </>
   );

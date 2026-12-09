@@ -16,12 +16,9 @@ function useInView() {
     }
     const obs = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
-          setInView(true);
-          obs.disconnect();
-        }
+        if (e.isIntersecting) { setInView(true); obs.disconnect(); }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -33,95 +30,100 @@ export function FounderProfileSection() {
   const { ref, inView } = useInView();
 
   return (
-    <section
-      id="founder"
-      className="relative overflow-hidden bg-background"
-      ref={ref}
-    >
-      <div className="grid md:grid-cols-[1fr_1.4fr] min-h-[520px] md:min-h-[600px]">
+    <section id="founder" className="relative py-16 md:py-24 overflow-hidden" ref={ref}>
 
-        {/* Left dark panel */}
+      {/* Dark background strip — left ~40%, full height */}
+      <div
+        className={cn(
+          "absolute top-0 left-0 bottom-0 w-[38%] bg-foreground hidden md:block transition-opacity duration-700",
+          inView ? "opacity-100" : "opacity-0"
+        )}
+      />
+
+      <div className="container mx-auto px-4 md:px-6 relative">
+
+        {/* White card — sits over the dark strip, offset left */}
         <div
           className={cn(
-            "hidden md:block bg-foreground transition-all duration-1000 ease-out",
-            inView ? "opacity-100" : "opacity-0"
+            "relative bg-background shadow-2xl rounded-sm overflow-hidden transition-all duration-700 ease-out",
+            inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           )}
-        />
+          style={{ transitionDelay: "100ms" }}
+        >
+          <div className="grid md:grid-cols-[380px_1fr] min-h-[480px]">
 
-        {/* Photo — bleeds across both columns */}
-        <div className="relative md:absolute md:left-0 md:top-0 md:bottom-0 md:w-[52%] overflow-hidden">
-          <div
-            className={cn(
-              "relative w-full h-72 md:h-full transition-all duration-1000 ease-out",
-              inView ? "opacity-100 scale-100" : "opacity-0 scale-105"
-            )}
-          >
-            <Image
-              src="/media/ceoedumax.png"
-              alt="Okolo Uchenna Maxwell"
-              fill
-              sizes="(max-width: 768px) 100vw, 52vw"
-              className="object-cover object-top"
-              priority
-            />
-          </div>
-        </div>
-
-        {/* Right content */}
-        <div className="relative flex flex-col justify-center px-6 py-14 md:pl-16 md:pr-12 md:py-20 bg-background">
-
-          {/* Giant name — overlaps photo on desktop */}
-          <div
-            className={cn(
-              "md:absolute md:left-[30%] md:top-1/2 md:-translate-y-1/2 md:w-[90%] z-10 mb-6 md:mb-0",
-              "transition-all duration-700 ease-out",
-              inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-            )}
-            style={{ transitionDelay: inView ? "200ms" : "0ms" }}
-          >
-            <h2
-              className="font-black uppercase leading-none tracking-tight text-foreground"
-              style={{ fontSize: "clamp(3rem, 8vw, 7rem)" }}
-            >
-              OKOLO
-            </h2>
-            <h2
-              className="font-black uppercase leading-none tracking-tight text-foreground"
-              style={{ fontSize: "clamp(3rem, 8vw, 7rem)" }}
-            >
-              UCHENNA
-            </h2>
-          </div>
-
-          {/* Bio block — bottom right, small text like reference */}
-          <div
-            className={cn(
-              "md:mt-auto md:self-end md:max-w-[220px] space-y-4",
-              "transition-all duration-700 ease-out",
-              inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-            )}
-            style={{ transitionDelay: inView ? "450ms" : "0ms" }}
-          >
-            <p className="text-xs text-foreground leading-relaxed">
-              <span className="font-bold">Uchenna is the founder and CEO of EduMax Solutions.</span>{" "}
-              He spent six years teaching and managing school operations in Nigeria. He watched teachers spend more time on paperwork than on students, and he watched students prepare for JAMB with printed past questions from years back. No software existed at a price Nigerian schools could pay.
-            </p>
-            <p className="text-xs text-foreground/60 leading-relaxed">
-              He built EduMax to fix that. Offline exam practice on any device. A school portal that fits how Nigerian schools actually run. A CBT server a school can set up in one afternoon.
-            </p>
-
-            {/* Animated underline */}
+            {/* Photo column — tall, left */}
             <div
               className={cn(
-                "h-px bg-foreground/20 origin-left transition-all duration-1000 ease-out",
-                inView ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                "relative h-72 md:h-auto overflow-hidden transition-all duration-1000 ease-out",
+                inView ? "opacity-100 scale-100" : "opacity-0 scale-[1.04]"
               )}
-              style={{ transitionDelay: inView ? "700ms" : "0ms" }}
-            />
+              style={{ transitionDelay: "250ms" }}
+            >
+              <Image
+                src="/media/ceoedumax.png"
+                alt="Okolo Uchenna Maxwell"
+                fill
+                sizes="(max-width: 768px) 100vw, 380px"
+                className="object-cover object-top"
+                priority
+              />
+            </div>
 
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Founder and CEO, EduMax Solutions
-            </p>
+            {/* Right column — name large at top, bio small at bottom */}
+            <div className="flex flex-col justify-between p-8 md:p-12">
+
+              {/* Giant name — top of right column */}
+              <div
+                className={cn(
+                  "transition-all duration-700 ease-out",
+                  inView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-8"
+                )}
+                style={{ transitionDelay: "350ms" }}
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground mb-6">
+                  Founder
+                </p>
+                <h2
+                  className="font-black uppercase leading-[0.9] tracking-tight text-foreground"
+                  style={{ fontSize: "clamp(2.8rem, 6vw, 5.5rem)" }}
+                >
+                  OKOLO
+                  <br />
+                  UCHENNA
+                </h2>
+              </div>
+
+              {/* Bio — bottom of right column */}
+              <div
+                className={cn(
+                  "mt-8 md:mt-0 transition-all duration-700 ease-out",
+                  inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+                )}
+                style={{ transitionDelay: "520ms" }}
+              >
+                <p className="text-sm text-foreground leading-relaxed max-w-xs">
+                  <span className="font-bold">Uchenna is the founder and CEO of EduMax Solutions.</span>{" "}
+                  He spent six years teaching and running school operations in Nigeria. He watched teachers spend more time on paperwork than on students, and he watched students sit JAMB using printed past questions from years back. No software existed at a price Nigerian schools could pay.
+                </p>
+                <p className="text-sm text-foreground/55 leading-relaxed max-w-xs mt-3">
+                  He built EduMax to change that. Offline exam practice on any device. A school portal that fits how Nigerian schools actually work. A CBT server any school can set up in one afternoon.
+                </p>
+
+                {/* Animated rule */}
+                <div
+                  className={cn(
+                    "h-px bg-foreground/15 mt-6 origin-left transition-all duration-1000 ease-out",
+                    inView ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                  )}
+                  style={{ transitionDelay: "750ms" }}
+                />
+
+                <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground mt-3">
+                  Founder and CEO, EduMax Solutions
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -35,7 +35,7 @@ export function InquiryForm({ onSuccess }: { onSuccess?: () => void }) {
 
   async function advance() {
     const fields = STEPS[step].fields;
-    const valid = await form.trigger(fields as (keyof z.infer<typeof inquirySchema>)[]);
+    const valid = await form.trigger([...fields] as (keyof z.infer<typeof inquirySchema>)[]);
     if (!valid) return;
     if (isLast) {
       await form.handleSubmit(onSubmit)();

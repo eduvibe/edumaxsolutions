@@ -6,10 +6,13 @@ import { BravoCentralScreenshots } from "@/components/sections/bravo-central/Bra
 import { BravoCentralFeatures } from "@/components/sections/bravo-central/BravoCentralFeatures";
 import { BravoCentralCta } from "@/components/sections/bravo-central/BravoCentralCta";
 import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Bravo Central — Offline CBT Server for School Internal Exams | EduMax Solutions",
   description: "Bravo Central is an offline CBT server that turns any school network into a full computer-based exam hall. No internet needed.",
+  alternates: { canonical: canonicalUrl("/solutions/bravo-central") },
+  openGraph: { url: canonicalUrl("/solutions/bravo-central") },
 };
 
 export default function BravoCentralPage() {

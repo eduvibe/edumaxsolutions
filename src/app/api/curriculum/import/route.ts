@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -179,7 +180,7 @@ export async function POST(req: Request) {
   const subjectSlugs = Array.from(subjectAgg.keys());
   if (subjectSlugs.length > 0) {
     const existingSubjectsRes = await supabase.from("curriculum_subjects").select("slug,key_stages").in("slug", subjectSlugs);
-    if (existingSubjectsRes.error) return NextResponse.json({ error: existingSubjectsRes.error.message }, { status: 400 });
+    if (existingSubjectsRes.error) return NextResponse.json({ error: publicServiceError(existingSubjectsRes.error, "curriculum.import") }, { status: 400 });
     for (const raw of existingSubjectsRes.data ?? []) {
       const s = raw as Record<string, unknown>;
       const slug = typeof s.slug === "string" ? s.slug : "";
@@ -198,7 +199,7 @@ export async function POST(req: Request) {
     is_new: null,
   }));
   const upSubj = await supabase.from("curriculum_subjects").upsert(subjectsToUpsert, { onConflict: "slug" }).select("id,slug");
-  if (upSubj.error) return NextResponse.json({ error: upSubj.error.message }, { status: 400 });
+  if (upSubj.error) return NextResponse.json({ error: publicServiceError(upSubj.error, "curriculum.import") }, { status: 400 });
   const subjectIdBySlug = new Map((upSubj.data ?? []).map((s) => [s.slug as string, s.id as string]));
 
   const topicAgg = new Map<
@@ -272,7 +273,7 @@ export async function POST(req: Request) {
   }
 
   const upTopics = await supabase.from("curriculum_topics").upsert(topicsToUpsert, { onConflict: "slug" }).select("id,slug");
-  if (upTopics.error) return NextResponse.json({ error: upTopics.error.message }, { status: 400 });
+  if (upTopics.error) return NextResponse.json({ error: publicServiceError(upTopics.error, "curriculum.import") }, { status: 400 });
   const topicIdBySlug = new Map((upTopics.data ?? []).map((t) => [t.slug as string, t.id as string]));
 
   const lessonRows: Array<Record<string, unknown>> = [];
@@ -286,7 +287,7 @@ export async function POST(req: Request) {
 
   if (lessonRows.length > 0) {
     const upLessons = await supabase.from("curriculum_lessons").upsert(lessonRows, { onConflict: "topic_id,lesson_number" });
-    if (upLessons.error) return NextResponse.json({ error: upLessons.error.message }, { status: 400 });
+    if (upLessons.error) return NextResponse.json({ error: publicServiceError(upLessons.error, "curriculum.import") }, { status: 400 });
   }
 
   return NextResponse.json(

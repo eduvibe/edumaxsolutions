@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
@@ -34,7 +35,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     teacher_id: user.id,
     vote_type: parsed.data.voteType,
   });
-  if (voteErr) return NextResponse.json({ error: voteErr.message }, { status: 400 });
+  if (voteErr) return NextResponse.json({ error: publicServiceError(voteErr, "note-suggestions.[id].vote") }, { status: 400 });
 
   return NextResponse.json({ ok: true }, { status: 201 });
 }

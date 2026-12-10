@@ -6,11 +6,14 @@ import { PrimePortalScreenshots } from "@/components/sections/prime-portal/Prime
 import { PrimePortalPricing } from "@/components/sections/prime-portal/PrimePortalPricing";
 import { PrimePortalCta } from "@/components/sections/prime-portal/PrimePortalCta";
 import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Prime School Portal — School Management System | EduMax Solutions",
   description:
     "Prime School Portal by EduMax Solutions brings academic administration, communication, and parent access together in one online system.",
+  alternates: { canonical: canonicalUrl("/solutions/prime-portal") },
+  openGraph: { url: canonicalUrl("/solutions/prime-portal") },
 };
 
 export default function PrimePortalPage() {

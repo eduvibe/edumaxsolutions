@@ -5,6 +5,13 @@ import { InquirySection } from "@/components/sections/InquirySection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { Separator } from "@/components/ui/separator";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: canonicalUrl("/") },
+  openGraph: { url: canonicalUrl("/") },
+};
 
 export default function HomePage() {
   return (

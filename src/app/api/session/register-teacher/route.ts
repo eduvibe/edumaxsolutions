@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { requireUser } from "@/app/api/_lib/supabaseAuth";
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
   // Service role client to bypass RLS for role assignment
   const srv = getSupabaseServerClient();
   const { error } = await srv.from("user_roles").upsert({ user_id: user.id, role: "teacher" }, { onConflict: "user_id" });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "session.register-teacher") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 

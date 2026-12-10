@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { mcqCreateSchema } from "@/lib/schemas";
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
       }));
 
       const { error } = await supabase.from("mcq_questions").insert(rows);
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      if (error) return NextResponse.json({ error: publicServiceError(error, "questions.bulk") }, { status: 400 });
       return NextResponse.json({ ok: true, count: rows.length }, { status: 201 });
     }
 

@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import crypto from "crypto";
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
     .select("id,email,expires_at,used_at")
     .eq("code_hash", codeHash)
     .maybeSingle();
-  if (findErr) return NextResponse.json({ error: findErr.message }, { status: 400 });
+  if (findErr) return NextResponse.json({ error: publicServiceError(findErr, "teacher-invites.redeem") }, { status: 400 });
   if (!existing || existing.used_at) return NextResponse.json({ error: "Invite code is invalid or already used" }, { status: 403 });
   if (existing.expires_at && new Date(existing.expires_at).getTime() <= Date.now()) {
     return NextResponse.json({ error: "Invite code is expired" }, { status: 403 });
@@ -74,11 +75,11 @@ export async function POST(req: Request) {
   if (existing.expires_at) claim = claim.gt("expires_at", nowIso);
   const { data: invite, error: claimErr } = await claim.select("id").maybeSingle();
 
-  if (claimErr) return NextResponse.json({ error: claimErr.message }, { status: 400 });
+  if (claimErr) return NextResponse.json({ error: publicServiceError(claimErr, "teacher-invites.redeem") }, { status: 400 });
   if (!invite) return NextResponse.json({ error: "Invite code is invalid or already used" }, { status: 403 });
 
   const { error: roleErr } = await srv.from("user_roles").upsert({ user_id: user.id, role: "teacher" }, { onConflict: "user_id" });
-  if (roleErr) return NextResponse.json({ error: roleErr.message }, { status: 400 });
+  if (roleErr) return NextResponse.json({ error: publicServiceError(roleErr, "teacher-invites.redeem") }, { status: 400 });
 
   return NextResponse.json({ ok: true }, { status: 200 });
 }

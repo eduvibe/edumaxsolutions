@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -35,7 +36,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ topicSlug: st
   if (!topic) return NextResponse.json({ error: "Topic not found" }, { status: 404 });
 
   const { error } = await auth.supabase.from("curriculum_lessons").update(update).eq("topic_id", topic.id).eq("lesson_number", lessonNumber);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons.[lessonNumber]") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 
@@ -56,7 +57,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ topicSlug: s
   if (!topic) return NextResponse.json({ ok: true }, { status: 200 });
 
   const { error } = await auth.supabase.from("curriculum_lessons").delete().eq("topic_id", topic.id).eq("lesson_number", lessonNumber);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons.[lessonNumber]") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Notice | EduMax Solutions",
   description: "How EduMax Solutions handles information on its public website and in Bravo CBT connected services.",
-  alternates: {
-    canonical: "https://www.edumaxsolutions.com.ng/privacy-policy",
-  },
+  alternates: { canonical: canonicalUrl("/privacy-policy") },
+  openGraph: { url: canonicalUrl("/privacy-policy") },
 };
 
 const sections = [

@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -36,11 +37,11 @@ export async function POST(req: Request) {
   });
   const actionLink = data?.properties?.action_link;
   if (error || !actionLink || !data?.user?.id) {
-    return NextResponse.json({ error: error?.message ?? "Unable to provision tutor" }, { status: 400 });
+    return NextResponse.json({ error: publicServiceError(error, "admin.teacher-invites.provision") }, { status: 400 });
   }
 
   const { error: roleErr } = await srv.from("user_roles").upsert({ user_id: data.user.id, role: "teacher" }, { onConflict: "user_id" });
-  if (roleErr) return NextResponse.json({ error: roleErr.message }, { status: 400 });
+  if (roleErr) return NextResponse.json({ error: publicServiceError(roleErr, "admin.teacher-invites.provision") }, { status: 400 });
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto;">

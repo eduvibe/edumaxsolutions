@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
@@ -27,7 +28,7 @@ export async function GET(req: Request) {
     .eq("topic_slug", topicSlug)
     .eq("lesson_number", lessonNumber)
     .maybeSingle();
-  if (noteErr) return NextResponse.json({ error: noteErr.message }, { status: 400 });
+  if (noteErr) return NextResponse.json({ error: publicServiceError(noteErr, "topic-notes.suggestions") }, { status: 400 });
   if (!noteRow) return NextResponse.json({ suggestions: [] }, { status: 200 });
 
   const { data, error } = await supabase
@@ -36,7 +37,7 @@ export async function GET(req: Request) {
     .eq("note_id", noteRow.id)
     .eq("status", status)
     .order("created_at", { ascending: false });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "topic-notes.suggestions") }, { status: 400 });
 
   return NextResponse.json({ suggestions: data ?? [] }, { status: 200 });
 }
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
     .eq("topic_slug", topicSlug)
     .eq("lesson_number", lessonNumber)
     .maybeSingle();
-  if (lockErr) return NextResponse.json({ error: lockErr.message }, { status: 400 });
+  if (lockErr) return NextResponse.json({ error: publicServiceError(lockErr, "topic-notes.suggestions") }, { status: 400 });
   const lockedBy = (lockRows as { locked_by?: string } | null)?.locked_by ?? null;
   const lockedUntil = (lockRows as { locked_until?: string } | null)?.locked_until ?? null;
   if (!lockedBy || lockedBy !== user.id) {
@@ -81,7 +82,7 @@ export async function POST(req: Request) {
     .eq("topic_slug", topicSlug)
     .eq("lesson_number", lessonNumber)
     .maybeSingle();
-  if (existErr) return NextResponse.json({ error: existErr.message }, { status: 400 });
+  if (existErr) return NextResponse.json({ error: publicServiceError(existErr, "topic-notes.suggestions") }, { status: 400 });
 
   let noteId = existing?.id as string | undefined;
   if (!noteId) {
@@ -95,7 +96,7 @@ export async function POST(req: Request) {
       })
       .select("id")
       .single();
-    if (createErr || !created) return NextResponse.json({ error: createErr?.message ?? "Unable to create note" }, { status: 400 });
+    if (createErr || !created) return NextResponse.json({ error: publicServiceError(createErr, "topic-notes.suggestions") }, { status: 400 });
     noteId = created.id;
   }
 
@@ -110,6 +111,6 @@ export async function POST(req: Request) {
     })
     .select("id")
     .single();
-  if (error || !suggestion) return NextResponse.json({ error: error?.message ?? "Unable to submit suggestion" }, { status: 400 });
+  if (error || !suggestion) return NextResponse.json({ error: publicServiceError(error, "topic-notes.suggestions") }, { status: 400 });
   return NextResponse.json({ ok: true, id: suggestion.id }, { status: 201 });
 }

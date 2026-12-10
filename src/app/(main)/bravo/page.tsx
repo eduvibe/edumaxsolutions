@@ -6,11 +6,14 @@ import { BravoSocialProof } from "@/components/sections/bravo/BravoSocialProof";
 import { BravoScreenshots } from "@/components/sections/bravo/BravoScreenshots";
 import { BravoCta } from "@/components/sections/bravo/BravoCta";
 import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Bravo CBT — Offline JAMB & WAEC Practice | EduMax Solutions",
   description:
     "Bravo CBT is a fully offline computer-based test app for Nigerian students. Practise JAMB UTME and WAEC SSCE past questions plus original syllabus-aligned questions checked for accuracy, relevance, and reliability — no internet required after activation.",
+  alternates: { canonical: canonicalUrl("/bravo") },
+  openGraph: { url: canonicalUrl("/bravo") },
 };
 
 export default function BravoPage() {

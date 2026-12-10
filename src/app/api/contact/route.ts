@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { sendEmail } from '@/lib/mail';
 import { inquirySchema } from '@/lib/schemas';
+import { SITE_ORIGIN } from '@/lib/site';
 
 export async function POST(req: Request) {
   try {
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
         <br/>
         <p>Best regards,</p>
         <p><strong>The EduMax Solutions Team</strong></p>
-        <p><a href="https://edumaxsolutions.com.ng" style="color: #E11D48;">edumaxsolutions.com.ng</a></p>
+        <p><a href="${SITE_ORIGIN}" style="color: #E11D48;">www.edumaxsolutions.com.ng</a></p>
       </div>
     `;
 

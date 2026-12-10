@@ -3,6 +3,15 @@ import { InquiryForm } from "@/components/InquiryForm";
 import { Mail, MapPin, ArrowLeft, Phone } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import type { Metadata } from "next";
+import { canonicalUrl } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Contact EduMax Solutions",
+  description: "Contact EduMax Solutions to ask about school software, request a demo, or get support.",
+  alternates: { canonical: canonicalUrl("/contact") },
+  openGraph: { url: canonicalUrl("/contact") },
+};
 
 export default function ContactPage() {
   return (

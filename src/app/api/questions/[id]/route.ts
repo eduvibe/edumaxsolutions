@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { mcqCreateSchema } from "@/lib/schemas";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -124,7 +125,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
         .eq("author_id", user.id)
         .select("id")
         .single();
-      if (error || !data) return NextResponse.json({ error: error?.message ?? "Update failed" }, { status: 400 });
+      if (error || !data) return NextResponse.json({ error: publicServiceError(error, "questions.[id]") }, { status: 400 });
       return NextResponse.json({ ok: true, id: data.id }, { status: 200 });
     }
 

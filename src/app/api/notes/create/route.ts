@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { noteCreateSchema } from "@/lib/schemas";
 import { createNote } from "@/lib/platform/store";
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
         })
         .select("id")
         .single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      if (error) return NextResponse.json({ error: publicServiceError(error, "notes.create") }, { status: 400 });
       return NextResponse.json({ note: { id: data.id } }, { status: 201 });
     }
 

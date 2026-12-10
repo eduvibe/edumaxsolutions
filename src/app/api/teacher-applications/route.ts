@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -47,11 +48,7 @@ export async function POST(req: Request) {
     { onConflict: "user_id" }
   );
   if (error) {
-    const msg =
-      error.message.includes("schema cache") && error.message.includes("teacher_applications")
-        ? "Teacher applications table is not deployed in Supabase. Run supabase/teacher_applications.sql (and roles_admin.sql), then refresh Supabase API schema cache."
-        : error.message;
-    return NextResponse.json({ error: msg }, { status: 400 });
+    return NextResponse.json({ error: publicServiceError(error, "teacher-applications.submit") }, { status: 400 });
   }
   return NextResponse.json({ ok: true }, { status: 201 });
 }
@@ -74,6 +71,6 @@ export async function GET(req: Request) {
     .eq("status", status)
     .order("created_at", { ascending: false })
     .limit(100);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "teacher-applications") }, { status: 400 });
   return NextResponse.json({ applications: data ?? [] }, { status: 200 });
 }

@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
     p_lesson_number: parsed.data.lessonNumber,
     p_ttl_seconds: 900,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "topic-notes.lock") }, { status: 400 });
 
   const row = Array.isArray(data)
     ? (data[0] as
@@ -64,6 +65,6 @@ export async function DELETE(req: Request) {
     p_topic_slug: parsed.data.topicSlug,
     p_lesson_number: parsed.data.lessonNumber,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "topic-notes.lock") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }

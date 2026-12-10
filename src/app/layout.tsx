@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { SplashScreen } from "@/components/SplashScreen";
+import { PublicWebAnalytics } from "@/components/analytics/PublicWebAnalytics";
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -167,6 +168,7 @@ export default function RootLayout({
           {children}
         </div>
         <Toaster />
+        <PublicWebAnalytics />
       </body>
     </html>
   );

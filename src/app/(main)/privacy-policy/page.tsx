@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Notice | EduMax Solutions",
-  description: "How EduMax Solutions handles information used by Bravo CBT and its connected website services.",
+  description: "How EduMax Solutions handles information on its public website and in Bravo CBT connected services.",
   alternates: {
     canonical: "https://www.edumaxsolutions.com.ng/privacy-policy",
   },
@@ -30,9 +30,10 @@ export default function PrivacyPolicyPage() {
         <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl">Privacy Notice</h1>
         <p className="mt-4 text-sm text-muted-foreground">Last updated: November 2, 2026</p>
         <p className="mt-6 max-w-3xl leading-relaxed text-muted-foreground">
-          This notice covers Bravo CBT and the connected website features described below, including online activation,
-          Central Mock score submissions, and issue reports. It is published by EduMax Solutions. It does not make claims
-          about separate school or learning services that are outside these Bravo features.
+          This notice covers the public EduMax Solutions website and Bravo CBT connected website features described below,
+          including online activation, Central Mock score submissions, and issue reports. It is published by EduMax Solutions.
+          It does not make claims about separate school or learning services; those signed-in student and staff areas are
+          excluded from the website analytics described below.
         </p>
       </header>
 
@@ -117,6 +118,23 @@ export default function PrivacyPolicyPage() {
             used for Bravo order, mock, and report records. Each provider handles information it receives under its own
             privacy terms and retention practices. EduMax does not set or control those providers&apos; independent retention
             periods.
+          </p>
+          <h3 className="mb-2 mt-6 text-lg font-bold text-foreground">Public website analytics</h3>
+          <p>
+            We use Vercel Web Analytics on public marketing pages to understand aggregated page views and general traffic
+            trends. It may process the page URL, referrer, visit time, approximate location, and browser or device
+            information. Before a page view is sent, query strings and URL fragments are removed; activation, payment,
+            receipt, student, teacher, staff, and other private routes are excluded. We do not send custom analytics events,
+            and we do not use session replay or heatmaps. Vercel states that its Web Analytics does not use third-party
+            cookies and uses short-lived visitor signals for aggregate reporting. Vercel handles this data under its own{" "}
+            <a
+              href="https://vercel.com/docs/analytics/privacy-policy"
+              className="font-semibold text-foreground underline underline-offset-4"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Web Analytics privacy documentation
+            </a>.
           </p>
         </section>
 

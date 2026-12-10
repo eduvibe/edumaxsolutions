@@ -56,7 +56,7 @@ export function BravoCta() {
                 Get Activation Key
               </ActivationInfoTrigger>
 
-              {/* Disabled download — awaiting final build */}
+              {/* Stable download route; the destination is configured server-side. */}
               <Button
                 size="lg"
                 asChild

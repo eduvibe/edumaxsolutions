@@ -49,8 +49,17 @@ export function registryBillingEncryptionKey() {
   return configured?.toLowerCase() || deriveRegistryKey("billing-outbox-aes-256").toString("hex");
 }
 
+function normalizePrivatePem(input: string) {
+  let pem = input.trim();
+  if ((pem.startsWith('"') && pem.endsWith('"')) || (pem.startsWith("'") && pem.endsWith("'"))) {
+    pem = pem.slice(1, -1).trim();
+  }
+  // Support PEM pasted as real newlines, Windows CRLF, or dotenv-style escaped newlines.
+  return pem.replace(/(?:\\r)?\\n/g, "\n").replace(/\r\n?/g, "\n").trim();
+}
+
 export function registrySigningPair() {
-  const configured = (process.env.BRAVO_REGISTRY_SIGNING_KEY || "").replace(/\\n/g, "\n").trim();
+  const configured = normalizePrivatePem(process.env.BRAVO_REGISTRY_SIGNING_KEY || "");
   let privateKey;
   if (!configured) {
     if (process.env.VERCEL_ENV === "production") {

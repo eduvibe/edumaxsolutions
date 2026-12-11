@@ -51,6 +51,24 @@ describe("Vercel registry key bootstrap", () => {
     expect(registryBillingEncryptionKey()).toBe(billingKey);
   });
 
+  it("accepts PEM newlines, CRLF, dotenv escapes, and JSON-quoted environment values", () => {
+    process.env.BRAVO_OPERATOR_SECRET = "test-only-operator-secret-with-strong-entropy-123456";
+    process.env.VERCEL_ENV = "production";
+    const generated = generateKeyPairSync("ed25519");
+    const privatePem = generated.privateKey.export({ format: "pem", type: "pkcs8" }).toString();
+    const expectedPublicPem = generated.publicKey.export({ format: "pem", type: "spki" }).toString();
+    const variants = [
+      privatePem.replace(/\n/g, "\\n"),
+      privatePem.replace(/\n/g, "\\r\\n"),
+      JSON.stringify(privatePem),
+    ];
+
+    for (const value of variants) {
+      process.env.BRAVO_REGISTRY_SIGNING_KEY = value;
+      expect(registrySigningPair().publicPem).toBe(expectedPublicPem);
+    }
+  });
+
   it("fails closed when operator secret is absent or too short", () => {
     process.env.VERCEL_ENV = "preview";
     delete process.env.BRAVO_OPERATOR_SECRET;

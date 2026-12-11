@@ -58,6 +58,25 @@ function normalizePrivatePem(input: string) {
   return pem.replace(/(?:\\r)?\\n/g, "\n").replace(/\r\n?/g, "\n").trim();
 }
 
+function parseConfiguredPrivateKey(configured: string) {
+  if (configured.startsWith("-----BEGIN ")) return createPrivateKey(configured);
+
+  // Base64 DER is a reliable single-line Vercel secret representation. It contains the same
+  // PKCS#8 bytes as the PEM file, just without the armor and line-wrapping.
+  const compact = configured.replace(/\s+/g, "");
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(compact) || compact.length > 16_384) {
+    throw Error("Unsupported key encoding.");
+  }
+  const der = Buffer.from(compact, "base64");
+  if (!der.length || der.toString("base64").replace(/=+$/, "") !== compact.replace(/=+$/, "")) {
+    throw Error("Invalid base64 key encoding.");
+  }
+  if (der.subarray(0, 10).toString("ascii").startsWith("-----BEGIN")) {
+    return createPrivateKey(der.toString("utf8"));
+  }
+  return createPrivateKey({ key: der, format: "der", type: "pkcs8" });
+}
+
 export function registrySigningPair() {
   const configured = normalizePrivatePem(process.env.BRAVO_REGISTRY_SIGNING_KEY || "");
   let privateKey;
@@ -68,7 +87,7 @@ export function registrySigningPair() {
     const seed = deriveRegistryKey("registry-signing-ed25519");
     privateKey = createPrivateKey({ key: Buffer.concat([ED25519_PKCS8_PREFIX, seed]), format: "der", type: "pkcs8" });
   } else {
-    try { privateKey = createPrivateKey(configured); } catch {
+    try { privateKey = parseConfiguredPrivateKey(configured); } catch {
       throw Object.assign(Error("Registry signing key is invalid."), { status: 503 });
     }
   }

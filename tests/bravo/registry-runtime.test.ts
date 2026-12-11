@@ -51,7 +51,7 @@ describe("Vercel registry key bootstrap", () => {
     expect(registryBillingEncryptionKey()).toBe(billingKey);
   });
 
-  it("accepts PEM newlines, CRLF, dotenv escapes, and JSON-quoted environment values", () => {
+  it("accepts PEM variants and base64-encoded PKCS#8 DER values", () => {
     process.env.BRAVO_OPERATOR_SECRET = "test-only-operator-secret-with-strong-entropy-123456";
     process.env.VERCEL_ENV = "production";
     const generated = generateKeyPairSync("ed25519");
@@ -61,6 +61,7 @@ describe("Vercel registry key bootstrap", () => {
       privatePem.replace(/\n/g, "\\n"),
       privatePem.replace(/\n/g, "\\r\\n"),
       JSON.stringify(privatePem),
+      generated.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
     ];
 
     for (const value of variants) {

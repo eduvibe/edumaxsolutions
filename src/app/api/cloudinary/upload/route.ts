@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { getPlatformServerEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
     });
     const uploadData = (await uploadRes.json().catch(() => ({}))) as { secure_url?: string; url?: string; error?: { message?: string } };
     if (!uploadRes.ok) {
-      return NextResponse.json({ error: uploadData.error?.message ?? "Upload failed" }, { status: 400 });
+      return NextResponse.json({ error: publicServiceError(uploadData.error, "cloudinary.upload") }, { status: 400 });
     }
     const url = uploadData.secure_url ?? uploadData.url;
     if (!url) return NextResponse.json({ error: "Cloudinary did not return a URL" }, { status: 400 });

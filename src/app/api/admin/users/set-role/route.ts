@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
   const { error } = await supabase
     .from("user_roles")
     .upsert({ user_id: parsed.data.userId.trim(), role: parsed.data.role }, { onConflict: "user_id" });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "admin.users.set-role") }, { status: 400 });
 
   return NextResponse.json({ ok: true }, { status: 200 });
 }

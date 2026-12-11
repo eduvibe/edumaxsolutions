@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
     : ({ ban_duration: "none" } as unknown);
 
   const { error } = await srv.auth.admin.updateUserById(userId, update as never);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "admin.users.suspend") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 

@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { createTopic } from "@/lib/platform/store";
 import { NextRequest, NextResponse } from "next/server";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
       schoolSection: body.schoolSection ?? null,
     });
     return NextResponse.json({ topic });
-  } catch (e) {
-    return NextResponse.json({ error: e instanceof Error ? e.message : "Unable to create topic" }, { status: 500 });
+  } catch (error) {
+    return NextResponse.json({ error: publicServiceError(error, "topics.create") }, { status: 500 });
   }
 }

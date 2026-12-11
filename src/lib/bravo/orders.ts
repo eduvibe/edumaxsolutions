@@ -15,6 +15,7 @@ import { PLANS, normalizeEmail, normalizeProductId, isPlanId, maskEmail, CURRENC
 import type { PaystackClient, PaystackTransaction } from "./paystack";
 import { verifyPaystackWebhookSignature } from "./paystack";
 import type { ActivationKeySigner } from "./activation-key";
+import { isSupportedBravoEditionYear } from "./edition";
 import type { Mailer } from "./email";
 import { logBravoSignal } from "./monitoring";
 
@@ -213,7 +214,7 @@ export async function createPendingOrder(
   if (!isPlanId(input.plan)) throw new BravoServiceError(400, "invalid_plan", "Choose a valid plan");
   const email = parseOptionalEmail(input.email);
 
-  if (!deps.editionYear) {
+  if (!isSupportedBravoEditionYear(deps.editionYear)) {
     throw new BravoServiceError(503, "not_configured", "Online payment is temporarily unavailable.");
   }
   const plan = PLANS[input.plan];
@@ -355,6 +356,7 @@ export type PublicOrderStatus = {
   checkoutExpired: boolean;
   createdAt: string;
   paidAt: string | null;
+  editionYear: number | null;
   emailSent: boolean;
   /** Present only when status === "fulfilled" (payment verified and key issued). */
   activationKey: string | null;
@@ -383,6 +385,7 @@ async function toPublicStatus(deps: BravoDeps, order: OrderRow): Promise<PublicO
     checkoutExpired: expired,
     createdAt: order.created_at,
     paidAt: order.paid_at,
+    editionYear: order.edition_year === null || order.edition_year === undefined ? null : Number(order.edition_year),
     emailSent: key?.email_sent_at != null,
     activationKey: key?.activation_key ?? null,
     issuedAt: key?.issued_at ?? null,

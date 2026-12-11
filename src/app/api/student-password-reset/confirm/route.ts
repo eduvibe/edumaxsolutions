@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import crypto from "crypto";
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
 
   const admin = srv.auth.admin;
   const upd = await admin.updateUserById(row.user_id, { password: parsed.data.newPassword });
-  if (upd.error) return NextResponse.json({ error: upd.error.message }, { status: 400 });
+  if (upd.error) return NextResponse.json({ error: publicServiceError(upd.error, "student-password-reset.confirm") }, { status: 400 });
 
   await srv.from("student_password_resets").update({ used_at: new Date().toISOString() }).eq("id", row.id);
 

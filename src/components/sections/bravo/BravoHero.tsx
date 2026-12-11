@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import Image from "next/image";
 import { Download } from "lucide-react";
 import { FloatingDecor } from "@/components/FloatingDecor";
@@ -38,9 +39,7 @@ export function BravoHero() {
             </h1>
 
             <p className="text-base md:text-[1.05rem] text-muted-foreground leading-relaxed max-w-[420px]">
-              Bravo CBT gives Nigerian students a full exam environment on their own device
-              — timed mock exams, past questions, instant scoring, and a wrong-answer
-              notebook — all without an internet connection.
+              Bravo CBT gives Nigerian students a full exam environment on their own device — timed mock exams, past questions, and original syllabus-aligned questions designed to test the same concepts, rigour, and skills. Original questions go through multiple checks for accuracy, relevance, and reliability. Instant scoring and a wrong-answer notebook work offline.
             </p>
 
             {/* CTAs — primary solid + secondary explicit-colour border */}
@@ -53,13 +52,16 @@ export function BravoHero() {
                 Get Activation Key
               </ActivationInfoTrigger>
 
-              {/* Disabled download — awaiting final build */}
+              {/* Stable download entry point; the route 503s "coming soon" until BRAVO_DOWNLOAD_URL is set */}
               <Button
                 size="lg"
-                disabled
-                className="bg-transparent border border-foreground/20 text-foreground/40 font-medium cursor-not-allowed"
+                asChild
+                className="bg-transparent border border-foreground/20 text-foreground font-medium hover:bg-foreground/5"
               >
-                Download App — Coming Soon
+                <Link href="/bravo/download">
+                  <Download className="h-4 w-4 mr-2" />
+                  Download App
+                </Link>
               </Button>
             </div>
 

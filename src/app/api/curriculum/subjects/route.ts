@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -22,7 +23,7 @@ export async function GET() {
     .from("curriculum_subjects")
     .select("id,name,slug,key_stages,is_new")
     .order("name", { ascending: true });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.subjects") }, { status: 400 });
   return NextResponse.json({ subjects: data ?? [] }, { status: 200 });
 }
 
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
     .insert({ name: name.trim(), slug: slug.trim(), key_stages: keyStages, is_new: isNew ?? null })
     .select("id")
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.subjects") }, { status: 400 });
   return NextResponse.json({ ok: true, id: data.id }, { status: 201 });
 }
 

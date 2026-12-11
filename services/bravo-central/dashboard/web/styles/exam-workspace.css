@@ -1,0 +1,821 @@
+/* The only scrolling reading surface in a sitting is the question pane. The rail
+   has its own space, not an overlay on the student's text, keyboard or choices. */
+.exam-work {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-width: 1320px;
+  padding: 0 clamp(10px, 2.4vw, 36px) 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+.exam-top,
+.exam-id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.exam-top {
+  flex: none;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+  gap: 12px;
+}
+.exam-top .timer {
+  margin-left: auto;
+  flex: none;
+  color: var(--plum);
+  font-variant-numeric: tabular-nums;
+}
+.exam-top .btn {
+  flex: none;
+}
+.exam-id .wordmark {
+  font-size: 0;
+  gap: 0;
+}
+.exam-id .wordmark img {
+  width: 38px;
+  height: 38px;
+}
+.exam-id small {
+  font: 700 10px/1.5 system-ui;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #77405f;
+}
+.exam-top h1 {
+  font-size: clamp(15px, 1.3vw, 18px);
+  overflow-wrap: anywhere;
+}
+.exam-tools {
+  flex: none;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  gap: 8px;
+  justify-content: space-between;
+}
+.exam-tools p {
+  width: auto;
+  flex: auto;
+}
+.exam-tools button {
+  min-height: 28px;
+}
+.sitting-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(205px, 21vw, 255px);
+  gap: clamp(8px, 1.4vw, 18px);
+}
+.question-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
+  padding: 0 4px 4px 0;
+}
+.question-scroll article + article {
+  margin-top: 14px;
+}
+.question-scroll .panel {
+  margin: 0;
+}
+.question-scroll .prompt {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.options label {
+  padding: 8px 12px;
+  border-color: #cec3cb;
+  min-width: 0;
+}
+.options label.selected {
+  background: #eef3fc;
+  border-color: #6f8db7;
+}
+.options input {
+  accent-color: #315d91;
+}
+.picture-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.question-scroll .prompt img,
+.review-stem img {
+  display: block;
+  max-width: min(100%, 34rem);
+  max-height: min(25dvh, 190px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.options .inline-illustration,
+.review-options .inline-illustration {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 20rem);
+  max-height: min(15dvh, 105px);
+  object-fit: contain;
+}
+.exam-rail {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.exam-rail > .panel {
+  margin: 0;
+  overflow: auto;
+  min-height: 0;
+}
+.exam-rail > .panel .stack {
+  gap: 8px;
+}
+.exam-rail .stack p {
+  font-size: 13px;
+}
+.exam-rail .question-grid {
+  overflow-y: auto;
+  max-height: 23dvh;
+  padding: 2px;
+}
+.seat-frame {
+  margin: auto 0 0 auto;
+  flex: none;
+  width: min(100%, 194px);
+  background: #fff;
+  border: 1px solid #ccc1ca;
+  border-radius: 8px;
+  display: grid;
+  gap: 5px;
+  padding: 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.seat-frame header,
+.frame-warning strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.seat-frame header b {
+  font-size: 13px;
+}
+.seat-frame .frame-window {
+  justify-self: center;
+  max-height: 17dvh;
+  border-width: 2px;
+}
+.seat-frame small {
+  display: block;
+  line-height: 1.3;
+}
+.seat-frame .btn {
+  min-height: 26px;
+  font-size: 11px;
+  padding: 3px 8px;
+}
+.seat-frame .btn svg {
+  width: 14px;
+}
+.frame-warning [role='timer'] {
+  font-weight: bold;
+}
+.frame-alert {
+  border-color: #a82639;
+}
+.frame-warning {
+  margin: 0;
+}
+.frame-warning strong,
+.frame-warning span {
+  font-size: 12px;
+}
+@media (max-width: 700px) and (min-height: 450px) {
+  .sitting-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .exam-top {
+    padding: 7px 0;
+    gap: 7px;
+  }
+  .exam-top .timer svg {
+    display: none;
+  }
+  .exam-top .timer b {
+    font-size: 18px;
+  }
+  .exam-id {
+    gap: 6px;
+  }
+  .exam-id .wordmark {
+    display: none;
+  }
+  .exam-top h1 {
+    font-size: 16px;
+  }
+  .exam-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 31dvh;
+    overflow: hidden;
+  }
+  .monitored .exam-rail {
+    grid-template-columns: minmax(0, 1fr) clamp(102px, 30vw, 155px);
+  }
+  .exam-rail .panel-head {
+    display: none;
+  }
+  .exam-rail > .panel .padded {
+    padding: 7px;
+  }
+  .exam-rail .question-grid {
+    flex-wrap: nowrap;
+    overflow: auto;
+    max-height: none;
+  }
+  .question-grid button {
+    min-width: 29px;
+    height: 29px;
+  }
+  .exam-rail .stack p {
+    font-size: 11px;
+  }
+  .exam-rail .btn {
+    min-height: 30px;
+    padding: 4px 6px;
+  }
+  .seat-frame {
+    margin: 0;
+    align-self: end;
+    padding: 4px;
+    gap: 3px;
+    overflow: auto;
+    max-height: 31dvh;
+  }
+  .seat-frame header {
+    display: none;
+  }
+  .seat-frame .frame-window {
+    height: min(10dvh, 82px);
+  }
+  .exam-work {
+    gap: 5px;
+    padding-bottom: 5px;
+  }
+  .seat-frame small {
+    font-size: 10px;
+  }
+  .seat-frame .btn {
+    min-height: 23px;
+    padding: 2px 4px;
+  }
+  .seat-frame .frame-warning {
+    padding: 2px 3px;
+  }
+  .frame-warning strong,
+  .frame-warning span {
+    font-size: 10px;
+  }
+  .question-scroll {
+    scrollbar-gutter: auto;
+    padding: 0;
+  }
+  .options label {
+    padding: 6px 9px;
+  }
+}
+@media (max-height: 449px) {
+  .exam-top {
+    padding: 3px 0;
+  }
+  .exam-top .wordmark {
+    display: none;
+  }
+  .exam-top h1 {
+    font-size: 16px;
+  }
+  .sitting-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(145px, 26%);
+  }
+  .seat-frame {
+    width: 100%;
+    grid-template-columns: minmax(72px, 1fr) minmax(55px, 1fr);
+    align-items: center;
+    padding: 3px;
+  }
+  .seat-frame header {
+    display: none;
+  }
+  .seat-frame .frame-window {
+    grid-row: 1/3;
+  }
+  .seat-frame .btn {
+    font-size: 10px;
+    padding: 2px;
+  }
+  .exam-rail .padded {
+    padding: 6px;
+  }
+  .exam-rail .panel-head {
+    display: none;
+  }
+}
+/* Result states use both a symbol and colour. Selection remains blue even when it is wrong. */
+.review-legend,
+.review-legend span,
+.review-labels span,
+.review-labels b,
+.script-head,
+.script-head span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.review-legend {
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin: 4px 0 14px;
+}
+.review-legend svg {
+  width: 15px;
+  height: 15px;
+}
+.review-legend span:first-child,
+.review-labels span {
+  color: #294f81;
+}
+.review-legend span:nth-child(2),
+.review-labels b {
+  color: #185a3b;
+}
+.review-legend span:last-child,
+.review-item[data-outcome='Incorrect'] .script-head span {
+  color: #952738;
+}
+.script-head {
+  padding: 8px 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #f5f2f5;
+  border-bottom: 1px solid var(--line);
+}
+.script-head strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.script-head span {
+  font-size: 13px;
+}
+.review-item[data-outcome='Incorrect'] .script-head {
+  background: #fff0f1;
+}
+.review-item[data-outcome='Correct'] .script-head,
+.review-item[data-outcome='Full credit'] .script-head {
+  background: #eaf5ee;
+  color: #185a3b;
+}
+.review-options li[data-selected='true'] {
+  border: 2px solid #6788b5;
+  background: #eaf1fd;
+}
+.review-options li[data-selected='true'][data-correct='true'] {
+  border-color: #6788b5;
+  background: #eff7f2;
+}
+.review-labels span,
+.review-labels b {
+  font-weight: 650;
+}
+.review-labels:not(:empty) {
+  margin-top: 4px;
+}
+.source-shelf summary,
+.bank-folder summary {
+  font-weight: 650;
+  padding: 9px 12px;
+  cursor: pointer;
+  background: var(--soft);
+}
+.source-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 6px;
+  padding: 8px 0;
+}
+.source-choices .btn {
+  justify-content: flex-start;
+  text-align: left;
+}
+.source-choices small,
+.source-choices b,
+.bank-picker .check-row small {
+  display: block;
+}
+.bank-picker {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  max-height: 38vh;
+  overflow: auto;
+}
+.bank-folder summary span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 8px;
+}
+.bank-folder + .bank-folder {
+  border-top: 1px solid var(--line);
+}
+.activity-student {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 4px;
+}
+.activity-student:hover b {
+  text-decoration: underline;
+}
+.activity-student b {
+  color: #404c71;
+}
+.live-facts {
+  font-size: 13px;
+}
+.subject-checks {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.lan-links code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .picture-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.source-choices .btn[aria-pressed='true'] {
+  border-color: var(--plum);
+  background: var(--blush);
+}
+
+/* The seat's own report of what Windows is blocking. Quiet when it is working, and honest
+   when it is not: a lock that did not install must not look like one that did. */
+.key-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #8a3b4a;
+  background: #fbeaee;
+}
+.key-state.key-locked {
+  color: #2f6b45;
+  background: #e8f3ec;
+}
+
+/* ---- Calculator -------------------------------------------------------------------------
+   A floating tool over the paper, anchored above the task bar. It never covers the answer
+   sheet's scroll position and closes on Escape. Sizes follow the seat's 12px type scale so a
+   candidate reads the same size as the question.
+
+   The pad is 5 columns because that is how a keypad is read - digits in a block, the four
+   operations and = on the right - not because the source list happened to be five wide.
+   Every key is a symbol where a symbol exists; a word only where one does not (Ans, AC). */
+.calc-panel {
+  position: fixed;
+  right: 14px;
+  bottom: 52px;
+  z-index: 40;
+  width: 316px;
+  max-width: calc(100vw - 20px);
+  padding: 10px;
+  border: 1px solid #d8cfd6;
+  border-radius: 12px;
+  background: #fbfafb;
+  box-shadow: 0 18px 40px rgba(40, 24, 36, 0.22);
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+}
+.calc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--plum, #633449);
+}
+.calc-head b {
+  font-size: 12px;
+  flex: 1;
+  letter-spacing: 0.01em;
+}
+.calc-head > button {
+  border: 0;
+  background: none;
+  padding: 3px;
+  cursor: pointer;
+  color: var(--muted);
+  border-radius: 5px;
+  display: inline-flex;
+}
+.calc-head > button:hover {
+  background: #f1eaee;
+  color: var(--ink, #2c2029);
+}
+.calc-gear.on {
+  background: #ece3e8;
+  color: var(--plum, #633449);
+}
+.calc-display {
+  display: grid;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e2dade;
+}
+.calc-display input {
+  border: 0;
+  outline: 0;
+  background: none;
+  font: 600 14px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: right;
+  width: 100%;
+  color: var(--ink, #2c2029);
+}
+.calc-display output {
+  min-height: 17px;
+  text-align: right;
+  font: 700 13px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #77405f;
+  overflow-wrap: anywhere;
+}
+/* Angle unit and number format are settings, not keys: they stay out of the way until the
+   gear is tapped, so the pad below is only arithmetic. */
+.calc-settings {
+  display: grid;
+  gap: 5px;
+  padding: 6px 7px;
+  border-radius: 8px;
+  background: #f4eef1;
+  border: 1px solid #e6dbe1;
+}
+.calc-modes {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.calc-modes button {
+  flex: 1;
+  border: 1px solid #d8cfd6;
+  background: #fff;
+  color: var(--muted);
+  font-size: 10.5px;
+  padding: 3px 4px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.calc-modes button.on {
+  background: #77405f;
+  border-color: #77405f;
+  color: #fff;
+}
+.calc-digits {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.calc-digits input {
+  width: 38px;
+  padding: 2px 4px;
+  font-size: 11px;
+  border: 1px solid #d8cfd6;
+  border-radius: 4px;
+}
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.calc-key {
+  border: 1px solid #d8cfd6;
+  background: #fff;
+  border-radius: 7px;
+  min-height: 34px;
+  padding: 6px 2px;
+  font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  cursor: pointer;
+  color: var(--ink, #2c2029);
+}
+.calc-key:hover {
+  background: #f6f1f4;
+}
+.calc-key:active {
+  transform: translateY(1px);
+}
+.calc-key.digit {
+  font-size: 15px;
+  background: #fcfbfc;
+}
+/* Operations read as one family, the way a printed keypad marks them. */
+.calc-key.op {
+  background: #f2edf0;
+  font-size: 14px;
+}
+.calc-key.fn {
+  background: #eef2ee;
+  font-size: 11.5px;
+}
+.calc-key.erase {
+  background: #f7f3f2;
+  color: #7a4a3f;
+  font-size: 12px;
+}
+.calc-key.on {
+  background: #77405f;
+  color: #fff;
+  border-color: #77405f;
+}
+.calc-key.eq {
+  background: #77405f;
+  color: #fff;
+  border-color: #77405f;
+  font-size: 16px;
+  font-weight: 700;
+}
+.calc-key.span2 {
+  grid-column: span 2;
+}
+.calc-key.span3 {
+  grid-column: span 3;
+}
+.calc-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+/* Two short facts, each on its own line if it must be, so a long Ans never wraps the mode
+   label into the middle of the panel. */
+.calc-state {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.calc-state b {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.calc-state > span {
+  font-variant-numeric: tabular-nums;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calc-link {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font-size: 10px;
+  color: #77405f;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.calc-history {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0 0;
+  border-top: 1px solid #eee5e9;
+  display: grid;
+  gap: 2px;
+  max-height: 84px;
+  overflow: auto;
+}
+.calc-history .calc-empty {
+  font-size: 10.5px;
+  color: var(--muted);
+  padding: 2px 0;
+}
+.calc-history button {
+  border: 0;
+  background: none;
+  padding: 1px 0;
+  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calc-history button:hover {
+  color: var(--ink, #2c2029);
+}
+
+/* ---- The seat's own title bar (installed client, paper in progress only) -------------
+   The OS frame is gone while a paper is open, so the app draws Windows' bar itself: the
+   same height and marks, the buttons present but withdrawn. It is deliberately quiet -
+   the candidate's attention belongs to the paper, and this is only the reassurance that
+   the window is still theirs once they submit. */
+.seat-titlebar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 0 0 14px;
+  background: var(--plum, #3f1734);
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+.seat-titlebar .wordmark,
+.seat-titlebar-brand {
+  display: inline-flex;
+  align-items: center;
+  color: #fff;
+}
+.seat-titlebar-brand svg {
+  height: 16px;
+  width: auto;
+}
+.seat-titlebar-page {
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seat-titlebar-note {
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seat-titlebar-spacer {
+  flex: 1;
+}
+.seat-titlebar-buttons {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  -webkit-app-region: no-drag;
+}
+.seat-titlebar-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  color: rgba(255, 255, 255, 0.4);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: default;
+}
+.seat-titlebar-btn.close {
+  color: rgba(255, 255, 255, 0.45);
+}
+/* Narrow seats: drop the sentence, keep the three marks and the school name. */
+@media (max-width: 720px) {
+  .seat-titlebar-note {
+    display: none;
+  }
+  .seat-titlebar-btn {
+    width: 34px;
+  }
+}
+/* With the app's title bar above it the paper owns the rest of the screen exactly: one
+   viewport minus the bar, so the bar never introduces a second scroll container. */
+.seat-titlebar + .exam-work {
+  height: calc(100dvh - 34px);
+}

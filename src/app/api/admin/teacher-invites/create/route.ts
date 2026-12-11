@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import crypto from "crypto";
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
     expires_at: expiresAt,
     created_by: user.id,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "admin.teacher-invites.create") }, { status: 400 });
 
   let emailSent: boolean | null = null;
   let emailError: string | null = null;

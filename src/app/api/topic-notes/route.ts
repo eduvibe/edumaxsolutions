@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
     .eq("lesson_number", lessonNumber)
     .maybeSingle();
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "topic-notes") }, { status: 400 });
   if (!data) return NextResponse.json({ note: null }, { status: 200 });
 
   return NextResponse.json({

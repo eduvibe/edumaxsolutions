@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
   const userId = parsed.data.userId.trim();
   const srv = getSupabaseServerClient();
   const { error } = await srv.auth.admin.deleteUser(userId);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "admin.users.delete") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 

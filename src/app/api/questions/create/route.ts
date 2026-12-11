@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { mcqCreateSchema } from "@/lib/schemas";
 import { createMcqQuestion } from "@/lib/platform/store";
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
         })
         .select("id")
         .single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      if (error) return NextResponse.json({ error: publicServiceError(error, "questions.create") }, { status: 400 });
       return NextResponse.json({ question: { id: data.id } }, { status: 201 });
     }
 

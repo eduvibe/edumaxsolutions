@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
   const srv = getSupabaseServerClient();
   const { data, error } = await srv.auth.admin.listUsers({ page, perPage });
   if (error || !data?.users) {
-    return NextResponse.json({ error: error?.message ?? "Unable to list users" }, { status: 400 });
+    return NextResponse.json({ error: publicServiceError(error, "admin.users.list") }, { status: 400 });
   }
 
   const filtered = q

@@ -1,0 +1,261 @@
+// The vendor dashboard, mounted on its own.
+//
+// In the repository the registry is one role of the full application (web/registry-entry.jsx ->
+// index.jsx -> all three workspaces). A hosted vendor never renders a school office or a student
+// desk, so this entry mounts the registry directly: nine files and ~2,000 lines instead of
+// sixty files and ~18,700. Nothing here is a reimplementation - the screens, the shell, the
+// transport and the state object are the same modules the full application uses.
+//
+// What is deliberately absent, compared with web/index.jsx:
+//   - the student client, the paper runner, the staff office, notices, forms, the device
+//     readiness checks and the prepared-paper cache;
+//   - the school's session/sign-in machinery: a vendor's identity is the operator key in
+//     web/connection.js, not a school account;
+//   - the "wrong application bundle" guard, which exists to stop a student shell from opening
+//     a registry. That guard needs the school roles, and the vendor bundle is served only by
+//     the registry process on its own loopback port (src/service.mjs, role vendor).
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Desk, Btn, Modal } from './ui.jsx';
+import { Shell, useDesk, vendorGroups, registryBody, labels } from './registry-shell.jsx';
+import { Wordmark } from './identity.jsx';
+import { configure, request, readVendorCredential, setVendorCredential } from './connection.js';
+import * as registry from './vendor.jsx';
+import './styles.css';
+import './brand/splash.css';
+
+const EMPTY = Object.freeze({ tenants: [], now: 0 });
+
+// The vendor's state object. It mirrors the keys the screens read from the full application's
+// Desk context (s, cfg, call, mut, action, open, close, go, toast, routeKey, path, hasModal,
+// logo, appUrl); anything a school role needs and the registry does not is simply absent,
+// which is why the screens are written against `s?.` rather than `s.`.
+export function Dashboard() {
+  const [path, Path] = useState(location.pathname + location.search);
+  const [state, SetState] = useState(null);
+  const [busy, Busy] = useState(true);
+  const [error, E] = useState('');
+  const [toastMsg, T] = useState('');
+  const [modal, M] = useState(null);
+  const [cfg, SetCfg] = useState(null);
+  const [staffToken, StaffToken] = useState(readVendorCredential());
+  const [loginToken, LoginToken] = useState('');
+  const timer = useRef();
+  const modseq = useRef(0);
+  const alive = useRef(true);
+
+  const call = (route, body) => request(route, body);
+  const close = () => M(null);
+  const open = (title, body, wide = false) => M({ title, body, wide, serial: ++modseq.current });
+  function toast(msg) {
+    T(msg);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => T(''), 4200);
+  }
+  function go(to) {
+    close();
+    history.pushState(null, '', to);
+    Path(location.pathname + location.search);
+    window.scrollTo(0, 0);
+  }
+  async function load() {
+    if (!readVendorCredential()) {
+      Busy(false);
+      return;
+    }
+    const v = await call('state', {});
+    if (!alive.current) return;
+    SetState({ tenants: v.tenants || [], now: v.now || 0 });
+    Busy(false);
+    E('');
+  }
+  async function signIn(event) {
+    event.preventDefault();
+    const credential = loginToken.trim();
+    if (!credential) {
+      E('Enter your Bravo Central staff token.');
+      return;
+    }
+    setVendorCredential(credential);
+    StaffToken(credential);
+    Busy(true);
+    E('');
+    try {
+      await load();
+    } catch (e) {
+      setVendorCredential('');
+      StaffToken('');
+      Busy(false);
+      E(e.message || 'Staff authentication failed.');
+    }
+  }
+  function signOut() {
+    setVendorCredential('');
+    StaffToken('');
+    SetState(null);
+    LoginToken('');
+    E('');
+  }
+  // One action round trip: the registry returns the whole new state, so nothing is patched by
+  // hand and two screens cannot disagree.
+  const action = (body) => call('action', body);
+  async function perform(fn, after) {
+    try {
+      const v = await fn();
+      if (after) toast(typeof after === 'function' ? after(v) : after);
+      return v;
+    } catch (e) {
+      E(e.message);
+      throw e;
+    }
+  }
+  // Mutate and reload: the common case for register/reissue/revoke.
+  const mut = async (body, note) => {
+    const v = await perform(() => action(body), note);
+    await load().catch(() => {});
+    return v;
+  };
+  async function sign(body, note) {
+    const v = await mut(body, note);
+    return v;
+  }
+
+  useEffect(() => {
+    configure('vendor');
+    fetch('/api/bravo/registry/app', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then((r) => {
+        if (!r.ok) throw Error('Registry unavailable');
+        return r.json();
+      })
+      .then((v) => {
+        if (v.role !== 'vendor') throw Error('Wrong application bundle');
+        SetCfg(v);
+        return load();
+      })
+      .catch((e) => {
+        E(e.message);
+        if (e.status === 401) {
+          setVendorCredential('');
+          StaffToken('');
+        }
+        Busy(false);
+      });
+    const onPop = () => Path(location.pathname + location.search);
+    window.addEventListener('popstate', onPop);
+    return () => {
+      alive.current = false;
+      clearTimeout(timer.current);
+      window.removeEventListener('popstate', onPop);
+    };
+  }, []);
+
+  const value = {
+    cfg: cfg || { role: 'vendor', ports: {} },
+    logo: '',
+    s: state || EMPTY,
+    routeKey: path,
+    path: path.split('?')[0],
+    hasModal: !!modal,
+    go,
+    open,
+    close,
+    toast,
+    reload: () => load(),
+    call,
+    action,
+    mut,
+    sign,
+    perform,
+    appUrl: location.origin,
+  };
+  return (
+    <Desk.Provider value={value}>
+      {busy ? (
+        document.getElementById('bravo-launch') ? null : (
+          <div className="opening">
+            <Wordmark />
+            <p>Connecting to vendor registry…</p>
+          </div>
+        )
+      ) : !cfg ? (
+        <main className="opening">
+          <h1>Registry unavailable</h1>
+          <p>Check that the registry process is running, then refresh.</p>
+        </main>
+      ) : !staffToken ? (
+        <main className="vendor-login wrap">
+          <Wordmark />
+          <section className="vendor-login-card" aria-labelledby="vendor-login-title">
+            <h1 id="vendor-login-title">Sign in to Bravo Central</h1>
+            <p>Use the staff token issued for your Edumax account. Access is checked by Edumax before the registry is contacted.</p>
+            <form onSubmit={signIn}>
+              <label htmlFor="vendor-staff-token">Staff access token</label>
+              <input
+                id="vendor-staff-token"
+                type="password"
+                autoComplete="current-password"
+                value={loginToken}
+                onChange={(event) => LoginToken(event.target.value)}
+                required
+              />
+              <button className="btn primary" type="submit">Continue</button>
+            </form>
+            {error && <p className="vendor-login-error" role="alert">{error}</p>}
+          </section>
+        </main>
+      ) : (
+        <Shell
+          groups={vendorGroups}
+          account="Registry operator"
+          tenant={cfg.hostedIssuer ? 'Hosted registry' : 'Enrollment services'}
+          selected={path.split('?')[0]}
+        >
+          {Body({ path })}
+        </Shell>
+      )}
+      {error && (
+        <div className="notification bad" role="alert">
+          <span>{error}</span>
+          <Btn small onClick={() => (E(''), load())}>
+            Retry
+          </Btn>
+          <Btn tone="plain" aria-label="Dismiss error" onClick={() => E('')}>
+            Close
+          </Btn>
+        </div>
+      )}
+      {toastMsg && (
+        <div className="notification" role="status">
+          {toastMsg}
+          <button onClick={() => T('')} aria-label="Dismiss message">
+            Dismiss
+          </button>
+        </div>
+      )}
+      <Modal data={modal} close={close} />
+    </Desk.Provider>
+  );
+}
+
+function Body({ path }) {
+  const [, page = '', id] = path.split('/');
+  return (
+    registryBody(registry, page, id) || (
+      <p className="empty">
+        Page not available in this workspace. <a href="/">Return to the overview</a>
+      </p>
+    )
+  );
+}
+
+export function mount() {
+  const root = createRoot(document.getElementById('root'));
+  root.render(<Dashboard />);
+  return root;
+}
+
+void labels; // The shell owns the label table; imported here so a rename fails one build, not three.
+
+// A page always has #root (web/index.html). Without one this module is being imported, not
+// loaded - a test, or a build that only wants the component - so it must not mount itself.
+if (typeof document !== 'undefined' && document.getElementById('root')) mount();

@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { BravoHero } from "@/components/sections/bravo/BravoHero";
 import { BravoCta } from "@/components/sections/bravo/BravoCta";
+import { Footer } from "@/components/layout/Footer";
+import PrivacyPolicyPage from "@/app/(main)/privacy-policy/page";
 import { ACTIVATION_INFO_COPY, ACTIVATION_INFO_TITLE } from "@/components/sections/bravo/ActivationInfoDialog";
 
 afterEach(() => cleanup());
@@ -14,6 +16,33 @@ function expectNoProtectedDetails(text: string) {
 }
 
 describe("marketing page: Get Activation Key opens a modal", () => {
+  it("keeps the Bravo download actions enabled and links them to the stable route", () => {
+    const { container } = render(
+      <>
+        <BravoHero />
+        <BravoCta />
+      </>
+    );
+    const downloadLinks = Array.from(container.querySelectorAll('a')).filter((link) => link.textContent?.includes("Download App"));
+    expect(downloadLinks).toHaveLength(2);
+    for (const link of downloadLinks) {
+      expect(link.getAttribute("href")).toBe("/bravo/download");
+      expect(link.getAttribute("aria-disabled")).not.toBe("true");
+    }
+    expect(container.textContent).not.toContain("Download App — Coming Soon");
+  });
+
+  it("renders the privacy notice and keeps its footer link", () => {
+    render(
+      <>
+        <PrivacyPolicyPage />
+        <Footer />
+      </>
+    );
+    expect(screen.getByRole("heading", { name: "Privacy Notice" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Privacy notice" }).getAttribute("href")).toBe("/privacy-policy");
+  });
+
   it("contains no navigation to the private activate route", () => {
     const { container } = render(
       <>

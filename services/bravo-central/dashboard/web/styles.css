@@ -1,0 +1,14 @@
+/* Ordered Studio styles, bundled locally. No runtime network dependencies. */
+@import './styles/shell.css';
+@import './styles/registers.css';
+@import './styles/forms.css';
+@import './styles/seat.css';
+@import './styles/authoring.css';
+@import './styles/responsive.css';
+@import './styles/access.css';
+@import './styles/framing.css';
+@import './styles/exam-day.css';
+@import './styles/exam-workspace.css';
+@import './styles/staff.css';
+@import './styles/school-policy.css';
+@import './styles/vendor-auth.css';

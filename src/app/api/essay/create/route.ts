@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { essayCreateSchema } from "@/lib/schemas";
 import { createEssayQuestion } from "@/lib/platform/store";
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
         })
         .select("id")
         .single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      if (error) return NextResponse.json({ error: publicServiceError(error, "essay.create") }, { status: 400 });
       return NextResponse.json({ essay: { id: data.id } }, { status: 201 });
     }
 

@@ -1,0 +1,385 @@
+/* Bravo Central · one mast, one working canvas. Layout gaps, not icon boxes, own the rhythm. */
+:root {
+  color-scheme: light;
+  --bg: #f8f8f9;
+  --surface: #fff;
+  --ink: #291623;
+  --text: #332c32;
+  --muted: #65606a;
+  --line: #e5dee3;
+  --soft: #f6f3f6;
+  --field: #93828e;
+  --brand: #ee0f38;
+  --primary: #dd0d35;
+  --accent: #b90935;
+  --secondary: #db9fc1;
+  --plum: #3f1734;
+  --blush: #ffeff6;
+  --green: #245c44;
+  --radius: 10px;
+  --edge: clamp(16px, 3.3vw, 52px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font-size: 16px;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  line-height: 1.46;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.57;
+}
+svg {
+  flex: none;
+  stroke-width: 1.8;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+ol,
+blockquote {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink);
+  line-height: 1.16;
+  text-wrap: pretty;
+}
+h1 {
+  font-size: clamp(28px, 2.7vw, 38px);
+  font-weight: 690;
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 20px;
+  font-weight: 660;
+  letter-spacing: -0.029em;
+}
+h3 {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.017em;
+}
+b,
+strong {
+  font-weight: 630;
+}
+p {
+  color: var(--muted);
+}
+small,
+.minor,
+.hint,
+.form-note,
+.policy-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+code,
+time,
+.port-label,
+.timer b,
+.meta-id,
+.time-tile small,
+.slip-issuer {
+  font-variant-numeric: tabular-nums;
+}
+code,
+.port-label,
+.time-tile small,
+.slip-issuer,
+.event-list time,
+.meta-id,
+.timer b {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #a44869;
+  outline-offset: 3px;
+}
+.sr,
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  z-index: 50;
+  background: white;
+  padding: 10px;
+}
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.wrap {
+  width: min(100%, 1360px);
+  margin-inline: auto;
+  padding-inline: var(--edge);
+  min-width: 0;
+}
+.work {
+  flex: 1;
+  padding-block: 24px 36px;
+}
+.work:focus:not(:focus-visible) {
+  outline: none;
+}
+/* Product identity and compact horizontal toolbar */
+.mast {
+  background: var(--plum);
+  color: white;
+  border-top: 3px solid var(--brand);
+}
+.mast-inner,
+.mast-actions,
+.brand-home,
+.wordmark,
+.tab-line,
+.desktop-tabs,
+.desk-tab,
+.mast-actions button,
+.avatar,
+.inline,
+.title-actions,
+.text-link,
+.back,
+.btn,
+.tag-line,
+.identity,
+.paper-cell,
+.linked-identity,
+.panel-foot,
+.policy-line,
+.admit-summary,
+.slip-issuer,
+.slip-action > span,
+.verified,
+.school-sign,
+.result-sheet {
+  display: flex;
+  align-items: center;
+}
+.mast-inner {
+  min-height: 62px;
+  gap: 18px;
+}
+.brand-home {
+  text-decoration: none;
+  width: fit-content;
+}
+.wordmark {
+  display: inline-flex;
+  gap: 8px;
+  font-weight: 730;
+  letter-spacing: -0.047em;
+  font-size: 23px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.wordmark img {
+  width: 34px;
+  height: 34px;
+  background: white;
+  object-fit: contain;
+  border-radius: 8px;
+  outline: 1px solid #fff6;
+  box-shadow: 0 1px 3px #0002;
+}
+.workspace-id {
+  min-width: 0;
+  border-left: 1px solid #ffffff38;
+  padding-left: 16px;
+  line-height: 1.35;
+}
+.workspace-id b,
+.workspace-id small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.workspace-id b {
+  font-size: 13px;
+}
+.workspace-id small {
+  font-size: 12px;
+  color: #e2d4d8;
+}
+.mast-actions {
+  gap: 9px;
+  margin-left: auto;
+}
+.mast-actions button {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 6px;
+  color: inherit;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 7px;
+  font-size: 13px;
+}
+.mast-actions button:hover {
+  background: #ffffff14;
+}
+.avatar {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  background: #f1e6e8;
+  color: #633449;
+  border: 1px solid #e1cbd1;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 680;
+}
+.mast-actions .avatar {
+  background: #f3d2d7;
+  color: var(--ink);
+}
+.desk-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.tab-line {
+  justify-content: space-between;
+  gap: 8px;
+}
+.desktop-tabs {
+  gap: 4px;
+}
+.desk-tab {
+  position: relative;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  text-decoration: none;
+  min-height: 45px;
+  font-size: 13.5px;
+  padding: 0 12px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.desk-tab:first-child {
+  margin-left: -9px;
+}
+.desk-tab.selected {
+  color: var(--accent);
+  font-weight: 650;
+}
+.desk-tab.selected:after {
+  content: '';
+  position: absolute;
+  height: 3px;
+  inset: auto 9px -1px;
+  background: var(--accent);
+  border-radius: 2px 2px 0 0;
+}
+.desk-tab:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+.mobile-menu {
+  display: none;
+}
+.page-directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+}
+.page-directory .desk-tab {
+  border-radius: 6px;
+  margin: 0;
+  min-height: 40px;
+}
+.page-directory .desk-tab.selected {
+  background: var(--blush);
+}
+.page-directory .desk-tab:after {
+  display: none;
+}
+.page-directory h3 {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 5px 10px;
+}
+.app-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+  padding-block: 13px;
+  border-top: 1px solid var(--line);
+}

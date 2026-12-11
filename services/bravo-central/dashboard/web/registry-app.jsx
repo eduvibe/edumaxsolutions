@@ -132,9 +132,21 @@ export function Dashboard({ basePath = '' } = {}) {
   useEffect(() => {
     configure('vendor');
     fetch('/api/bravo/registry/app', { headers: { Accept: 'application/json' }, cache: 'no-store' })
-      .then((r) => {
-        if (!r.ok) throw Error('Registry unavailable');
-        return r.json();
+      .then(async (r) => {
+        let v;
+        try {
+          v = await r.json();
+        } catch {
+          v = null;
+        }
+        if (!r.ok) {
+          const reason = typeof v?.error === 'string' ? v.error.slice(0, 180) : `HTTP ${r.status}`;
+          throw Error(`Registry connection failed: ${reason}`);
+        }
+        if (!v || typeof v !== 'object' || Array.isArray(v)) {
+          throw Error('Registry connection failed: invalid response.');
+        }
+        return v;
       })
       .then((v) => {
         if (v.role !== 'vendor') throw Error('Wrong application bundle');

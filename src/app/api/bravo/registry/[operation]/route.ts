@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getBravoDb } from "@/lib/bravo/db";
 import { requireBravoStaff } from "@/lib/bravo/staff";
-import { forwardVendorRequest, vendorEdgeError } from "@/lib/bravo/vendor-edge";
+import { makeRegistryAssertion, registryOperator, registryWorkspace, withRegistry } from "@/lib/bravo/registry-runtime";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,14 +43,20 @@ async function readLimitedObject(req: Request, limit: number): Promise<Record<st
 
 type Context = { params: Promise<{ operation: string }> };
 
+function errorResponse(error: unknown) {
+  const status = Number((error as { status?: number } | null)?.status);
+  const knownStatus = Number.isInteger(status) && [400, 403, 413, 415, 503].includes(status);
+  const safeStatus = knownStatus ? status : 503;
+  const message = knownStatus && error instanceof Error
+    ? error.message
+    : "The registry could not answer. Retry shortly.";
+  return NextResponse.json({ error: message }, { status: safeStatus, headers: noStore });
+}
+
 export async function GET(_req: Request, context: Context) {
-  try {
-    const { operation } = await context.params;
-    if (operation !== "app") return NextResponse.json({ error: "Not found." }, { status: 404, headers: noStore });
-    return await forwardVendorRequest("app", null);
-  } catch (error) {
-    return vendorEdgeError(error);
-  }
+  const { operation } = await context.params;
+  if (operation !== "app") return NextResponse.json({ error: "Not found." }, { status: 404, headers: noStore });
+  return NextResponse.json({ role: "vendor", hostedIssuer: true, store: "libsql" }, { headers: noStore });
 }
 
 export async function POST(req: Request, context: Context) {
@@ -75,8 +81,26 @@ export async function POST(req: Request, context: Context) {
       return NextResponse.json({ error: "Request is too large." }, { status: 413, headers: noStore });
     }
     if (!body) return NextResponse.json({ error: "Send a JSON object." }, { status: 400, headers: noStore });
-    return await forwardVendorRequest(operation, auth.ctx, body);
+
+    // Reuse the operator-assertion contract used by the hosted registry API: the subject comes
+    // only from the authenticated staff context, never from browser-provided identity fields.
+    const assertion = makeRegistryAssertion(auth.ctx.staffId);
+    const operator = registryOperator(assertion);
+    const workspace = registryWorkspace(operator);
+    const result = await withRegistry(async ({ reg }) => {
+      if (operation === "state") {
+        const tenants = reg.list(workspace, operator);
+        await reg.settled(); // list() applies scheduled updates and may write.
+        if (!reg.health().ok) throw Object.assign(Error("The registry could not save that. Nothing was changed; retry."), { status: 503 });
+        return { tenants, now: Math.floor(Date.now() / 1000) };
+      }
+      const value = reg.action(workspace, body, operator);
+      await reg.settled();
+      if (!reg.health().ok) throw Object.assign(Error("The registry could not save that. Nothing was changed; retry."), { status: 503 });
+      return value;
+    });
+    return NextResponse.json(result, { headers: noStore });
   } catch (error) {
-    return vendorEdgeError(error);
+    return errorResponse(error);
   }
 }

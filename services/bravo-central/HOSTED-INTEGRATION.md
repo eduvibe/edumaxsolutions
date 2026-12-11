@@ -1,52 +1,38 @@
-# Hosted registry + dashboard integration (development)
+# Bravo Central same-origin registry integration
 
-This tree is a development integration package, not a deployed service. Production deployment and any live payment remain separately gated by explicit authorization.
+The production dashboard is part of the Edumax Next.js app. Registry requests stay on the app's existing HTTPS origin; no registry hostname or separately hosted Node API is involved. This document describes application wiring only. Production deployment and any live payment remain subject to existing authorization.
 
-## Request/auth boundary
+## Request and authentication boundary
 
-- The dashboard assets are served by `dashboard/serve-hosted.mjs`; they contain no operator identity or signing secret.
-- The dashboard keeps the Edumax staff bearer token in `sessionStorage` for the current browser tab and sends it only to its same-origin `/api/bravo/registry/*` route.
-- `dashboard/serve-hosted.mjs` forwards only the allowlisted `app`, `state`, and `action` routes to the Edumax HTTPS origin. It strips cookies, browser-provided operator/workspace headers, and other request headers.
-- The Edumax route `src/app/api/bravo/registry/[operation]/route.ts` validates the staff token against the existing staff table and requires `registry_manage` for state/actions. It signs the stable staff ID using `BRAVO_OPERATOR_SECRET`.
-- The licensing listener verifies that signed assertion in `licensing/src/operator-api.mjs`; the registry derives the operator and workspace from the verified subject. Browser-supplied identity headers are not trusted.
+- The Bravo Central dashboard keeps its Edumax staff bearer token in `sessionStorage` for the current browser tab and sends it only to same-origin `/api/bravo/registry/*` routes.
+- `src/app/api/bravo/registry/[operation]/route.ts` validates the bearer token against the Bravo staff table and requires `registry_manage` for state/actions.
+- The route creates the operator assertion from the authenticated stable staff ID using `BRAVO_OPERATOR_SECRET`; browser-supplied identity/workspace headers are ignored. The assertion is verified using the licensing service's existing operator identity contract before registry calls.
+- The app route calls the licensing registry core directly. It does not fetch `BRAVO_REGISTRY_API_URL` or require a separate Node host.
+- State and action responses are returned only after `settled()` confirms the Turso write completed; otherwise the route fails closed with a bounded error response.
 
-## Store/durability
+## Turso and concurrent Vercel instances
 
-- Local mode remains `BRAVO_STORE=sqlite`.
-- Hosted mode is `BRAVO_STORE=libsql`; startup fails closed unless `BRAVO_TURSO_URL` and (for a hosted database) `BRAVO_TURSO_TOKEN` are set and the store can be read.
-- `licensing/src/store-libsql.mjs` preserves the registry's synchronous read/transaction contract with an in-memory snapshot and atomic libSQL batches. HTTP success is withheld until `settled()` succeeds. The licensing API, payment webhook, dashboard state and dashboard actions have explicit durability boundaries.
-- Run exactly one licensing process per database. The in-memory read model is not safe for multiple writers.
-- Unit tests use a fake libSQL client. They do not connect to Turso and do not certify hosted credentials, networking, or a real hosted database.
+- Registry state uses the registry's dedicated Turso database through `BRAVO_TURSO_URL` and `BRAVO_TURSO_TOKEN`. Do not substitute the Edumax application database settings (`TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`).
+- The app route takes a short-lived atomic Turso mutex before loading the synchronous registry snapshot and releases it after all queued writes settle. This serializes concurrent Vercel invocations so they do not write divergent in-memory snapshots.
+- Local licensing mode remains SQLite. The existing hosted libSQL adapter preserves the registry's synchronous read/transaction contract with atomic libSQL batches.
+- Automated tests use a fake libSQL client; they do not verify deployed Vercel secrets, Turso credentials, connectivity, or provider durability.
+
+## Signing-key continuity
+
+- `BRAVO_REGISTRY_SIGNING_KEY` must contain the current registry's existing Ed25519 PKCS#8 private key (PEM, either multiline or with literal `\\n` escapes) as a Vercel server-only encrypted environment variable. Its matching public key is derived at runtime.
+- `BRAVO_REGISTRY_BILLING_KEY` must contain the existing 32-byte (64 hex character) `billing-outbox.key` value from the registry data directory. It encrypts pending billing/contact details and must stay stable across invocations.
+- These private keys are never written to Turso. Vercel's temporary filesystem contains short-lived mode-0600 working copies only for the licensing library's file-based interface; request cleanup removes that temporary directory.
+- Do not generate replacement keys for an already deployed registry: school installations pin the signing key's public counterpart, and rotating the outbox key makes pending encrypted messages unreadable. Keep both values out of source control and client bundles.
 
 ## Environment wiring
 
-The Edumax Vercel app mounts the Bravo Central operator UI at a dedicated path, separate from the Edumax Bravo staff console:
+The dashboard remains at a dedicated configurable path, separate from Learning Centre and the Edumax staff console:
 
 - `BRAVO_REGISTRY_DASHBOARD_PATH=/bravo-central/dashboard` (default; not an access control)
-- `BRAVO_CONSOLE_PATH` continues to control only the separate Edumax staff console.
-- The Central UI calls the same-origin Edumax `/api/bravo/registry/*` edge, which validates the staff token and forwards signed operator assertions to the registry.
+- `BRAVO_CONSOLE_PATH` controls only the separate Edumax staff console.
+- `BRAVO_OPERATOR_SECRET` is a random secret of at least 32 characters used to sign/verify operator assertions.
+- `BRAVO_TURSO_URL` and `BRAVO_TURSO_TOKEN` point to the registry's authoritative Turso database.
+- `BRAVO_REGISTRY_SIGNING_KEY` is the existing vendor Ed25519 private key described above.
+- Staff who need dashboard access must have `registry_manage`; the existing super-admin bypass remains.
 
-The optional standalone `dashboard/serve-hosted.mjs` remains available when the asset host is deployed separately; it is not what creates a URL from the source folder name.
-
-Licensing service:
-
-- `BRAVO_STORE=libsql`
-- `BRAVO_TURSO_URL` and `BRAVO_TURSO_TOKEN`
-- `BRAVO_OPERATOR_SECRET` (random, at least 32 characters)
-- `BRAVO_STUDIO_DATA` must point to persistent private storage (the registry signing identity is kept there).
-- On a TLS-terminating host ingress, set `BRAVO_ISSUER_TLS_TERMINATED=true`; `PORT` and `0.0.0.0` are used by default, so explicit port/bind values are unnecessary. `BRAVO_ISSUER_CERT` and `BRAVO_ISSUER_KEY` are only needed if this process terminates TLS directly; provide both or neither.
-
-Edumax app edge:
-
-- `BRAVO_REGISTRY_API_URL` = HTTPS origin of the licensing service
-- `BRAVO_OPERATOR_SECRET` = the same secret configured on the licensing service
-- Staff who need dashboard access must have `registry_manage`; super-admin retains the existing bypass.
-
-Dashboard asset host:
-
-- Build with `cd dashboard && npm ci && npm run build`
-- Run with `npm run serve:hosted`
-- `BRAVO_EDUMAX_EDGE_ORIGIN` = HTTPS origin of the existing Edumax app; defaults to `https://www.edumaxsolutions.com.ng`
-- `BRAVO_DASHBOARD_PORT`/`PORT` is served behind a TLS-terminating host proxy; the service binds to `0.0.0.0` by default.
-
-`dashboard/serve-dashboard.mjs` is still a separate synthetic, read-only demo. It is not the hosted dashboard server and must not be deployed as production.
+No `BRAVO_REGISTRY_API_URL`, separate licensing service deployment, dashboard asset host, or additional DNS name is required for this app route.

@@ -1,0 +1,116 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { createTestDb } from "./helpers";
+
+const runtime = vi.hoisted(() => ({
+  assertionFor: "",
+  receivedOperator: "",
+  receivedWorkspace: "",
+  lastAction: null as unknown,
+  durable: true,
+}));
+const holder = vi.hoisted(() => ({ db: null as unknown }));
+vi.mock("@/lib/bravo/db", () => ({ getBravoDb: () => holder.db }));
+vi.mock("@/lib/bravo/registry-runtime", () => ({
+  makeRegistryAssertion: (staffId: string) => { runtime.assertionFor = staffId; return `signed:${staffId}`; },
+  registryOperator: (assertion: string) => {
+    if (!assertion.startsWith("signed:")) throw Object.assign(Error("Not a signed operator assertion."), { status: 403 });
+    return `operator:${assertion.slice(7)}`;
+  },
+  registryWorkspace: (operator: string) => `space:${operator}`,
+  withRegistry: async (work: (ctx: { reg: unknown }) => unknown) => work({
+    reg: {
+      list: (space: string, operator: string) => {
+        runtime.receivedWorkspace = space;
+        runtime.receivedOperator = operator;
+        return [{ id: "tenant-1" }];
+      },
+      action: (space: string, body: unknown, operator: string) => {
+        runtime.receivedWorkspace = space;
+        runtime.receivedOperator = operator;
+        runtime.lastAction = body;
+        return { ok: true };
+      },
+      settled: async () => {},
+      health: () => ({ ok: runtime.durable }),
+    },
+  }),
+}));
+
+import { createStaff } from "@/lib/bravo/staff";
+import { GET, POST } from "@/app/api/bravo/registry/[operation]/route";
+
+let db: Awaited<ReturnType<typeof createTestDb>>;
+let staffToken = "";
+let staffId = "";
+
+beforeAll(async () => {
+  process.env.BRAVO_OPERATOR_SECRET = "test-operator-secret-that-is-at-least-32-characters";
+  db = await createTestDb();
+  holder.db = db;
+  const created = await createStaff(db, { name: "Registry Operator", permissions: ["registry_manage"] }, "2026-11-02T00:00:00.000Z");
+  staffToken = created.token;
+  staffId = created.staff.id;
+});
+
+afterAll(async () => {
+  await db?.close();
+  delete process.env.BRAVO_OPERATOR_SECRET;
+});
+
+const authReq = (url: string, body: unknown, token = staffToken, extraHeaders: Record<string, string> = {}) =>
+  new Request(url, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}), ...extraHeaders },
+    body: JSON.stringify(body),
+  });
+
+describe("Bravo same-origin registry edge", () => {
+  it("authenticates staff and scopes registry operations to the server-derived staff identity", async () => {
+    runtime.assertionFor = "";
+    const response = await POST(
+      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/state", {}, staffToken, {
+        "x-bravo-operator": "forged.browser.assertion",
+        "x-registry-operator": "a".repeat(48),
+      }),
+      { params: Promise.resolve({ operation: "state" }) },
+    );
+    expect(response.status).toBe(200);
+    expect(runtime.assertionFor).toBe(staffId);
+    expect(runtime.receivedOperator).toBe(`operator:${staffId}`);
+    expect(runtime.receivedWorkspace).toBe(`space:operator:${staffId}`);
+    expect(await response.json()).toEqual({ tenants: [{ id: "tenant-1" }], now: expect.any(Number) });
+  });
+
+  it("passes authorized action bodies through to registry and rejects staff without registry permission", async () => {
+    const action = { op: "revoke", tenantId: "tenant-1" };
+    const accepted = await POST(
+      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/action", action),
+      { params: Promise.resolve({ operation: "action" }) },
+    );
+    expect(accepted.status).toBe(200);
+    expect(runtime.lastAction).toEqual(action);
+
+    const { token } = await createStaff(db, { name: "Report Reviewer", permissions: ["reports_review"] }, "2026-11-02T00:00:00.000Z");
+    const denied = await POST(
+      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/action", action, token),
+      { params: Promise.resolve({ operation: "action" }) },
+    );
+    expect(denied.status).toBe(403);
+  });
+
+  it("keeps the anonymous health probe local and fails closed on undurable writes", async () => {
+    const app = await GET(new Request("https://www.edumaxsolutions.com.ng/api/bravo/registry/app"), {
+      params: Promise.resolve({ operation: "app" }),
+    });
+    expect(app.status).toBe(200);
+    expect(await app.json()).toEqual({ role: "vendor", hostedIssuer: true, store: "libsql" });
+
+    runtime.durable = false;
+    const response = await POST(
+      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/action", { op: "revoke" }),
+      { params: Promise.resolve({ operation: "action" }) },
+    );
+    expect(response.status).toBe(503);
+    runtime.durable = true;
+  });
+});

@@ -54,6 +54,34 @@ async function fresh() {
   };
 }
 
+test('two authenticated operators in one registry workspace can manage shared schools with per-operator audit attribution', async () => {
+  const h = await fresh();
+  try {
+    const secondOperator = 'd'.repeat(48);
+    const legacyWorkspace = 'f'.repeat(48);
+    const issued = h.reg.action(legacyWorkspace, {
+      op: 'register', product: 'SCH-SHARED001', name: 'Shared School', plan: 'termly',
+    }, OPERATOR);
+    assert.equal(issued.school, 'SCH-SHARED001');
+    assert.equal(h.reg.list(WORKSPACE, secondOperator).some((t) => t.id === issued.school), false);
+    assert.equal(h.reg.mergeWorkspace(WORKSPACE), 1);
+    assert.equal(h.reg.list(WORKSPACE, secondOperator).some((t) => t.id === issued.school), true);
+    h.reg.action(WORKSPACE, {
+      op: 'setPrice', school: issued.school, price: { termly: 250000 }, why: 'Partner discount',
+    }, secondOperator);
+    const shared = h.reg.list(WORKSPACE, OPERATOR).find((t) => t.id === issued.school);
+    assert.equal(shared.price.termly, 250000);
+    assert.equal(shared.priceNote.by, secondOperator);
+    await h.refuses(
+      () => h.reg.action('e'.repeat(48), { op: 'revoke', school: issued.school }, secondOperator),
+      404,
+      /School not in this workspace/,
+    );
+  } finally {
+    h.done();
+  }
+});
+
 test('a school claimed with no key is registered but holds no term, and bytes no key', async () => {
   const h = await fresh();
   try {

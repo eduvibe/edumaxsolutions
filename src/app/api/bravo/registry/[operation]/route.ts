@@ -86,8 +86,12 @@ export async function POST(req: Request, context: Context) {
     // only from the authenticated staff context, never from browser-provided identity fields.
     const assertion = makeRegistryAssertion(auth.ctx.staffId);
     const operator = registryOperator(assertion);
-    const workspace = registryWorkspace(operator);
+    // All individually authenticated registry_manage staff share one hosted registry
+    // workspace. Keep operator identity per request for audit attribution; do not create
+    // a separate school directory for each staff token.
+    const workspace = registryWorkspace("hosted-staff-registry");
     const result = await withRegistry(async ({ reg }) => {
+      reg.mergeWorkspace(workspace);
       if (operation === "state") {
         const tenants = reg.list(workspace, operator);
         await reg.settled(); // list() applies scheduled updates and may write.

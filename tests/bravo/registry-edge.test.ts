@@ -19,6 +19,7 @@ vi.mock("@/lib/bravo/registry-runtime", () => ({
   registryWorkspace: (operator: string) => `space:${operator}`,
   withRegistry: async (work: (ctx: { reg: unknown }) => unknown) => work({
     reg: {
+      mergeWorkspace: () => 0,
       list: (space: string, operator: string) => {
         runtime.receivedWorkspace = space;
         runtime.receivedOperator = operator;
@@ -77,8 +78,20 @@ describe("Bravo same-origin registry edge", () => {
     expect(response.status).toBe(200);
     expect(runtime.assertionFor).toBe(staffId);
     expect(runtime.receivedOperator).toBe(`operator:${staffId}`);
-    expect(runtime.receivedWorkspace).toBe(`space:operator:${staffId}`);
+    expect(runtime.receivedWorkspace).toBe("space:hosted-staff-registry");
     expect(await response.json()).toEqual({ tenants: [{ id: "tenant-1" }], now: expect.any(Number) });
+  });
+
+  it("gives separate authorized staff identities the same registry workspace", async () => {
+    const second = await createStaff(db, { name: "Second Registry Operator", permissions: ["registry_manage"] }, "2026-11-02T00:00:00.000Z");
+    const response = await POST(
+      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/state", {}, second.token),
+      { params: Promise.resolve({ operation: "state" }) },
+    );
+    expect(response.status).toBe(200);
+    expect(runtime.receivedOperator).toBe(`operator:${second.staff.id}`);
+    expect(runtime.receivedWorkspace).toBe("space:hosted-staff-registry");
+    expect(runtime.receivedOperator).not.toBe(`operator:${staffId}`);
   });
 
   it("passes authorized action bodies through to registry and rejects staff without registry permission", async () => {

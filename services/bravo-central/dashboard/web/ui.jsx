@@ -398,8 +398,8 @@ export function FileOut(obj, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function Confirm({ copy, run, submit = 'Confirm', after }) {
-  return <Form note={copy} submit={submit} onSave={run} after={after} />;
+export function Confirm({ copy, run, submit = 'Confirm', after, danger = false }) {
+  return <Form note={copy} submit={submit} onSave={run} after={after} danger={danger} />;
 }
 export function Statement({ r }) {
   return (

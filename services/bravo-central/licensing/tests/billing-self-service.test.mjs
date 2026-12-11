@@ -77,6 +77,14 @@ test('a school server can start and complete first activation checkout, then ren
     assert.equal(before.paid, now);
     assert.equal(before.status, 'expired');
 
+    // A per-school promotion is an authoritative quote for both the initial activation
+    // checkout and the subsequent renewal; the browser cannot substitute the published rate.
+    reg.action('operator-workspace', {
+      op: 'setPrice',
+      school: SCHOOL,
+      price: { termly: 2_000_000, yearly: 6_000_000 },
+      why: 'Launch partner discount',
+    }, 'operator-hash');
     const schoolRequest = {
       product: PRODUCT,
       school: SCHOOL,
@@ -86,10 +94,14 @@ test('a school server can start and complete first activation checkout, then ren
       plan: 'termly',
       contact: 'bursar@example.test',
       channel: 'email',
-      amount: payments.options.prices.termly,
+      amount: 2_000_000,
       currency: 'NGN',
       previous: null,
     };
+    await assert.rejects(
+      () => reg.internal('billing-start', { ...schoolRequest, amount: payments.options.prices.termly }),
+      /agreed price that differs/,
+    );
     const first = await reg.internal('billing-start', schoolRequest);
     assert.match(first.checkout, /^https:\/\/checkout\.paystack\.com\//);
     const waiting = verifyLease(first.envelope, publicKey, {
@@ -117,9 +129,13 @@ test('a school server can start and complete first activation checkout, then ren
     const nextRequest = {
       ...schoolRequest,
       plan: 'yearly',
-      amount: payments.options.prices.yearly,
+      amount: 6_000_000,
       previous: first.order,
     };
+    await assert.rejects(
+      () => reg.internal('billing-start', { ...nextRequest, amount: payments.options.prices.yearly }),
+      /agreed price that differs/,
+    );
     const renewal = await reg.internal('billing-start', nextRequest);
     assert.match(renewal.checkout, /^https:\/\/checkout\.paystack\.com\//);
     const renewed = await reg.internal('billing-check', {

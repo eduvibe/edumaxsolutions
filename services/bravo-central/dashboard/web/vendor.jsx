@@ -1,7 +1,7 @@
 import { canDecline } from '../shared/billing.mjs';
 import { money, InvoiceReview, RenewalStatus } from './billing.jsx';
 import { planOptions, planLabel, licenseDate } from '../shared/license-plans.mjs';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -140,21 +140,58 @@ function register(d) {
     </Form>,
   );
 }
+function schoolPrice(d, t) {
+  d.open(
+    'Set school-specific renewal pricing',
+    <Form
+      submit="Save agreed prices"
+      note="These prices override the published price table for this school's next activation checkout or renewal checkout. Enter the agreed discounted amount in naira; leave a plan blank to keep its published price. An in-progress payment invoice is immutable, so settle or decline it before repricing."
+      onSave={(v) => {
+        const price = {};
+        for (const plan of ['termly', 'yearly']) {
+          if (v[plan] !== '') {
+            const amount = Number(v[plan]);
+            if (!Number.isSafeInteger(amount * 100) || amount <= 0) throw Error('Enter whole or two-decimal naira amounts above zero.');
+            price[plan] = Math.round(amount * 100);
+          }
+        }
+        if (!Object.keys(price).length) throw Error('Enter at least one plan price.');
+        return d.mut('setPrice', { school: t.id, price, why: v.why });
+      }}
+    >
+      <Field label="Termly activation / renewal price (NGN)" name="termly" type="number" min="0.01" step="0.01" required={false} defaultValue={t.price?.termly ? (t.price.termly / 100).toFixed(2) : ''} />
+      <Field label="Yearly activation / renewal price (NGN)" name="yearly" type="number" min="0.01" step="0.01" required={false} defaultValue={t.price?.yearly ? (t.price.yearly / 100).toFixed(2) : ''} />
+      <Field label="Reason / promotion reference" name="why" maxLength={200} defaultValue={t.priceNote?.why || ''} />
+    </Form>,
+  );
+}
+function holdSchool(d, t) {
+  d.open(
+    'Suspend school access',
+    <Form
+      submit="Place on hold"
+      note="A hold pauses the license without deleting the registration. The signed decision blocks access on the school server; resuming restores the days spent on hold. Record a reason for the audit trail."
+      onSave={(v) => d.mut('hold', { school: t.id, reason: v.reason })}
+    >
+      <Field label="Reason for suspension" name="reason" area maxLength={200} />
+    </Form>,
+  );
+}
 function rows(d, list) {
   return list.map((t) => [
     t.id,
-    <Link className="linked-identity" to={'/schools/' + t.id}>
+    <Link key={t.id + '-identity'} className="linked-identity" to={'/schools/' + t.id}>
       <Identity name={t.name} sub={t.id} />
     </Link>,
-    <Badge>{t.registered ? 'Bound' : 'Unbound'}</Badge>,
-    <div>
+    <Badge key={t.id + '-bound'}>{t.registered ? 'Bound' : 'Unbound'}</Badge>,
+    <div key={t.id + '-status'}>
       <Badge>{t.status}</Badge>
       {['Pending', 'Awaiting transfer review'].includes(t.renewal?.status) && (
         <small> · Renewal requested</small>
       )}
     </div>,
     licenseDate(t.paid),
-    <Link className="text-link" to={'/schools/' + t.id}>
+    <Link key={t.id + '-record'} className="text-link" to={'/schools/' + t.id}>
       Record <ArrowRight />
     </Link>,
   ]);
@@ -171,7 +208,7 @@ export function VendorHome() {
         <PageTitle
           label="Enrollment services"
           title="Registry overview"
-          desc="School accounts, server registration and development entitlements."
+          desc="School accounts, server registration, billing terms and operational decisions."
           action={
             <Btn tone="primary" onClick={() => register(d)}>
               <Plus />
@@ -286,10 +323,10 @@ export function Directory({ keys = false }) {
             keys
               ? ts.map((t) => [
                   t.id,
-                  <Identity name={t.name} sub={t.id} />,
-                  <Badge>{t.keyState}</Badge>,
+                  <Identity key={t.id + '-identity'} name={t.name} sub={t.id} />,
+                  <Badge key={t.id + '-key-state'}>{t.keyState}</Badge>,
                   t.registered ? 'Redeemed' : licenseDate(t.keyEnd),
-                  <Link to={'/schools/' + t.id} className="text-link">
+                  <Link key={t.id + '-manage'} to={'/schools/' + t.id} className="text-link">
                     Manage <ArrowRight />
                   </Link>,
                 ])
@@ -305,15 +342,17 @@ export function Tenant({ id }) {
   const d = useDesk(),
     t = d.s.tenants.find((t) => t.id === id);
   if (!t) return <Empty title="School not found in this registry workspace" />;
-  function cmd(op, title, copy) {
+  function cmd(op, title, copy, extra = {}) {
     d.open(
       title,
       <Confirm
         submit={title}
+        danger={op === 'revoke'}
         copy={copy}
         run={() =>
           d.mut(op, {
             school: t.id,
+            ...extra,
             ...(t.renewal ? { request: t.renewal.id, issue: t.renewal.issue } : {}),
           })
         }
@@ -437,6 +476,28 @@ export function Tenant({ id }) {
               These decisions are signed by the registry. A verified renewal restores entry without
               reinstalling clients.
             </p>
+            <div className="info-box">
+              <b>School-specific activation and renewal pricing</b>
+              <p>
+                {t.price
+                  ? `Termly ${t.price.termly ? money(t.price.termly, 'NGN') : 'published rate'} · Yearly ${t.price.yearly ? money(t.price.yearly, 'NGN') : 'published rate'}`
+                  : 'Published activation and renewal prices apply.'}
+                {t.priceNote?.why ? ` Reason: ${t.priceNote.why}` : ''}
+              </p>
+              <Btn small onClick={() => schoolPrice(d, t)}>Set discounted / agreed price</Btn>{' '}
+              {t.price && <Btn small onClick={() => cmd('setPrice', 'Restore published pricing', 'This removes the school-specific renewal quote and restores the published price table.', { price: null })}>Restore published pricing</Btn>}
+            </div>
+            {t.status === 'held' ? (
+              <div className="info-box">
+                <b>Access suspended</b>
+                <p>{t.hold?.reason || 'The registry has placed this school on hold.'}</p>
+                <Btn tone="primary" onClick={() => cmd('resume', 'Resume school access', 'Lift the hold. The license term will be extended by whole days spent suspended.')}>Resume access</Btn>
+              </div>
+            ) : t.status !== 'revoked' ? (
+              <Btn tone="danger" onClick={() => holdSchool(d, t)}>Suspend access</Btn>
+            ) : (
+              <div className="info-box"><b>Registration revoked</b><p>Revocation is a security denial. It is distinct from a reversible suspension.</p></div>
+            )}
             {['Pending', 'Key issued'].includes(t.renewal?.status) && (
               <Btn
                 tone="primary"
@@ -455,7 +516,7 @@ export function Tenant({ id }) {
                 {t.renewal.status === 'Pending' ? 'Issue renewal key' : 'Replace renewal key'}
               </Btn>
             )}
-            {!d.cfg.liveRegistry && (
+            {!d.cfg.hostedIssuer && !d.cfg.liveRegistry && (
               <Btn
                 onClick={() =>
                   cmd(
@@ -474,7 +535,7 @@ export function Tenant({ id }) {
                 cmd(
                   'revoke',
                   'Revoke registration',
-                  'This is a distinct security denial. The school will hold active access until a newer verified decision.',
+                  'This permanently revokes this registry registration and cancels any outstanding renewal. The school blocks access at its next signed check, and this dashboard has no restore action. For a temporary suspension, use Suspend access instead.',
                 )
               }
             >
@@ -489,6 +550,125 @@ export function Tenant({ id }) {
     </>
   );
 }
+export function RegistryUpdates() {
+  const d = useDesk();
+  const behind = d.s.tenants.filter((t) => t.buildBehind);
+  return (
+    <>
+      <PageTitle
+        label="Operations"
+        title="Server updates"
+        desc="Publish signed server releases and minimum supported client versions. School servers receive the signed release statement on their next registry check."
+      />
+      <div className="columns">
+        <Panel title="Publish a server release" info="Release publication is restricted to configured release operators and the allowlisted HTTPS download host.">
+          <div className="padded">
+            <Form
+              submit="Publish signed release"
+              note="The version, file size, SHA-256 and download URL are signed with the registry key. Publish only a verified build. Re-publishing the same version is allowed for a corrected upload; downgrades are refused."
+              onSave={(v) => {
+                const bytes = Number(v.bytes);
+                if (!Number.isSafeInteger(bytes) || bytes <= 0) throw Error('File size must be a positive whole number of bytes.');
+                return d.mut('publishRelease', { ...v, bytes });
+              }}
+            >
+              <Field label="Server version (for example 1.2.3)" name="version" placeholder="1.2.3" />
+              <Field label="Download URL (HTTPS, approved host only)" name="url" type="url" placeholder="https://downloads.example.com/bravo-server.zip" />
+              <Field label="File size in bytes" name="bytes" type="number" min="1" step="1" />
+              <Field label="SHA-256 checksum" name="sha256" minLength={64} maxLength={64} placeholder="64 hexadecimal characters" />
+              <Field label="Release notes" name="notes" area maxLength={300} required={false} />
+            </Form>
+          </div>
+        </Panel>
+        <Panel title="Minimum supported client version" info="This communicates the minimum version supported; the school server validates it against the client build it actually serves.">
+          <div className="padded">
+            <Form
+              submit="Publish client policy"
+              note="Use this to notify school servers that a newer client baseline is required. A lower version than the current policy is rejected."
+              onSave={(v) => d.mut('publishClientRelease', v)}
+            >
+              <Field label="Required client version" name="version" placeholder="0.23.0" />
+              <Field label="Notice (optional)" name="notes" area maxLength={300} required={false} />
+            </Form>
+          </div>
+        </Panel>
+      </div>
+      <Panel title="Schools behind the published server release" info="The status is based on the version reported by each connected school server. A server that has never reported a build is treated as unknown / behind, not current.">
+        {behind.length ? (
+          <Table head={['School', 'Reported server version', 'Last check', '']} rows={behind.map((t) => [
+            <Identity key={t.id + '-identity'} name={t.name} sub={t.id} />,
+            t.build || 'Not reported',
+            licenseDate(t.buildSeen),
+            <Link key={t.id + '-review'} to={'/schools/' + t.id} className="text-link">Review <ArrowRight /></Link>,
+          ])} empty="No schools are behind the published release" />
+        ) : <Empty title="No reported servers are behind">There may not be a release yet, or all reported servers are current.</Empty>}
+      </Panel>
+    </>
+  );
+}
+
+async function staffApi(token, path = '', body) {
+  const response = await fetch('/api/staff' + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+  const value = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(value.message || (response.status === 403 ? 'Super-admin access is required to manage staff accounts.' : 'Staff account request failed.'));
+  return value;
+}
+
+export function StaffAdmins() {
+  const d = useDesk();
+  const [staff, setStaff] = useState([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [issued, setIssued] = useState(null);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    staffApi(d.staffToken).then((v) => { if (mounted) { setStaff(v.staff || []); setError(''); } })
+      .catch((e) => { if (mounted) setError(e.message); })
+      .finally(() => { if (mounted) setLoading(false); });
+    return () => { mounted = false; };
+  }, [d.staffToken, refresh]);
+  return (
+    <>
+      <PageTitle label="Access control" title="Staff administrators" desc="Bravo CBT authenticates each staff token. Registry access is granted per person through the registry_manage permission; the registry database never stores plaintext staff tokens." />
+      {error ? <Panel title="Staff administration unavailable"><div className="padded"><p className="error" role="alert">{error}</p><p>Only the configured Bravo staff super-admin can create or revoke staff accounts. Ask your super-admin to grant this token the registry_manage permission if you only need registry access.</p></div></Panel> : (
+        <>
+          {issued && <Panel title="Copy the new staff token now"><div className="padded stack"><p>This secret is shown once. Send it to the administrator using a secure channel; it will not be shown again.</p><code className="recovery-code">{issued}</code><Btn onClick={async () => { await navigator.clipboard.writeText(issued); d.toast('Staff token copied.'); }}>Copy token</Btn><Btn onClick={() => setIssued(null)}>I have saved it</Btn></div></Panel>}
+          <Panel title="Create a registry administrator" info="Creates a separate staff identity with only registry access. It does not create another super-admin.">
+            <div className="padded"><Form submit="Create staff account" onSave={async (v, form) => {
+              const perms = form.getAll('permissions');
+              if (!perms.includes('registry_manage')) throw Error('Select registry management permission.');
+              const result = await staffApi(d.staffToken, '', { name: v.name, permissions: ['registry_manage'] });
+              setIssued(result.token);
+              setRefresh((n) => n + 1);
+              return result;
+            }} after={() => {}}>
+              <Field label="Administrator name" name="name" maxLength={80} />
+              <div className="field"><span>Permission</span><label><input type="checkbox" name="permissions" value="registry_manage" defaultChecked /> Manage Bravo Central registry</label></div>
+            </Form></div>
+          </Panel>
+          <Panel title="Staff accounts">
+            {loading ? <div className="padded">Loading staff accounts…</div> : staff.length ? <Table head={['Name', 'Permissions', 'Status', 'Created', '']} rows={staff.map((person) => [
+              person.name,
+              person.permissions.join(', '),
+              person.active ? 'Active' : 'Revoked',
+              licenseDate(Date.parse(person.created_at) / 1000),
+              person.active ? <Btn small tone="danger" onClick={() => d.open('Revoke staff access', <Confirm submit="Revoke staff account" danger copy={`Immediately disable ${person.name}'s staff token?`} run={() => staffApi(d.staffToken, `/${encodeURIComponent(person.id)}/revoke`, {}).then(() => setRefresh((n) => n + 1))} />)}>Revoke</Btn> : '—',
+            ])} empty="No staff accounts" /> : <Empty title="No staff accounts yet">Use the form above to add named administrators.</Empty>}
+          </Panel>
+        </>
+      )}
+    </>
+  );
+}
+
 export function RegistryAudit() {
   const { s } = useDesk();
   return (

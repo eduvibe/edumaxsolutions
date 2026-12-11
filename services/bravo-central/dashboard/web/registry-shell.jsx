@@ -38,7 +38,11 @@ export function vendorGroups() {
         ['/keys', 'Enrollment keys', KeyRound],
       ],
     ],
-    ['Operations', [['/activity', 'Registry activity', ScrollText]]],
+    ['Operations', [
+      ['/updates', 'Server updates', Bell],
+      ['/activity', 'Registry activity', ScrollText],
+      ['/admins', 'Staff administrators', Building2],
+    ]],
   ];
 }
 
@@ -109,10 +113,15 @@ export function Shell({ children, groups, account, tenant, selected, avatar: Ava
               </Link>
             )}
             {role === 'vendor' || !Avatar ? (
-              <span className="account">
-                <span className="avatar">{short(account)}</span>
-                {account}
-              </span>
+              <>
+                <span className="account">
+                  <span className="avatar">{short(account)}</span>
+                  {account}
+                </span>
+                {role === 'vendor' && d.signOut && (
+                  <button className="btn btn-plain" type="button" onClick={d.signOut}>Sign out</button>
+                )}
+              </>
             ) : (
               <Link to="/profile" className="account" aria-label={'Profile: ' + account}>
                 <Avatar person={s?.me} />
@@ -150,5 +159,7 @@ export function registryBody(registry, page, id) {
   if (page === 'schools') return id ? <registry.Tenant id={id} /> : <registry.Directory />;
   if (page === 'keys') return <registry.Directory keys />;
   if (page === 'activity') return <registry.RegistryAudit />;
+  if (page === 'updates') return <registry.RegistryUpdates />;
+  if (page === 'admins') return <registry.StaffAdmins />;
   return null;
 }

@@ -295,9 +295,9 @@ export function registry(
         // outright: it was never created inside a workspace, so any operator here
         // must be able to see it, price its term and revoke it.
         // A school that introduced itself with its own product ID is on this registry's
-        // books, so any operator may see it. One an operator registered is that
-        // operator's, exactly as before.
-        .filter((t) => (t.fixture ? t.space === space : t.claimed ? true : t.operator === operator))
+        // books, so any operator may see it. Other schools are scoped by registry workspace;
+        // the hosted Bravo Central edge gives all authorized staff one shared workspace.
+        .filter((t) => (t.fixture ? t.space === space : t.claimed ? true : t.space === space))
         .map((t) => {
           if (applyDue(t, clock())) db.put("tenant", t.id, t);
           return t;
@@ -349,6 +349,24 @@ export function registry(
           events: t.events.slice(0, 40),
         }))
     );
+  }
+  // A hosted Bravo Central deployment is one business registry with several separately
+  // authenticated staff identities. Consolidate records created by earlier per-operator
+  // workspaces into the shared hosted workspace without changing their signing keys, terms,
+  // owners or event history. Fixtures and school-claimed product IDs keep their existing
+  // scope semantics.
+  function mergeWorkspace(space) {
+    return db.tx(() => {
+      let moved = 0;
+      for (const t of db.all("tenant")) {
+        if (!t.fixture && !t.claimed && t.space !== space) {
+          t.space = space;
+          db.put("tenant", t.id, t);
+          moved += 1;
+        }
+      }
+      return moved;
+    });
   }
   function internal(op, b) {
     if (["billing-start", "billing-check", "billing-resume"].includes(op))
@@ -745,7 +763,7 @@ export function registry(
       if (b.op === "publishClientRelease") return publishClientRelease(b, operator);
       let t = db.get("tenant", String(b.school));
       need(
-        t && (t.fixture ? t.space === space : t.claimed ? true : t.operator === operator),
+        t && (t.fixture ? t.space === space : t.claimed ? true : t.space === space),
         "School not in this workspace.",
         404,
       );
@@ -1003,6 +1021,7 @@ export function registry(
   }
   return {
     list,
+    mergeWorkspace,
     action,
     internal,
     billing,

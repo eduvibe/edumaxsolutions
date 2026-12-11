@@ -14,10 +14,10 @@
 //   - the "wrong application bundle" guard, which exists to stop a student shell from opening
 //     a registry. That guard needs the school roles, and the vendor bundle is served only by
 //     the registry process on its own loopback port (src/service.mjs, role vendor).
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Desk, Btn, Modal } from './ui.jsx';
-import { Shell, useDesk, vendorGroups, registryBody, labels } from './registry-shell.jsx';
+import { Desk, Btn, Link, Modal } from './ui.jsx';
+import { Shell, vendorGroups, registryBody, labels } from './registry-shell.jsx';
 import { Wordmark } from './identity.jsx';
 import { configure, request, readVendorCredential, setVendorCredential } from './connection.js';
 import * as registry from './vendor.jsx';
@@ -52,7 +52,7 @@ export function Dashboard({ basePath = '' } = {}) {
   const modseq = useRef(0);
   const alive = useRef(true);
 
-  const call = (route, body) => request(route, body);
+  const call = useCallback((route, body) => request(route, body), []);
   const close = () => M(null);
   const open = (title, body, wide = false) => M({ title, body, wide, serial: ++modseq.current });
   function toast(msg) {
@@ -67,7 +67,7 @@ export function Dashboard({ basePath = '' } = {}) {
     Path(dashboardPath(basePath));
     window.scrollTo(0, 0);
   }
-  async function load() {
+  const load = useCallback(async () => {
     if (!readVendorCredential()) {
       Busy(false);
       return;
@@ -77,7 +77,7 @@ export function Dashboard({ basePath = '' } = {}) {
     SetState({ tenants: v.tenants || [], now: v.now || 0 });
     Busy(false);
     E('');
-  }
+  }, [call]);
   async function signIn(event) {
     event.preventDefault();
     const credential = loginToken.trim();
@@ -118,9 +118,10 @@ export function Dashboard({ basePath = '' } = {}) {
       throw e;
     }
   }
-  // Mutate and reload: the common case for register/reissue/revoke.
-  const mut = async (body, note) => {
-    const v = await perform(() => action(body), note);
+  // Mutate and reload: screens pass the operation separately so browser input cannot
+  // accidentally replace the operation name or authenticated operator identity.
+  const mut = async (op, body = {}, note) => {
+    const v = await perform(() => action({ ...body, op }), note);
     await load().catch(() => {});
     return v;
   };
@@ -130,6 +131,7 @@ export function Dashboard({ basePath = '' } = {}) {
   }
 
   useEffect(() => {
+    alive.current = true;
     configure('vendor');
     fetch('/api/bravo/registry/app', { headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(async (r) => {
@@ -168,11 +170,13 @@ export function Dashboard({ basePath = '' } = {}) {
       clearTimeout(timer.current);
       window.removeEventListener('popstate', onPop);
     };
-  }, []);
+  }, [basePath, load]);
 
   const value = {
     cfg: cfg || { role: 'vendor', ports: {} },
-    logo: '',
+    logo: '/media/icon-512.png',
+    staffToken,
+    signOut,
     s: state || EMPTY,
     routeKey: path,
     path: path.split('?')[0],
@@ -208,7 +212,7 @@ export function Dashboard({ basePath = '' } = {}) {
           <Wordmark />
           <section className="vendor-login-card" aria-labelledby="vendor-login-title">
             <h1 id="vendor-login-title">Sign in to Bravo Central</h1>
-            <p>Use the staff token issued for your Edumax account. Access is checked by Edumax before the registry is contacted.</p>
+            <p>Sign in with your Bravo CBT staff token. Edumax’s staff-authentication service verifies the token and its registry permission; registry records are then read from the separate Bravo Central registry database. The token is not a registry-database password.</p>
             <form onSubmit={signIn}>
               <label htmlFor="vendor-staff-token">Staff access token</label>
               <input
@@ -263,7 +267,7 @@ function Body({ path }) {
   return (
     registryBody(registry, page, id) || (
       <p className="empty">
-        Page not available in this workspace. <a href="/">Return to the overview</a>
+        Page not available in this workspace. <Link to="/">Return to the overview</Link>
       </p>
     )
   );

@@ -1,5 +1,5 @@
 import { createClient } from "@libsql/client";
-import { createHash, createHmac, createPrivateKey, createPublicKey, randomUUID } from "node:crypto";
+import { createHash, createHmac, createPrivateKey, createPublicKey, hkdfSync, randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -21,28 +21,52 @@ function databaseConfig() {
   return { url, authToken };
 }
 
-function billingEncryptionKey() {
-  const key = process.env.BRAVO_REGISTRY_BILLING_KEY?.trim() || "";
-  if (!/^[a-fA-F0-9]{64}$/.test(key)) {
-    throw Object.assign(Error("Registry billing encryption key is missing or invalid."), { status: 503 });
-  }
-  return key.toLowerCase();
+const ED25519_PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
+
+function operatorSecret() {
+  const secret = process.env.BRAVO_OPERATOR_SECRET || "";
+  if (secret.length < 32) throw Object.assign(Error("Registry authentication is not configured."), { status: 503 });
+  return secret;
 }
 
-function signingPair() {
-  const secret = process.env.BRAVO_OPERATOR_SECRET || "";
-  if (secret.length < 32) throw Object.assign(Error("Registry signing is not configured."), { status: 503 });
-  // A private key must remain a server secret; do not put it in Turso or depend on Vercel's
-  // ephemeral filesystem. Deploy the existing registry private key as this encrypted env secret.
-  const privatePem = (process.env.BRAVO_REGISTRY_SIGNING_KEY || "").replace(/\\n/g, "\n");
-  if (!privatePem) throw Object.assign(Error("Registry signing key is not configured."), { status: 503 });
+function deriveRegistryKey(info: string) {
+  return Buffer.from(hkdfSync(
+    "sha256",
+    Buffer.from(operatorSecret(), "utf8"),
+    "edumax-bravo-central-registry-v1",
+    info,
+    32,
+  ));
+}
+
+export function registryBillingEncryptionKey() {
+  const configured = process.env.BRAVO_REGISTRY_BILLING_KEY?.trim();
+  if (configured && !/^[a-fA-F0-9]{64}$/.test(configured)) {
+    throw Object.assign(Error("Registry billing encryption key is invalid."), { status: 503 });
+  }
+  // No billing records exist yet, so a stable, separately-derived test/dev key avoids a
+  // one-off secret migration. An explicit persistent value can override it before go-live.
+  return configured?.toLowerCase() || deriveRegistryKey("billing-outbox-aes-256").toString("hex");
+}
+
+export function registrySigningPair() {
+  const configured = (process.env.BRAVO_REGISTRY_SIGNING_KEY || "").replace(/\\n/g, "\n").trim();
   let privateKey;
-  try { privateKey = createPrivateKey(privatePem); } catch {
-    throw Object.assign(Error("Registry signing key is invalid."), { status: 503 });
+  if (!configured) {
+    const seed = deriveRegistryKey("registry-signing-ed25519");
+    privateKey = createPrivateKey({ key: Buffer.concat([ED25519_PKCS8_PREFIX, seed]), format: "der", type: "pkcs8" });
+  } else {
+    try { privateKey = createPrivateKey(configured); } catch {
+      throw Object.assign(Error("Registry signing key is invalid."), { status: 503 });
+    }
   }
   if (privateKey.asymmetricKeyType !== "ed25519") {
     throw Object.assign(Error("Registry signing key must be Ed25519."), { status: 503 });
   }
+  // Without an explicit key, this identity is deterministic from the existing high-entropy
+  // operator secret. That keeps it stable across Vercel instances without storing private
+  // material in Turso. Set an explicit permanent key before any real school deployment.
+  const privatePem = privateKey.export({ format: "pem", type: "pkcs8" }).toString();
   const publicPem = createPublicKey(privateKey).export({ format: "pem", type: "spki" }).toString();
   return { privatePem, publicPem };
 }
@@ -66,8 +90,8 @@ async function acquire(client: ReturnType<typeof createClient>, owner: string) {
 /** Run one registry operation against a fresh Turso snapshot under a cross-instance write lock. */
 export async function withRegistry<T>(work: (context: { reg: ReturnType<typeof registry> }) => Promise<T> | T): Promise<T> {
   const { url, authToken } = databaseConfig();
-  const keys = signingPair();
-  const billingKey = billingEncryptionKey();
+  const keys = registrySigningPair();
+  const billingKey = registryBillingEncryptionKey();
   const lockClient = createClient({ url, authToken });
   const owner = randomUUID();
   let heartbeat: ReturnType<typeof setInterval> | undefined;

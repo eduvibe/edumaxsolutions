@@ -53,6 +53,9 @@ export function registrySigningPair() {
   const configured = (process.env.BRAVO_REGISTRY_SIGNING_KEY || "").replace(/\\n/g, "\n").trim();
   let privateKey;
   if (!configured) {
+    if (process.env.VERCEL_ENV === "production") {
+      throw Object.assign(Error("Production registry signing key is not configured."), { status: 503 });
+    }
     const seed = deriveRegistryKey("registry-signing-ed25519");
     privateKey = createPrivateKey({ key: Buffer.concat([ED25519_PKCS8_PREFIX, seed]), format: "der", type: "pkcs8" });
   } else {
@@ -63,9 +66,9 @@ export function registrySigningPair() {
   if (privateKey.asymmetricKeyType !== "ed25519") {
     throw Object.assign(Error("Registry signing key must be Ed25519."), { status: 503 });
   }
-  // Without an explicit key, this identity is deterministic from the existing high-entropy
-  // operator secret. That keeps it stable across Vercel instances without storing private
-  // material in Turso. Set an explicit permanent key before any real school deployment.
+  // In local development/Preview, this identity is deterministic from the high-entropy operator
+  // secret, keeping it stable across instances without putting private material in Turso.
+  // Vercel Production fails closed unless the explicit permanent Ed25519 key is present.
   const privatePem = privateKey.export({ format: "pem", type: "pkcs8" }).toString();
   const publicPem = createPublicKey(privateKey).export({ format: "pem", type: "spki" }).toString();
   return { privatePem, publicPem };

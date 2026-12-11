@@ -48,7 +48,7 @@ type ResultEntry = LeaderboardEntry & { productId: string; profile: { name?: str
 type StaffCtx = { staffId: string; name: string; permissions: string[]; isSuperAdmin: boolean };
 type StaffRow = { id: string; name: string; permissions: string[]; active: boolean; created_at: string; revoked_at: string | null };
 
-const ALL_PERMISSIONS = ["mock_manage", "reports_review", "reports_export"] as const;
+const ALL_PERMISSIONS = ["mock_manage", "reports_review", "reports_export", "registry_manage"] as const;
 
 function makeSeed(): string {
   return Math.random().toString(16).slice(2, 10);

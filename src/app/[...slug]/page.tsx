@@ -1,22 +1,31 @@
-// Staff-only Bravo console. The URL is deliberately non-obvious and environment-configurable:
-// set BRAVO_CONSOLE_PATH (default /learning/centre/7f2k9). The path is NOT a security control —
-// the console has its own Bravo staff sign-in (per-staff tokens stored as hashes in Turso),
-// and every staff API route re-checks it server-side. Independent of the Edumax learning
-// platform's Supabase login. Not linked from any navigation or sitemap.
+// Keep the Edumax Bravo staff console and the Bravo Central licensing dashboard on
+// independent entry paths. Both authenticate staff, but they are different products.
 import { notFound } from "next/navigation";
 import { BravoConsoleClient } from "@/components/bravo/BravoConsoleClient";
+import { VendorDashboard } from "@/components/bravo-central/VendorDashboard";
 import { getConsolePath } from "@/lib/bravo/consolePath";
+import { getRegistryDashboardPath } from "@/lib/bravo/registryDashboardPath";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Learning Centre",
-  robots: { index: false, follow: false },
-};
-
-export default async function ConsolePage({ params }: { params: Promise<{ slug?: string[] }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ slug?: string[] }> }) {
   const { slug } = await params;
   const requested = "/" + (slug ?? []).join("/");
-  if (requested !== getConsolePath()) notFound();
-  return <BravoConsoleClient />;
+  return {
+    title: requested === getRegistryDashboardPath() || requested.startsWith(getRegistryDashboardPath() + "/")
+      ? "Bravo Central Registry"
+      : "Learning Centre",
+    robots: { index: false, follow: false, noarchive: true },
+  };
+}
+
+export default async function StaffEntryPage({ params }: { params: Promise<{ slug?: string[] }> }) {
+  const { slug } = await params;
+  const requested = "/" + (slug ?? []).join("/");
+  const registryPath = getRegistryDashboardPath();
+  if (requested === registryPath || requested.startsWith(registryPath + "/")) {
+    return <VendorDashboard basePath={registryPath} />;
+  }
+  if (requested === getConsolePath()) return <BravoConsoleClient />;
+  notFound();
 }

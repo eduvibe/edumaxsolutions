@@ -18,7 +18,15 @@ This tree is a development integration package, not a deployed service. Producti
 - Run exactly one licensing process per database. The in-memory read model is not safe for multiple writers.
 - Unit tests use a fake libSQL client. They do not connect to Turso and do not certify hosted credentials, networking, or a real hosted database.
 
-## Environment wiring (values are not yet configured here)
+## Environment wiring
+
+The Edumax Vercel app mounts the Bravo Central operator UI at a dedicated path, separate from the Edumax Bravo staff console:
+
+- `BRAVO_REGISTRY_DASHBOARD_PATH=/bravo-central/dashboard` (default; not an access control)
+- `BRAVO_CONSOLE_PATH` continues to control only the separate Edumax staff console.
+- The Central UI calls the same-origin Edumax `/api/bravo/registry/*` edge, which validates the staff token and forwards signed operator assertions to the registry.
+
+The optional standalone `dashboard/serve-hosted.mjs` remains available when the asset host is deployed separately; it is not what creates a URL from the source folder name.
 
 Licensing service:
 

@@ -26,12 +26,20 @@ import './brand/splash.css';
 
 const EMPTY = Object.freeze({ tenants: [], now: 0 });
 
+function dashboardPath(basePath) {
+  const pathname = location.pathname;
+  const page = basePath && (pathname === basePath || pathname.startsWith(basePath + '/'))
+    ? pathname.slice(basePath.length) || '/'
+    : pathname;
+  return page + location.search;
+}
+
 // The vendor's state object. It mirrors the keys the screens read from the full application's
 // Desk context (s, cfg, call, mut, action, open, close, go, toast, routeKey, path, hasModal,
 // logo, appUrl); anything a school role needs and the registry does not is simply absent,
 // which is why the screens are written against `s?.` rather than `s.`.
-export function Dashboard() {
-  const [path, Path] = useState(location.pathname + location.search);
+export function Dashboard({ basePath = '' } = {}) {
+  const [path, Path] = useState(() => dashboardPath(basePath));
   const [state, SetState] = useState(null);
   const [busy, Busy] = useState(true);
   const [error, E] = useState('');
@@ -54,8 +62,9 @@ export function Dashboard() {
   }
   function go(to) {
     close();
-    history.pushState(null, '', to);
-    Path(location.pathname + location.search);
+    const path = to.startsWith('/') ? to : `/${to}`;
+    history.pushState(null, '', `${basePath}${path}` || '/');
+    Path(dashboardPath(basePath));
     window.scrollTo(0, 0);
   }
   async function load() {
@@ -140,7 +149,7 @@ export function Dashboard() {
         }
         Busy(false);
       });
-    const onPop = () => Path(location.pathname + location.search);
+    const onPop = () => Path(dashboardPath(basePath));
     window.addEventListener('popstate', onPop);
     return () => {
       alive.current = false;

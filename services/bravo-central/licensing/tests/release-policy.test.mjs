@@ -47,6 +47,14 @@ test('a configured operator publishes, and the result is signed', async () => {
   assert.equal(readRelease(out.signed, pub).version, '0.23.0');
 });
 
+test('an identical automatic sync preserves the existing signed release without rewriting it', async () => {
+  const { reg } = await bench(allowed());
+  const first = reg.action(WORKSPACE, BODY, OPERATOR);
+  const second = reg.action(WORKSPACE, BODY, OPERATOR);
+  assert.equal(second.unchanged, true);
+  assert.equal(second.signed, first.signed);
+});
+
 test('an operator that is not on the list cannot publish', async () => {
   const { reg } = await bench(allowed());
   refused(() => reg.action(WORKSPACE, BODY, STRANGER), /not permitted to publish/);

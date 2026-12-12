@@ -124,6 +124,21 @@ test('a school claimed with no key is registered but holds no term, and bytes no
   }
 });
 
+test('a purchased student seat limit is embedded in the signed activation key and listed by the registry', async () => {
+  const h = await fresh();
+  try {
+    const result = h.reg.action(WORKSPACE, {
+      op: 'register', product: 'SCH-SEATCAP01', name: 'Seat-capped School', plan: 'yearly', seats: 250,
+    }, OPERATOR);
+    const grant = readLicenseKey(result.key, h.pub);
+    assert.equal(grant.seats, 250);
+    assert.equal(h.reg.list(WORKSPACE, OPERATOR).find((t) => t.id === result.school).seats, 250);
+    assert.equal(result.seats, 250);
+  } finally {
+    h.done();
+  }
+});
+
 test('a key issued for a product ID binds once, and the same key never binds twice', async () => {
   const h = await fresh();
   try {

@@ -194,14 +194,19 @@ export function registry(
     );
     const body = readRelease(release, publicKey());
     const previous = currentRelease();
+    const previousBody = previous ? readRelease(previous, publicKey()) : null;
     // Re-publishing the same version is allowed (a corrected upload of the same build),
     // but a lower one is refused: a school that already updated must never be told the
-    // fleet is on an older version than it holds.
+    // fleet is on an older version than it holds. An identical sync is a no-op so opening
+    // the dashboard does not rewrite release history or its published timestamp.
     need(
-      !previous || !newerThan(readRelease(previous, publicKey()).version, body.version),
+      !previousBody || !newerThan(previousBody.version, body.version),
       "That version is older than the one already published.",
       409,
     );
+    if (previousBody && ["version", "bytes", "sha256", "url", "notes"].every((key) => (previousBody[key] || "") === (body[key] || ""))) {
+      return { release: previousBody, signed: previous, unchanged: true };
+    }
     db.put("release", "current", release);
     db.put("release-history", body.version, { release, by: operator, at: clock() });
     return { release: body, signed: release };
@@ -751,6 +756,7 @@ export function registry(
       start,
       end,
       paid: t.paid,
+      seats: t.seats ?? null,
       operator,
     };
   }

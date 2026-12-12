@@ -9,7 +9,14 @@ const runtime = vi.hoisted(() => ({
   durable: true,
 }));
 const holder = vi.hoisted(() => ({ db: null as unknown }));
+const github = vi.hoisted(() => ({
+  latest: { version: "1.4.2", bytes: 123456, sha256: "a".repeat(64), url: "https://github.com/eduvibe/bravo-central/releases/download/v1.4.2/BravoCentral.exe", notes: "Release test." },
+}));
 vi.mock("@/lib/bravo/db", () => ({ getBravoDb: () => holder.db }));
+vi.mock("@/lib/bravo/github-release", () => ({
+  githubReleaseConfig: () => ({ enabled: true, repository: "eduvibe/bravo-central", assetName: "BravoCentral.exe" }),
+  fetchLatestBravoRelease: async () => github.latest,
+}));
 vi.mock("@/lib/bravo/registry-runtime", () => ({
   makeRegistryAssertion: (staffId: string) => { runtime.assertionFor = staffId; return `signed:${staffId}`; },
   registryOperator: (assertion: string) => {
@@ -94,6 +101,24 @@ describe("Bravo same-origin registry edge", () => {
     expect(runtime.receivedOperator).not.toBe(`operator:${staffId}`);
   });
 
+  it("fetches latest GitHub metadata server-side and publishes only as an allowlisted operator", async () => {
+    const previous = process.env.BRAVO_RELEASE_OPERATORS;
+    process.env.BRAVO_RELEASE_OPERATORS = `operator:${staffId}`;
+    runtime.lastAction = null;
+    try {
+      const response = await POST(
+        authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/action", { op: "syncGithubRelease" }),
+        { params: Promise.resolve({ operation: "action" }) },
+      );
+      expect(response.status).toBe(200);
+      expect(runtime.lastAction).toEqual({ op: "publishRelease", ...github.latest });
+      expect(await response.json()).toMatchObject({ source: "github", unchanged: false });
+    } finally {
+      if (previous === undefined) delete process.env.BRAVO_RELEASE_OPERATORS;
+      else process.env.BRAVO_RELEASE_OPERATORS = previous;
+    }
+  });
+
   it("passes authorized action bodies through to registry and rejects staff without registry permission", async () => {
     const action = { op: "revoke", tenantId: "tenant-1" };
     const accepted = await POST(
@@ -116,7 +141,7 @@ describe("Bravo same-origin registry edge", () => {
       params: Promise.resolve({ operation: "app" }),
     });
     expect(app.status).toBe(200);
-    expect(await app.json()).toEqual({ role: "vendor", hostedIssuer: true, store: "libsql" });
+    expect(await app.json()).toEqual({ role: "vendor", hostedIssuer: true, store: "libsql", githubReleaseSync: true });
 
     runtime.durable = false;
     const response = await POST(

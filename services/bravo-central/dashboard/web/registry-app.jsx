@@ -51,15 +51,16 @@ export function Dashboard({ basePath = '' } = {}) {
   const timer = useRef();
   const modseq = useRef(0);
   const alive = useRef(true);
+  const releaseSyncAttempted = useRef(false);
 
   const call = useCallback((route, body) => request(route, body), []);
   const close = () => M(null);
   const open = (title, body, wide = false) => M({ title, body, wide, serial: ++modseq.current });
-  function toast(msg) {
+  const toast = useCallback((msg) => {
     T(msg);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => T(''), 4200);
-  }
+  }, []);
   function go(to) {
     close();
     const path = to.startsWith('/') ? to : `/${to}`;
@@ -78,6 +79,27 @@ export function Dashboard({ basePath = '' } = {}) {
     Busy(false);
     E('');
   }, [call]);
+  const syncGithubRelease = useCallback(async ({ manual = false, force = false } = {}) => {
+    if (!readVendorCredential()) return null;
+    if (!manual && !force && releaseSyncAttempted.current) return null;
+    releaseSyncAttempted.current = true;
+    try {
+      const result = await call('action', { op: 'syncGithubRelease' });
+      if (result.skipped) {
+        if (manual) toast('Release sync skipped: this staff account is not allowlisted to publish releases.');
+        return result;
+      }
+      await load();
+      if (!result.unchanged) toast(`Bravo Central ${result.release?.version || 'release'} published. Licensed school servers will receive it on their next registry check.`);
+      else if (manual) toast(`Bravo Central ${result.release?.version || 'release'} is already current in the registry.`);
+      return result;
+    } catch (e) {
+      if (manual) releaseSyncAttempted.current = false;
+      if (manual) throw e;
+      toast(`Automatic GitHub release sync could not complete: ${e.message}`);
+      return null;
+    }
+  }, [call, load, toast]);
   async function signIn(event) {
     event.preventDefault();
     const credential = loginToken.trim();
@@ -91,6 +113,7 @@ export function Dashboard({ basePath = '' } = {}) {
     E('');
     try {
       await load();
+      if (cfg?.githubReleaseSync) await syncGithubRelease();
     } catch (e) {
       setVendorCredential('');
       StaffToken('');
@@ -99,6 +122,7 @@ export function Dashboard({ basePath = '' } = {}) {
     }
   }
   function signOut() {
+    releaseSyncAttempted.current = false;
     setVendorCredential('');
     StaffToken('');
     SetState(null);
@@ -153,7 +177,11 @@ export function Dashboard({ basePath = '' } = {}) {
       .then((v) => {
         if (v.role !== 'vendor') throw Error('Wrong application bundle');
         SetCfg(v);
-        return load();
+        return load().then(() => v);
+      })
+      .then((v) => {
+        if (v?.githubReleaseSync && readVendorCredential()) return syncGithubRelease();
+        return null;
       })
       .catch((e) => {
         E(e.message);
@@ -170,13 +198,24 @@ export function Dashboard({ basePath = '' } = {}) {
       clearTimeout(timer.current);
       window.removeEventListener('popstate', onPop);
     };
-  }, [basePath, load]);
+  }, [basePath, load, syncGithubRelease]);
+
+  // Keep checking while an authorized operator leaves the dashboard open. With no browser
+  // session there is no caller; the manual update-page action remains available.
+  useEffect(() => {
+    if (!staffToken || !cfg?.githubReleaseSync) return undefined;
+    const interval = setInterval(() => {
+      void syncGithubRelease({ force: true });
+    }, 30 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, [staffToken, cfg?.githubReleaseSync, syncGithubRelease]);
 
   const value = {
     cfg: cfg || { role: 'vendor', ports: {} },
     logo: '/media/icon-512.png',
     staffToken,
     signOut,
+    syncGithubRelease: () => syncGithubRelease({ manual: true }),
     s: state || EMPTY,
     routeKey: path,
     path: path.split('?')[0],

@@ -108,7 +108,16 @@ function register(d) {
     <Form
       submit="Issue activation key"
       note="Paste the product ID the school shows on its own screen, then choose the term. The school does not have to reach this PC, and this PC does not have to reach the school: send the key by any channel and the school activates itself."
-      onSave={(v) => d.mut('register', v)}
+      onSave={(v) => {
+        const body = { ...v };
+        delete body.seats;
+        if (v.seats !== '') {
+          const seats = Number(v.seats);
+          if (!Number.isSafeInteger(seats) || seats <= 0) throw Error('Student limit must be a positive whole number.');
+          body.seats = seats;
+        }
+        return d.mut('register', body);
+      }}
       after={(r) =>
         d.open(
           'Activation key for ' + r.school,
@@ -121,7 +130,8 @@ function register(d) {
             <p>
               <small>
                 Paid through {new Date(r.end * 1000).toLocaleDateString()} ·{' '}
-                {r.plan === 'yearly' ? '12 months' : '4 months'}
+                {r.plan === 'yearly' ? '12 months' : '4 months'} ·{' '}
+                {Number.isSafeInteger(r.seats) && r.seats > 0 ? `maximum ${r.seats} students` : 'no student cap'}
               </small>
             </p>
           </div>,
@@ -137,6 +147,7 @@ function register(d) {
       />
       <Field label="School name (for your records)" name="name" maxLength={90} />
       <Field label="License term" name="plan" options={planOptions} />
+      <Field label="Maximum student accounts (optional)" name="seats" type="number" min="1" step="1" required={false} placeholder="Leave blank for no cap" help="This count is embedded in the signed activation key and restated in registry leases." />
     </Form>,
   );
 }
@@ -186,6 +197,7 @@ function rows(d, list) {
     <Badge key={t.id + '-bound'}>{t.registered ? 'Bound' : 'Unbound'}</Badge>,
     <div key={t.id + '-status'}>
       <Badge>{t.status}</Badge>
+      <small> · {Number.isSafeInteger(t.seats) && t.seats > 0 ? `${t.seats} student cap` : 'No student cap'}</small>
       {['Pending', 'Awaiting transfer review'].includes(t.renewal?.status) && (
         <small> · Renewal requested</small>
       )}
@@ -391,6 +403,8 @@ export function Tenant({ id }) {
                 ['Registered server', t.server || 'Awaiting commissioning'],
                 ['Enrollment key', t.keyState],
                 ['License term', planLabel(t.plan)],
+                ['Maximum student accounts', Number.isSafeInteger(t.seats) && t.seats > 0 ? t.seats : 'No limit'],
+                ['Last reported student count', Number.isSafeInteger(t.students?.count) ? t.students.count : 'Not reported'],
                 ['Paid through', licenseDate(t.paid)],
                 ['Last school check', licenseDate(t.lastCheck)],
               ].map(([k, v]) => (
@@ -558,8 +572,10 @@ export function RegistryUpdates() {
       <PageTitle
         label="Operations"
         title="Server updates"
-        desc="Publish signed server releases and minimum supported client versions. School servers receive the signed release statement on their next registry check."
+        desc="On sign-in, the dashboard checks the configured GitHub repository and signs a newer stable release into the registry. Schools receive that signed notice on their next registry check, then choose when to prepare and apply it."
+        action={d.cfg.githubReleaseSync ? <Btn onClick={() => d.syncGithubRelease().catch((e) => d.toast(e.message))}>Check GitHub and sync</Btn> : null}
       />
+      {!d.cfg.githubReleaseSync && <aside className="info-box"><b>GitHub release sync is not configured</b><p>Set BRAVO_CENTRAL_GITHUB_REPOSITORY to a public owner/repository and publish the configured Windows installer asset to enable automatic checks.</p></aside>}
       <div className="columns">
         <Panel title="Publish a server release" info="Release publication is restricted to configured release operators and the allowlisted HTTPS download host.">
           <div className="padded">

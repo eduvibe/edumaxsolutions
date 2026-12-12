@@ -4,6 +4,7 @@ import { z } from "zod";
 import crypto from "crypto";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
+import { checkRateLimit, getClientIp } from "@/app/api/_lib/rateLimit";
 
 const schema = z.object({
   token: z.string().min(10),
@@ -31,24 +32,29 @@ export async function POST(req: Request) {
   }
 
   const tokenHash = crypto.createHash("sha256").update(parsed.data.token).digest("hex");
-  const srv = getSupabaseServerClient();
+  const ip = getClientIp(req);
+  const ipLimit = checkRateLimit(`password-reset:confirm:ip:${ip}`, 30, 60 * 60 * 1000);
+  if (!ipLimit.ok) {
+    return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+  }
 
+  const srv = getSupabaseServerClient();
+  // Atomically claim the unexpired, unused reset token before changing credentials.
+  // Concurrent submissions can therefore succeed at most once.
+  const now = new Date();
   const { data: row, error } = await srv
     .from("student_password_resets")
-    .select("id,user_id,expires_at,used_at")
+    .update({ used_at: now.toISOString() })
     .eq("token_hash", tokenHash)
-    .order("created_at", { ascending: false })
-    .limit(1)
+    .is("used_at", null)
+    .gt("expires_at", now.toISOString())
+    .select("id,user_id")
     .maybeSingle();
   if (error || !row) return NextResponse.json({ error: "Invalid or expired token" }, { status: 400 });
-  if (row.used_at) return NextResponse.json({ error: "Token already used" }, { status: 400 });
-  if (new Date(row.expires_at).getTime() < Date.now()) return NextResponse.json({ error: "Token expired" }, { status: 400 });
 
   const admin = srv.auth.admin;
   const upd = await admin.updateUserById(row.user_id, { password: parsed.data.newPassword });
   if (upd.error) return NextResponse.json({ error: publicServiceError(upd.error, "student-password-reset.confirm") }, { status: 400 });
-
-  await srv.from("student_password_resets").update({ used_at: new Date().toISOString() }).eq("id", row.id);
 
   return NextResponse.json({ ok: true }, { status: 200 });
 }

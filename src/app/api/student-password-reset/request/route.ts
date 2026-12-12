@@ -4,17 +4,12 @@ import crypto from "crypto";
 import { sendEmail } from "@/lib/mail";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
+import { canonicalUrl } from "@/lib/site";
+import { checkRateLimit, getClientIp } from "@/app/api/_lib/rateLimit";
 
 const schema = z.object({
   email: z.string().email(),
 });
-
-function baseUrlFromRequest(req: Request) {
-  const url = new URL(req.url);
-  const host = req.headers.get("x-forwarded-host") ?? url.host;
-  const proto = req.headers.get("x-forwarded-proto") ?? url.protocol.replace(":", "");
-  return `${proto}://${host}`;
-}
 
 export async function POST(req: Request) {
   const env = getPlatformPublicEnv();
@@ -28,6 +23,19 @@ export async function POST(req: Request) {
 
   const recoveryEmail = parsed.data.email.trim().toLowerCase();
   if (!recoveryEmail) return NextResponse.json({ ok: true }, { status: 200 });
+
+  // Keep the response indistinguishable for valid and unknown accounts. These
+  // process-local limits are defense in depth; production also needs provider-level limits.
+  const ip = getClientIp(req);
+  const ipLimit = checkRateLimit(`password-reset:request:ip:${ip}`, 20, 60 * 60 * 1000);
+  const emailHash = crypto.createHash("sha256").update(recoveryEmail).digest("hex");
+  const emailLimit = checkRateLimit(`password-reset:request:email:${emailHash}`, 3, 60 * 60 * 1000);
+  if (!ipLimit.ok || !emailLimit.ok) {
+    return NextResponse.json(
+      { ok: true },
+      { status: 200, headers: { "Retry-After": String(Math.max(1, Math.ceil(((ipLimit.ok ? emailLimit.resetAt : ipLimit.resetAt) - Date.now()) / 1000))) } }
+    );
+  }
 
   const srv = getSupabaseServerClient();
   const { data: identity } = await srv
@@ -45,8 +53,8 @@ export async function POST(req: Request) {
 
   await srv.from("student_password_resets").insert({ user_id: userId, token_hash: tokenHash, expires_at: expiresAt });
 
-  const base = baseUrlFromRequest(req);
-  const resetUrl = `${base}/learn/account/reset?token=${encodeURIComponent(token)}`;
+  // Never build recovery links from Host / X-Forwarded-Host supplied by the caller.
+  const resetUrl = canonicalUrl(`/learn/account/reset?token=${encodeURIComponent(token)}`);
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto;">

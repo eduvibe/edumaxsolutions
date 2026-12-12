@@ -34,7 +34,16 @@ export function sanitizeRichHtml(inputHtml: string): string {
     if (node.nodeType === Node.ELEMENT_NODE) {
       const el = node as Element;
       const tag = el.tagName.toUpperCase();
+      // Drop active-content containers altogether. Unwrapping these can expose
+      // their contents as executable markup (for example, nested event handlers).
+      if (["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "TEMPLATE", "SVG", "MATH"].includes(tag)) {
+        el.remove();
+        return;
+      }
       if (!allowed.has(tag)) {
+        // Sanitize descendants before unwrapping the unknown element. Returning
+        // immediately here would preserve attacker-controlled attributes below it.
+        for (const child of Array.from(el.childNodes)) clean(child);
         unwrap(el);
         return;
       }
@@ -44,7 +53,13 @@ export function sanitizeRichHtml(inputHtml: string): string {
           if (n !== "src" && n !== "alt") el.removeAttribute(attr.name);
         }
         const src = el.getAttribute("src") ?? "";
-        if (!/^https:\/\/res\.cloudinary\.com\//i.test(src)) {
+        let imageUrl: URL | null = null;
+        try {
+          imageUrl = new URL(src);
+        } catch {
+          imageUrl = null;
+        }
+        if (imageUrl?.protocol !== "https:" || imageUrl.hostname.toLowerCase() !== "res.cloudinary.com") {
           unwrap(el);
           return;
         }

@@ -1,4 +1,6 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
@@ -32,7 +34,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ topicSlug: stri
     .select("id,topic_id,lesson_number,title,objective")
     .eq("topic_id", topic.id)
     .order("lesson_number", { ascending: true });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons") }, { status: 400 });
   return NextResponse.json({ lessons: data ?? [] }, { status: 200 });
 }
 
@@ -47,7 +49,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ topicSlug: str
   const { supabase } = auth;
   const { topicSlug } = await ctx.params;
 
-  const body = (await req.json().catch(() => ({}))) as unknown;
+  const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value;
   const parsed = upsertSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
 
@@ -62,7 +66,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ topicSlug: str
   }));
 
   const { error } = await supabase.from("curriculum_lessons").upsert(rows, { onConflict: "topic_id,lesson_number" });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 

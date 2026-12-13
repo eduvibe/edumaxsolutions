@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
     .eq("topic_slug", topicSlug)
     .eq("lesson_number", lessonNumber)
     .maybeSingle();
-  if (noteErr) return NextResponse.json({ error: noteErr.message }, { status: 400 });
+  if (noteErr) return NextResponse.json({ error: publicServiceError(noteErr, "topic-notes.revisions") }, { status: 400 });
   if (!noteRow) return NextResponse.json({ revisions: [] }, { status: 200 });
 
   const { data, error } = await supabase
@@ -34,7 +35,7 @@ export async function GET(req: Request) {
     .eq("note_id", noteRow.id)
     .order("created_at", { ascending: false })
     .limit(50);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "topic-notes.revisions") }, { status: 400 });
   return NextResponse.json({ revisions: data ?? [] }, { status: 200 });
 }
 

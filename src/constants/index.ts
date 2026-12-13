@@ -3,45 +3,52 @@ export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/#solutions", label: "Solutions" },
   { href: "/bravo", label: "Bravo CBT" },
-  // LMS and Management Software are detailed within the Solutions section or discoverable by scrolling.
-  // FAQ is also discoverable by scrolling.
   { href: "/learn", label: "Resources" },
-  { href: "/#founder", label: "About Us" }, // This points to the founder section.
+  { href: "/#founder", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];
 
+export const SOLUTION_LINKS = [
+  { href: "/solutions/prime-portal",   label: "Prime School Portal",    description: "Manage students, results, fees & families" },
+  { href: "/bravo",                     label: "Bravo CBT — UTME/SSCE",  description: "Offline JAMB & WAEC exam practice" },
+  { href: "/solutions/bravo-jsce",     label: "Bravo JSCE",             description: "Offline JSCE practice for junior classes" },
+  { href: "/solutions/bravo-central",  label: "Bravo Central",          description: "Offline CBT server for school exams" },
+];
+
 export const PRODUCT_DOCUMENTATION = `
-EduMax Advanced Offline CBT and LMS Features:
-- Interactive course creation: Tools for educators to build engaging courses with multimedia content including videos, presentations, and interactive quizzes.
-- Student progress tracking: Dashboards and reports for teachers and administrators to monitor student performance, completion rates, and areas needing improvement.
-- Automated and manual grading: Flexible grading options with automated scoring for quizzes and assignments, alongside manual grading capabilities for essays and projects.
-- Discussion forums and collaborative tools: Integrated forums, chat, and group project spaces to foster student interaction and teamwork.
-- Mobile-friendly access: Responsive design ensuring students and teachers can access the LMS on any device, including smartphones and tablets.
-- Customizable learning paths: Ability to create personalized learning journeys for students based on their needs and pace.
-- Secure assessment tools: Robust features for creating and administering secure online exams and quizzes with various question types.
+EduMax Prime School Portal Features:
+- Student & Staff Records: Centralised student information system (SIS), demographics, academic history, staff details.
+- Record Import & Class Assignment: Bulk-import records, assign teachers to classes.
+- Role-Based Access: Separate portals for admins, teachers, parents, and students.
+- Scores, Grading & Templates: Flexible grading schemes, custom result templates, subject-wise score entry.
+- Timetables & Attendance: Class and examination timetables, attendance records with comments and learning-domain assessments.
+- Printable Report Cards: Generate and print report cards and transcripts. QR verification where configured.
+- Announcements & Messaging: School-wide announcements, direct messages, push notifications to parents.
+- Parent Portal: Parents view permitted results, timetables, and learning resources.
+- Fee Structures & Payment Status: Define term fee structures, track balances and payment status per student.
+- Bank Transfer & Paystack Payments: Review bank transfer receipts or accept card/transfer payments via Paystack.
 
-EduMax Comprehensive School Portal Features:
-- Centralized student information system (SIS): A comprehensive database for managing student records, demographics, academic history, and emergency contacts.
-- Timetable generation and management: Automated tools for creating and managing complex school timetables, including class schedules, teacher assignments, and room bookings.
-- Attendance tracking and reporting: Efficient systems for recording daily and subject-wise attendance, with automated alerts for absentees and detailed reports.
-- Fee management and online payments: Streamlined fee collection process, including invoicing, payment tracking, and integration with online payment gateways.
-- Parent portal: A dedicated portal for parents to access their child's academic progress, attendance, fee statements, and communicate with teachers.
-- Staff management: Modules for managing teacher and staff information, payroll, leave requests, and performance evaluations.
-- Library management: Tools for cataloging books, managing check-ins/check-outs, and tracking library resources.
-- Transport management: Features for managing school bus routes, student transportation details, and communication with transport staff.
-- Examination and results management: Comprehensive module for planning exams, entering marks, generating report cards, and publishing results online.
-- Communication tools: Built-in messaging, email, and SMS integration for effective communication between school, students, and parents.
+EduMax Bravo CBT — UTME/SSCE Features:
+- Mock exams that mirror the real CBT: Full timed papers, countdown, question palette, flag-for-review, auto-submit.
+- Practice mode with instant explanations: Every wrong answer shows the correct option and reasoning.
+- Past questions from 2015 to 2026: Over 56,000 verified JAMB UTME and WAEC SSCE questions by year and subject.
+- Original quality-checked questions: Supplementary questions designed to assess the same syllabus concepts.
+- Score ring and UTME/400 projection: Subject-by-subject performance and UTME total projection after every session.
+- Automatic wrong-answer notebook: Every incorrect answer saved silently for focused revision.
+- One activation, zero ongoing internet: Install, activate once, use entirely offline.
 
-EduMax Realtime Student Management (RSM) Features:
-- Student Attendance System: Allows students to sign in and out efficiently.
-- Parent Notifications: Sends real-time notifications to parents, keeping them in the loop about their child's presence.
-- Cashless Voucher System: Tracks spending and replaces physical cash with a secure voucher system.
-- Real-time visibility: Provides immediate insights into student-related activities and data.
-- Seamless oversight: Enables easy monitoring and management for schools and families.
+EduMax Bravo JSCE Features:
+- Focused JSCE / BECE past question coverage.
+- Timed mock exams in real CBT interface.
+- Subject-by-subject drills aligned to JSCE syllabus.
+- Instant scoring and wrong-answer revision list.
+- 100% offline after one activation.
 
-EduMax ExamVault Features:
-- Secure and independent platform: Curates, verifies, and safeguards high-quality exam questions.
-- Teacher removal from assessment: Completely removes teachers from the assessment process, allowing them to focus solely on teaching.
-- Academic integrity: Guarantees that every exam reflects true student ability by eliminating bias and preventing leaks.
-- No prior exposure: Ensures students have no prior exposure to the questions, making every test a fair and honest measure of learning.
+EduMax Bravo Central Features:
+- Fully offline CBT server — no internet required on exam day.
+- No installation required on student devices — any browser works.
+- Simultaneous sittings across the whole lab.
+- Admin exam builder: create papers, set duration, shuffle options, import questions.
+- Instant, tamper-proof results recorded server-side on submission.
+- Exportable reports: per-student scores, class averages, subject breakdowns.
 `;

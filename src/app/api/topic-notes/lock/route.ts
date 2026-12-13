@@ -1,4 +1,6 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
@@ -18,7 +20,9 @@ export async function POST(req: Request) {
   if ("error" in auth) return auth.error;
   const { supabase, user } = auth;
 
-  const body = (await req.json().catch(() => ({}))) as unknown;
+  const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value;
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
 
@@ -27,7 +31,7 @@ export async function POST(req: Request) {
     p_lesson_number: parsed.data.lessonNumber,
     p_ttl_seconds: 900,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "topic-notes.lock") }, { status: 400 });
 
   const row = Array.isArray(data)
     ? (data[0] as
@@ -56,7 +60,9 @@ export async function DELETE(req: Request) {
   if ("error" in auth) return auth.error;
   const { supabase } = auth;
 
-  const body = (await req.json().catch(() => ({}))) as unknown;
+  const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value;
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
 
@@ -64,6 +70,6 @@ export async function DELETE(req: Request) {
     p_topic_slug: parsed.data.topicSlug,
     p_lesson_number: parsed.data.lessonNumber,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "topic-notes.lock") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }

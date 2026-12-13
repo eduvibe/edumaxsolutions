@@ -1,0 +1,326 @@
+/* Term and class are the working context, not a campus directory. */
+.term-board,
+.student-board {
+  margin-bottom: 18px;
+}
+.term-board > .page-title,
+.student-board > .page-title {
+  margin: 0;
+  padding: clamp(17px, 2vw, 30px);
+  background: linear-gradient(104deg, #fff4f8, #f2dae9 75%, var(--secondary));
+  border-radius: 12px 12px 0 0;
+  border: 1px solid var(--line);
+}
+.student-board > .page-title {
+  border-radius: 12px;
+}
+.class-bar,
+.drill-tools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 13px 22px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: white;
+}
+.class-bar small,
+.class-bar strong,
+.drill-link b,
+.drill-link small {
+  display: block;
+}
+.class-bar small,
+.drill-card header > span:first-child {
+  font: 700 10px/1.5 system-ui;
+  letter-spacing: 0.11em;
+  color: #734161;
+}
+.class-bar strong {
+  font-size: 15px;
+}
+.class-bar [role='group'] {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.class-bar button {
+  border: 1px solid var(--field);
+  background: white;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+.class-bar [aria-pressed='true'] {
+  background: var(--plum);
+  border-color: var(--plum);
+  color: white;
+}
+.drill-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  background: var(--blush);
+  color: var(--plum);
+  border: 1px solid var(--secondary);
+  border-radius: 10px;
+  text-decoration: none;
+  margin: 15px 0;
+}
+.drill-link > svg:first-child {
+  flex: none;
+}
+.drill-link > svg:last-child {
+  margin-left: auto;
+  flex: none;
+}
+.drill-link small {
+  color: #6d485e;
+}
+.drill-link:hover {
+  background: #f8deed;
+}
+.drill-tools {
+  border-top: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.drill-tools .field {
+  margin: 0;
+}
+.drill-tools .btn {
+  margin-left: auto;
+}
+.drill-tools p {
+  font-size: 13px;
+}
+.drill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  gap: 14px;
+}
+.drill-card {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+}
+.drill-card header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.drill-card h2 {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.drill-card p {
+  font-size: 14px;
+}
+.drill-expect {
+  margin: 14px 0 9px;
+  padding: 11px 12px;
+  background: var(--soft);
+  border-left: 3px solid var(--secondary);
+  border-radius: 4px;
+}
+.drill-expect b {
+  font-size: 12px;
+  color: var(--plum);
+}
+.drill-card a {
+  margin-top: auto;
+}
+.local-station {
+  background: white;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--secondary);
+  padding: 16px 18px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.diagnostic {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.diagnostic h3 {
+  margin: 9px 0 3px;
+  font-size: 16px;
+}
+.diagnostic-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 9px 0;
+}
+.diagnostic-pair > div {
+  background: var(--soft);
+  border-radius: 6px;
+  padding: 10px;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.diagnostic-pair small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.diagnostic-pair meter {
+  width: 100%;
+  height: 8px;
+}
+.diagnostic-pair strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.diagnostic-steps {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.diagnostic-steps span {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 3px 7px;
+}
+.diagnostic-steps [data-seen='true'] {
+  color: #245c44;
+  background: #eff7f2;
+}
+.camera-check[data-stage='preview'] > .camera-preview {
+  max-height: 190px;
+}
+.local-station .camera-check[data-stage='preview'] {
+  max-width: 760px;
+}
+.paper-lock {
+  margin: 12px 0;
+  padding: 22px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: var(--blush);
+  color: var(--plum);
+}
+.paper-lock h2 {
+  margin: 5px 0;
+}
+.paper-lock p + p {
+  margin-top: 6px;
+}
+.paper-slip {
+  background: var(--plum);
+  border-color: var(--plum);
+}
+.slip-main:before {
+  background: repeating-linear-gradient(120deg, transparent 0 18px, #db9fc138 18px 19px);
+  opacity: 1;
+}
+.exam-tools,
+.admit-summary,
+.camera-note,
+.policy-note,
+.dialog-head {
+  background: var(--soft);
+}
+.spine.sage,
+.metric-icon,
+.row-icon {
+  background: #f6e8f1;
+  color: #743858;
+}
+.spine.sand {
+  background: #fff0f3;
+  color: var(--accent);
+}
+.timer {
+  color: var(--plum);
+}
+@media (max-width: 650px) {
+  .class-bar,
+  .drill-tools {
+    padding: 13px;
+    gap: 9px;
+  }
+  .class-bar button {
+    min-height: 36px;
+  }
+  .drill-tools .btn {
+    margin-left: 0;
+  }
+  .local-station {
+    padding: 12px;
+  }
+  .drill-link {
+    padding: 12px;
+  }
+  .drill-card {
+    padding: 15px;
+  }
+}
+.student-board .title-actions .btn,
+.drill-tools .btn,
+.camera-actions .btn:not(.btn-primary) {
+  background: var(--secondary);
+  color: var(--plum);
+  border-color: #90677f;
+}
+.student-board .title-actions .btn:hover,
+.drill-tools .btn:hover:not(:disabled),
+.camera-actions .btn:not(.btn-primary):hover {
+  background: #ecc7df;
+}
+@media (min-width: 780px) {
+  .local-station .camera-check[data-stage='preview'] {
+    max-width: none;
+    grid-template-columns: minmax(200px, 0.8fr) minmax(280px, 1.2fr);
+    column-gap: 24px;
+  }
+  .local-station .camera-check[data-stage='preview'] > .diagnostic {
+    grid-column: 2;
+    grid-row: 3/5;
+    align-self: start;
+  }
+  .local-station .camera-check[data-stage='preview'] > .camera-actions {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .local-station .camera-check[data-stage='preview'] > .camera-preview {
+    max-height: 210px;
+  }
+  .local-station .diagnostic h3 {
+    margin-top: 0;
+  }
+}
+
+.drill-subject {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.practice-shortcuts {
+  display: grid;
+  gap: 10px;
+  margin: 15px 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+}
+.practice-shortcuts .drill-link {
+  margin: 0;
+}
+.illustrated-entry {
+  background: white;
+}

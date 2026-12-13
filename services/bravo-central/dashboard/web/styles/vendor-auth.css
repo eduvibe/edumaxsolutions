@@ -1,0 +1,53 @@
+.vendor-login {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2rem;
+  padding-block: 3rem;
+}
+
+.vendor-login-card {
+  width: min(100%, 30rem);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  border: 1px solid var(--line, #dce2e8);
+  border-radius: 1.25rem;
+  background: var(--surface, #fff);
+  box-shadow: 0 1.25rem 3rem rgb(16 24 40 / 10%);
+}
+
+.vendor-login-card h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+
+.vendor-login-card p {
+  color: var(--muted, #5c6673);
+  line-height: 1.6;
+}
+
+.vendor-login-card form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.5rem;
+}
+
+.vendor-login-card input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line, #dce2e8);
+  border-radius: 0.6rem;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+
+.vendor-login-card .btn {
+  min-height: 2.8rem;
+  justify-content: center;
+}
+
+.vendor-login-error {
+  margin-bottom: 0;
+  color: #b42318 !important;
+}

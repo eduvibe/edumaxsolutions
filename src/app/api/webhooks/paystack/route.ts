@@ -4,12 +4,20 @@
 import { handlePaystackWebhook } from "@/lib/bravo/orders";
 import { getBravoDeps } from "@/lib/bravo/service";
 import { bravoErrorResponse, jsonNoStore } from "@/lib/bravo/http";
+import { readBoundedText } from "@/app/api/_lib/boundedRequestBody";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
-  const rawBody = await req.text();
+  const boundedBody = await readBoundedText(req, 256 * 1024);
+  if (!boundedBody.ok) {
+    return jsonNoStore(
+      { error: boundedBody.reason === "too_large" ? "payload_too_large" : "invalid_body", message: "Invalid webhook payload" },
+      boundedBody.reason === "too_large" ? 413 : 400
+    );
+  }
+  const rawBody = boundedBody.text;
   const signature = req.headers.get("x-paystack-signature");
   try {
     const result = await handlePaystackWebhook(getBravoDeps(), rawBody, signature);

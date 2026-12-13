@@ -1,52 +1,140 @@
+"use client";
 
 import Image from "next/image";
-import { Card } from "@/components/ui/card";
-import { Briefcase, Award } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+
+const E = "cubic-bezier(0.16, 1, 0.3, 1)";
+
+function reveal(inView: boolean, delay: number): React.CSSProperties {
+  return {
+    opacity: inView ? 1 : 0,
+    transform: inView ? "translateY(0px)" : "translateY(40px)",
+    transition: `opacity 800ms ${E} ${delay}ms, transform 800ms ${E} ${delay}ms`,
+    willChange: "opacity, transform",
+  };
+}
 
 export function FounderProfileSection() {
+  const ref = useRef<HTMLElement>(null);
+  // Start false, flip to true once the element enters the viewport
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    // Respect reduced-motion
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setInView(true);
+      return;
+    }
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -60px 0px", threshold: 0 }
+    );
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    <section id="founder" className="py-16 md:py-24 bg-muted/50">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center mb-12 animate-in fade-in slide-in-from-top-8 duration-700 ease-out">
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">Meet Our Founder</h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Driven by passion and experience in education.
-          </p>
-        </div>
-        <Card className="shadow-xl overflow-hidden animate-in fade-in zoom-in-90 duration-700 ease-out delay-200">
-          <div className="grid md:grid-cols-3">
-            <div className="md:col-span-1">
-              <Image
-                src="/media/ceoedumax.png"
-                alt="Okolo Uchenna Maxwell, Founder of EduMax Solutions"
-                width={400}
-                height={500}
-                className="object-cover w-full h-full"
-                data-ai-hint="founder portrait"
-              />
-            </div>
-            <div className="md:col-span-2 p-8 md:p-12 flex flex-col justify-center">
-              <h3 className="text-2xl md:text-3xl font-semibold text-primary">Okolo Uchenna Maxwell</h3>
-              <p className="mt-2 text-base text-muted-foreground">Founder & CEO, EduMax Solutions</p>
-              <div className="mt-4 flex items-center gap-4 text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <Briefcase className="h-5 w-5 text-primary" />
-                  <span>6+ Years in Education</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Award className="h-5 w-5 text-primary" />
-                  <span>Teaching & School Management Expert</span>
-                </div>
+    <section id="founder" ref={ref} className="relative overflow-hidden py-12 md:py-20">
+
+      {/* Dark strip behind left side — desktop only */}
+      <div
+        className="absolute inset-y-0 left-0 w-[36%] bg-foreground hidden md:block"
+        style={{
+          opacity: inView ? 1 : 0,
+          transition: `opacity 700ms ${E} 0ms`,
+        }}
+      />
+
+      <div className="container mx-auto px-4 md:px-6 relative z-10">
+        <div
+          className="bg-white shadow-2xl overflow-hidden"
+          style={{ ...reveal(inView, 60), minHeight: 460 }}
+        >
+          {/*
+            Desktop: row — photo left, text right
+            Mobile: column — text first, photo below
+          */}
+          <div className="flex flex-col-reverse md:flex-row" style={{ minHeight: 460 }}>
+
+            {/* Photo — centred circular headshot */}
+            <div
+              className="w-full md:w-[38%] shrink-0 flex items-center justify-center py-10 md:py-0 bg-muted/10"
+              style={reveal(inView, 500)}
+            >
+              <div
+                className="relative rounded-full overflow-hidden border-4 border-white shadow-xl"
+                style={{ width: 220, height: 220 }}
+              >
+                <Image
+                  src="/media/ceoedumax.png"
+                  alt="Okolo Uchenna Maxwell"
+                  fill
+                  sizes="220px"
+                  className="object-cover object-top"
+                  priority
+                />
               </div>
-              <p className="mt-6 text-foreground/90 leading-relaxed">
-                With over six years of dedicated experience in teaching and school management, Okolo Uchenna Maxwell founded EduMax Solutions to bridge the gap between traditional education and modern technology. His firsthand understanding of the challenges and opportunities within Nigerian schools fuels his passion for empowering students and educators.
-              </p>
-              <p className="mt-4 text-foreground/90 leading-relaxed">
-                Okolo&apos;s vision is to deliver impactful, user-friendly software solutions that enhance learning outcomes and streamline school operations, ultimately transforming the educational landscape in Nigeria.
-              </p>
             </div>
+
+            {/* Text — name top, bio bottom */}
+            <div className="flex flex-col justify-between flex-1 p-8 md:p-12">
+
+              {/* Label + name */}
+              <div style={reveal(inView, 180)}>
+                <p
+                  className="font-semibold uppercase text-foreground"
+                  style={{ fontSize: 10, letterSpacing: "0.22em", marginBottom: 20, opacity: 0.45 }}
+                >
+                  Meet the founder
+                </p>
+                <h2
+                  className="font-black uppercase text-foreground leading-none tracking-tight"
+                  style={{ fontSize: "clamp(2rem, 4vw, 3.4rem)" }}
+                >
+                  OKOLO<br />UCHENNA
+                </h2>
+              </div>
+
+              {/* Bio */}
+              <div style={reveal(inView, 320)}>
+                <p className="text-sm text-foreground leading-relaxed">
+                  <span className="font-semibold">Uchenna is the founder and CEO of EduMax Solutions.</span>{" "}
+                  He spent six years teaching and running school operations before he started EduMax. He watched teachers buried in paperwork while students prepared for JAMB on printed past questions from years back. No software existed at a price Nigerian schools could afford.
+                </p>
+                <p className="text-sm text-foreground leading-relaxed mt-3">
+                  He built EduMax to close that. Offline exam practice on any device. A school portal that fits how Nigerian schools work. A CBT server any school can set up in one afternoon.
+                </p>
+
+                {/* Rule draws left to right */}
+                <div
+                  className="h-px bg-foreground/20 mt-6 origin-left"
+                  style={{
+                    transform: inView ? "scaleX(1)" : "scaleX(0)",
+                    opacity: inView ? 1 : 0,
+                    transition: `transform 1000ms ${E} 600ms, opacity 600ms ${E} 600ms`,
+                  }}
+                />
+                <p
+                  className="text-foreground mt-3"
+                  style={{ fontSize: 9, letterSpacing: "0.2em", textTransform: "uppercase", opacity: 0.4 }}
+                >
+                  Founder and CEO, EduMax Solutions
+                </p>
+              </div>
+            </div>
+
           </div>
-        </Card>
+        </div>
       </div>
     </section>
   );

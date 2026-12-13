@@ -111,14 +111,14 @@ create policy topic_notes_insert_auth
 on public.topic_notes
 for insert
 to authenticated
-with check (true);
+with check (public.is_teacher() and content = '');
 
 create policy topic_notes_update_auth
 on public.topic_notes
 for update
 to authenticated
-using (true)
-with check (true);
+using (public.is_admin())
+with check (public.is_admin());
 
 drop policy if exists note_suggestions_select_auth on public.note_suggestions;
 drop policy if exists note_suggestions_insert_auth on public.note_suggestions;
@@ -128,20 +128,20 @@ create policy note_suggestions_select_auth
 on public.note_suggestions
 for select
 to authenticated
-using (true);
+using (public.is_teacher());
 
 create policy note_suggestions_insert_auth
 on public.note_suggestions
 for insert
 to authenticated
-with check (suggested_by = auth.uid()::text and status = 'pending');
+with check (public.is_teacher() and suggested_by = auth.uid()::text and status = 'pending');
 
 create policy note_suggestions_update_auth
 on public.note_suggestions
 for update
 to authenticated
-using (true)
-with check (true);
+using (public.is_admin())
+with check (public.is_admin());
 
 drop policy if exists suggestion_votes_select_auth on public.suggestion_votes;
 drop policy if exists suggestion_votes_insert_auth on public.suggestion_votes;
@@ -150,14 +150,15 @@ create policy suggestion_votes_select_auth
 on public.suggestion_votes
 for select
 to authenticated
-using (true);
+using (public.is_teacher());
 
 create policy suggestion_votes_insert_auth
 on public.suggestion_votes
 for insert
 to authenticated
 with check (
-  teacher_id = auth.uid()::text
+  public.is_teacher()
+  and teacher_id = auth.uid()::text
   and vote_type in ('approve', 'reject')
   and exists (
     select 1 from public.note_suggestions s
@@ -173,7 +174,7 @@ create policy note_revisions_select_auth
 on public.note_revisions
 for select
 to authenticated
-using (true);
+using (public.is_teacher());
 
 create or replace function public.apply_suggestion_if_threshold()
 returns trigger
@@ -378,9 +379,11 @@ security definer
 set search_path = public
 as $$
 begin
-  update public.notes set views = views + 1, date_updated = now() where id = note_id;
+  update public.notes set views = views + 1, date_updated = now() where id = note_id and published = true;
 end;
 $$;
 
-grant execute on function public.increment_template_downloads(uuid) to anon, authenticated;
-grant execute on function public.increment_note_views(uuid) to anon, authenticated;
+revoke execute on function public.increment_template_downloads(uuid) from public, anon, authenticated;
+revoke execute on function public.increment_note_views(uuid) from public, anon, authenticated;
+grant execute on function public.increment_template_downloads(uuid) to service_role;
+grant execute on function public.increment_note_views(uuid) to service_role;

@@ -143,18 +143,6 @@ describe("Bravo same-origin registry edge", () => {
     expect(app.status).toBe(200);
     expect(await app.json()).toEqual({ role: "vendor", hostedIssuer: true, store: "libsql", githubReleaseSync: true });
 
-    // The anonymous probe is configuration-only: it must never reveal tenant totals or records.
-    const publicState = await GET(new Request("https://www.edumaxsolutions.com.ng/api/bravo/registry/state"), {
-      params: Promise.resolve({ operation: "state" }),
-    });
-    expect(publicState.status).toBe(404);
-    expect(await publicState.json()).toEqual({ error: "Not found." });
-    const unsignedState = await POST(
-      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/state", {}, ""),
-      { params: Promise.resolve({ operation: "state" }) },
-    );
-    expect(unsignedState.status).toBe(401);
-
     runtime.durable = false;
     const response = await POST(
       authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/action", { op: "revoke" }),

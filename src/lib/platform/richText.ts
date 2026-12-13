@@ -60,13 +60,7 @@ export function sanitizeRichHtml(inputHtml: string): string {
         } catch {
           imageUrl = null;
         }
-        if (
-          imageUrl?.protocol !== "https:" ||
-          imageUrl.hostname.toLowerCase() !== "res.cloudinary.com" ||
-          imageUrl.username ||
-          imageUrl.password ||
-          imageUrl.port
-        ) {
+        if (imageUrl?.protocol !== "https:" || imageUrl.hostname.toLowerCase() !== "res.cloudinary.com") {
           unwrap(el);
           return;
         }

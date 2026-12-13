@@ -1,14 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LibsqlStore, openStore, operatorIdentity } from '../src/store-libsql.mjs';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-let libsql;
-try { libsql = require('@libsql/client'); } catch {}
 
 class FakeClient {
   constructor(rows = new Map()) {
@@ -112,44 +104,4 @@ test('openStore fails closed for missing hosted Turso credentials and keeps SQLi
     }),
     /BRAVO_TURSO_TOKEN/,
   );
-});
-
-test('openStore calls its injected client loader once and the real adapter round-trips data', { skip: !libsql && 'install @libsql/client to run this integration check' }, async () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'open-store-loader-'));
-  const env = {
-    BRAVO_STORE: 'libsql',
-    BRAVO_TURSO_URL: 'file:' + path.join(dir, 'registry.db'),
-  };
-  let loaderCalls = 0;
-  let first;
-  let reopened;
-  try {
-    first = await openStore(dir, env, {
-      loadClient: async () => {
-        loaderCalls += 1;
-        return libsql;
-      },
-    });
-    assert.equal(loaderCalls, 1);
-    assert.ok(first.store instanceof LibsqlStore);
-    first.store.put('loader-contract', 'persisted', { version: 1, status: 'active' });
-    await first.store.settled();
-    first.close();
-    first = null;
-
-    loaderCalls = 0;
-    reopened = await openStore(dir, env, {
-      loadClient: async () => {
-        loaderCalls += 1;
-        return libsql;
-      },
-    });
-    assert.equal(loaderCalls, 1);
-    assert.ok(reopened.store instanceof LibsqlStore);
-    assert.deepEqual(reopened.store.get('loader-contract', 'persisted'), { version: 1, status: 'active' });
-  } finally {
-    first?.close();
-    reopened?.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
 });

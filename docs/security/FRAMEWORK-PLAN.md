@@ -1,40 +1,16 @@
 # Security framework implementation and verification plan
 
-**Status date:** 2026-11-02 (reaudit pass)
+**Status date:** 2026-11-02
 **Scope:** repository code and engineering practices for EduMax Solutions. Hosted controls require separate verification.
 **Assurance statement:** this is a prioritized working plan, not certification, complete framework conformance, or a penetration-test report. Checklist items are intentionally scoped; status `Open` means not verified.
 
 ## Current snapshot and highest priorities
 
-- Re-audit applied compatible dependency updates without `--force`, removed unused Firebase/TanStack-Firebase/Genkit-Next packages, upgraded Nodemailer to 10.6.6 and Zod to 4.6.7, and updated the lockfile. Current `npm audit --omit=dev` reports **65 advisories: 1 low, 59 moderate, 5 high, 0 critical**. This is not a clean audit. Remaining highs are transitive Genkit/OpenTelemetry/Zod findings plus Next's nested PostCSS issue; the fixes offered require a Genkit or Next major-version change. Re-run against the release lockfile.
+- `npm audit --omit=dev` on the checked-in lockfile reported **105 advisories: 2 low, 73 moderate, 24 high, 6 critical**. Critical transitive examples include `protobufjs`, `proxy-addr`, and `websocket-driver`; high findings include `@fastify/busboy`, `@grpc/grpc-js`, `postcss`, `sharp`, and `ws`. Some suggested paths require breaking Genkit/Zod changes. Do not use force upgrades without compatibility work. Re-run against the current lockfile and triage each direct/transitive path before release.
 - The app sets several useful browser headers. CSP is **report-only**, and permits `'unsafe-inline'` and `'unsafe-eval'`; no enforcement or successful browser-violation review is claimed.
-- `npm run lint` now passes with zero warnings after adding the missing `resultsEventId` dependency in `BravoConsoleClient.tsx`. No GitHub Actions workflow is currently present; a workflow push was previously blocked because the GitHub App lacks `workflows` permission.
+- The full ESLint command currently reports one existing `react-hooks/exhaustive-deps` warning in `src/components/bravo/BravoConsoleClient.tsx`; the new CI threshold allows exactly this one warning and fails on additional warnings.
 - Review targets identified for follow-up include broad wildcard CORS in `src/lib/bravo/http.ts`, all 69 API route files, role/resource authorization, user-controlled URL fetching in downloadable-resource routes, upload/resource size limits, and deployment secrets/permissions. These are review targets, not confirmed vulnerabilities unless separately reproduced.
-- Fixed and tested in this re-audit: production demo-mode write APIs now fail closed; public note lookup filters out unpublished records; contact-form values are HTML-escaped before email rendering and the endpoint is rate-limited; rich-text sanitization removes active content and sanitizes descendants; Cloudinary archive fetches require the exact HTTPS asset host, reject redirects, time out, and enforce an 8 MiB per-asset limit. Password-reset links use the canonical origin, requests are rate-limited, tokens are atomically claimed once, and the in-memory limiter has a bucket cap. Provider-backed integration tests, distributed rate limiting, session revocation, and aggregate archive/body limits remain unverified.
-
-## Re-audit findings fixed in this pass
-
-These were reproduced or verified against the checked-out route/data flows; tests are listed beside the fix. The remainder of the API/security review is still open.
-
-| Finding | CWE / impact | Exploit path observed | Mitigation and evidence |
-|---|---|---|---|
-| Production demo store accepted unauthenticated writes | CWE-862 / CWE-306; public callers could inject questions, notes, essays, topics, or templates into process-local demo state when production ran without Supabase configuration. | Confirmed by route review: several mutation handlers fell through from Supabase mode into unauthenticated demo-store writes. | Production demo mutations now return 503 in seven routes; local development remains available. API-boundary regression test covers question creation; guard is applied at each fallback mutation. |
-| Note-by-ID lookup did not filter unpublished records in Supabase mode | CWE-200 / CWE-862; a guessed or disclosed record ID could expose a draft. | Confirmed in shared `getNoteById`, called by public page/API routes; the demo branch already filtered published notes. | Supabase lookup adds `published = true`; test asserts the filter is present. |
-| Contact form content was inserted into HTML email without encoding | CWE-79; crafted markup could alter the administrator/customer email content. | Reproduced with markup in contact-name/message fields against the mail-rendering code path. | HTML-escape all interpolated values, constrain field sizes, and rate-limit submissions; `tests/api/contact-security.test.ts`. |
-| Cloudinary archive fetch accepted hostname suffixes and followed redirects, with no body cap | CWE-918 / CWE-400; a deceptive host match or redirect and unbounded response could make public archive generation fetch/retain attacker-selected content. | Confirmed the previous check used `hostname.endsWith(...)` and default redirect-following `fetch`. | Exact HTTPS hostname, no credentials, `redirect: error`, 10-second timeout, streamed 8 MiB cap; hostile-host, redirect, and oversize tests. |
-| External template/video links accepted unsafe schemes | CWE-79 / CWE-601; persisted `javascript:` URLs could become active browser links or redirect destinations. | Confirmed untrusted URL fields were inserted into `href`/redirect without protocol validation. | HTTPS-only URL validation at template write/display/redirect boundaries; reject credentials; `tests/platform/safe-https-url.test.ts`. |
-| Authenticated static teacher invite code had no attempt throttling | CWE-307; unlimited code guessing by a signed-in account. | Confirmed the legacy role-registration route compared a shared code directly without a rate limit. | Added per-IP and per-user process-local throttles, bounded code input, and constant-time comparison. A distributed limit still requires provider-backed storage. |
-| Vulnerable and unused dependencies | CWE-1104; previous baseline had 6 critical production advisories and unnecessary direct Firebase/Genkit-Next dependencies. | Re-ran the production audit, inspected imports, and confirmed the unused packages were not referenced by application source. | Removed unused direct dependencies, upgraded Nodemailer and Zod, applied compatible lockfile updates; current production audit is 65 findings (1 low, 59 moderate, 5 high, 0 critical). Genkit/Next dependency remediation remains open. |
-
-## Verification from this re-audit pass
-
-- `npm run typecheck`: passed after migrating the affected schemas to Zod 4 (`z.enum` error configuration and key/value `z.record` signature) and fixing a possibly undefined test response.
-- `npm test`: **31 test files, 223 tests passed**. The first run exposed an absent `server-only` mock in the demo-write test; the test now mocks that auth module and passes in the full suite.
-- `npm run lint`: passed with zero warnings.
-- `git diff --check`: passed.
-- `npm audit --omit=dev`: **65 findings (1 low, 59 moderate, 5 high, 0 critical)**. High findings remain in transitive Genkit/OpenTelemetry/Zod paths and Next's nested PostCSS; the tool's proposed Genkit/Next resolutions require breaking upgrades. This audit is not a clean bill of health.
-- `npm run build`: attempted but could not complete because the build tried to download Geist/Geist Mono from `fonts.googleapis.com` and the connection was reset. No successful production build is claimed.
-- No staging/provider-backed security tests, hosted configuration review, exhaustive authorization review, or framework certification were performed.
+- Fixed in this change: sanitizer recursion around unknown rich-text wrappers, removal of active-content containers, and exact HTTPS Cloudinary image-host validation, with regression tests in `tests/platform/rich-text-security.test.ts`. Password-reset links now use the canonical site origin rather than request host headers, requests are rate-limited, reset tokens are atomically claimed once, and the in-memory limiter has a bucket cap. End-to-end provider-backed tests, distributed rate limiting, and session-revocation behavior remain unverified.
 
 ## Repository-level progress board
 
@@ -53,7 +29,7 @@ These were reproduced or verified against the checked-out route/data flows; test
 
 ### P0 — before a production security sign-off
 
-1. Resolve or formally risk-accept the five remaining high-severity production advisories; zero critical findings remain in the current production tree. Prioritize the Genkit/OpenTelemetry transitive path and Next/PostCSS, test major upgrades, and avoid blanket `npm audit fix --force`.
+1. Resolve or formally risk-accept the six critical production dependency advisories; prioritize reachable vulnerable packages and remove unused vulnerable paths. Resolve high findings next. Pin and test upgrades; avoid `npm audit fix --force`.
 2. Review the 69 API routes for authentication, per-object authorization, schema validation, abuse limits, and safe error behavior. Create a route-to-role matrix and negative tests for anonymous, student, teacher, and admin access.
 3. Review file uploads and server-side URL fetching for request size, MIME/content verification, SSRF/redirect behavior, response-size ceilings, archive expansion, and safe output filenames.
 4. Add integration tests for the canonical reset-link origin, atomic one-time token claim, expiry, password-update failure handling, provider-backed rate limits, and account/session revocation behavior.

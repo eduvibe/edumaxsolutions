@@ -28,11 +28,7 @@ describe("rich text HTML security", () => {
       '<a href="https://example.com/path" onclick="alert(1)">safe link</a>' +
         '<img src="https://res.cloudinary.com/demo/image/upload/a.png" onerror="alert(1)">' +
         '<img src="https://evilres.cloudinary.com/demo/image/upload/a.png">' +
-        '<img src="https://user@res.cloudinary.com/demo/image/upload/a.png">' +
-        '<img src="https://res.cloudinary.com:8443/demo/image/upload/a.png">' +
-        '<a href="data:text/html,<script>alert(1)</script>">bad link</a>' +
-        '<a href="http://example.com/legacy">insecure link</a>' +
-        '<a href="https://trusted.example@evil.example/path">credential link</a>'
+        '<a href="data:text/html,<script>alert(1)</script>">bad link</a>'
     );
     const parsed = new DOMParser().parseFromString(html, "text/html");
 

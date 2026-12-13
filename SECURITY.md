@@ -2,7 +2,9 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a suspected vulnerability. If GitHub private vulnerability reporting is enabled for this repository, use that channel. The repository's reporting configuration has not been verified here; if private reporting is unavailable, contact the project maintainers through a verified private channel. Include the affected route/component, impact, reproducible steps, and relevant versions; do not include real student data, credentials, tokens, or production secrets. Allow maintainers reasonable time to investigate and coordinate a fix before public disclosure.
+Please do not open a public issue for a suspected vulnerability. Contact the maintainers through the private security reporting channel configured for this GitHub repository. Include the affected route/component, impact, reproducible steps, and any relevant versions; do not include real student data, credentials, tokens, or production secrets.
+
+If the repository's private reporting channel is not available, contact the project maintainers privately through the organization's verified contact channel. Allow maintainers reasonable time to investigate and coordinate a fix before public disclosure.
 
 ## Response and handling
 

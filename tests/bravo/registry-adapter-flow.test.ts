@@ -47,6 +47,7 @@ vi.mock("@/lib/bravo/db", () => ({ getBravoDb: () => harness.staffDb }));
 import { GET, POST } from "@/app/api/bravo/registry/[operation]/route";
 import { POST as licensePOST } from "@/app/license/[operation]/route";
 import { POST as sharedPaystackPOST } from "@/app/api/webhooks/paystack/route";
+import { GET as centralGET } from "@/app/bravo-central/api/[operation]/route";
 import { withRegistry, registrySigningPair } from "@/lib/bravo/registry-runtime";
 import { PRODUCT } from "../../services/bravo-central/licensing/shared/product.mjs";
 import { createStaff } from "@/lib/bravo/staff";
@@ -67,6 +68,7 @@ const envNames = [
 const savedEnv = new Map<string, string | undefined>();
 let staffDb: Awaited<ReturnType<typeof createTestDb>>;
 let staffToken = "";
+let unprivilegedToken = "";
 let publicKey: ReturnType<typeof createPublicKey>;
 
 const action = async (body: unknown, token = staffToken) => POST(
@@ -115,6 +117,12 @@ beforeAll(async () => {
     "2026-11-02T00:00:00.000Z",
   );
   staffToken = created.token;
+  const unprivileged = await createStaff(
+    staffDb,
+    { name: "Unprivileged Staff", permissions: ["reports_review"] },
+    "2026-11-02T00:00:00.000Z",
+  );
+  unprivilegedToken = unprivileged.token;
   publicKey = createPublicKey(registrySigningPair().publicPem);
   // Initialize the test billing realm before any test schools are added to the shared fixture DB.
   await withRegistry(({ reg }) => reg.list("billing-realm-test", "test"));
@@ -131,6 +139,37 @@ afterAll(async () => {
 });
 
 describe("same-origin Bravo route over the real registry runtime adapter", () => {
+  it("exposes aggregate bootstrap counts only to authorized staff", async () => {
+    const setup = await action({
+      op: "register",
+      product: "SCH-ABC12345",
+      name: "Bootstrap Count School",
+      plan: "termly",
+      start: Math.floor(Date.now() / 1000),
+    });
+    expect(setup.status, await setup.clone().text()).toBe(200);
+
+    const bootstrap = (token?: string) => centralGET(new Request("https://edumax.example/bravo-central/api/app", {
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+    }), { params: Promise.resolve({ operation: "app" }) });
+
+    const anonymous = await bootstrap();
+    expect(anonymous.status).toBe(200);
+    expect(await anonymous.json()).toMatchObject({ registered: null, visibleToYou: null });
+
+    const authorized = await bootstrap(staffToken);
+    expect(authorized.status).toBe(200);
+    expect(await authorized.json()).toMatchObject({ registered: 1, visibleToYou: 1 });
+
+    const invalid = await bootstrap("invalid-token");
+    expect(invalid.status).toBe(200);
+    expect(await invalid.json()).toMatchObject({ registered: null, visibleToYou: null });
+
+    const unprivileged = await bootstrap(unprivilegedToken);
+    expect(unprivileged.status).toBe(200);
+    expect(await unprivileged.json()).toMatchObject({ registered: null, visibleToYou: null });
+  });
+
   it("routes an installed server's renewal through Paystack and commits its grant to the registry", async () => {
     const secret = process.env.BRAVO_PAYSTACK_SECRET!;
     const transactions = new Map<string, Record<string, unknown>>();

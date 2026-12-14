@@ -28,16 +28,15 @@ requirements:
 
 | | The registry (issuer API) | The dashboard (operator UI) |
 |---|---|---|
-| What it is | the nine licensing operations, the payment webhook, the delivery drain | the four screens an operator clicks |
+| What it is | the ten licensing operations, the payment webhook, the optional delivery drain | the four screens an operator clicks |
 | Who calls it | **school servers**, over the internet, unattended, during the school day | one or two operators |
 | If it is down | every renewal and every new activation fails; schools on a valid term keep working offline | nobody can issue or review anything until it is back |
-| Where it runs | its own long-running Node process (`licensing/serve.mjs` or `scripts/serve-vendor.mjs`) | a bundle that process serves, or your own site |
+| Where it runs | Next.js route handlers on the shared Edumax origin, backed by Turso | the existing dashboard page and bundle on the same site |
 
-So the *registry* is the central point; the dashboard is one of its two clients (the other is the
-school). If the Edumax session builds the dashboard **inside** the Next.js site, that is fine and
-normal — the site calls the registry over `POST /api/action`. What must not happen is the licensing
-operations themselves being re-implemented in the site, or being moved into a serverless route:
-they need the signing key, the SQLite file and a long-lived process (§6.1 of the answers doc).
+The registry and dashboard are both served on `https://www.edumaxsolutions.com.ng`; school-side
+licensing calls remain public/server-to-server while staff dashboard calls require Bravo staff
+authentication. The serverless route runtime uses a fresh Turso store per request under a shared
+mutex rather than a long-lived SQLite process. Do not route the site's `/robots.txt` to licensing.
 
 **2. "Issuing a key to make it work" is exactly right — but the key is not the only path, and the
 first term has a trap.** There are three ways a school's first term can begin, and only one of
@@ -46,7 +45,7 @@ them is "admin issues a key":
 | Path | Who acts | What happens | Emits a key? |
 |---|---|---|---|
 | **A. Offline key** | operator, in the dashboard (§1 below) | `register` signs a key for the school's Server ID, 4 or 12 months; the operator sends it by any channel; the school pastes it under *Administration → Server & license → Activate a key* | **yes** — `BRAVO-A1-…` |
-| **B. Online checkout** | the school's owner, from the school | `billing-start` → Paystack → webhook → key mailed/WhatsApp'd | yes — mailed, not shown |
+| **B. Registry online payment** | the commissioned school's owner | `billing-start` → Paystack → verified webhook/status check → paid term is scheduled or activated | no — the signed lease updates; no key transport is needed |
 | **C. Claim, no term** | the school, automatically | `claim` registers the Server ID and gets a lease with **zero paid days**, so the lease says `expired` | no |
 
 **The trap in path A:** a key signed by `register` carries its own `start` and `end` — and those
@@ -81,18 +80,17 @@ clamped to the last valid day, not a fixed number of days. Four months from 31 J
 *(measured: `register` → `termly` from a start of `2027-01-31T10:00Z` gives `end` `2027-05-31T10:00Z`;
 the same key pasted a day after that end is refused.)*
 
-**3. "Everything about dashboard access should be handled there" — agreed, and that is a
-decision, not a default.** The dashboard currently has no authentication at all beyond a random
-48-hex value in `localStorage` (§4). It is built to sit behind your auth. Building that auth is
-yours; this document tells you the one thing your auth must produce, and the three places the
-dashboard currently assumes it.
+**3. Dashboard access is authenticated in the deployed app.** The dashboard accepts a Bravo staff
+token; server handlers verify the token and `registry_manage` permission, then mint the operator
+assertion from the verified stable staff ID. No browser-generated operator/workspace identity is
+trusted. The details and refusal behavior are in §§2–4 below.
 
 ---
 
 ## 1. What the admin does: the four operations that issue a term
 
-All four are `POST /api/action` with the action body as JSON. The dashboard sends them through
-`mut()` in `web/registry-app.jsx`, which then reloads `POST /api/state`. Full contracts are in §4
+All four are `POST /bravo-central/api/action` with the action body as JSON. The dashboard sends them through
+`mut()` in `web/registry-app.jsx`, which then reloads `POST /bravo-central/api/state`. Full contracts are in §4
 of the answers doc; this is the operator's view.
 
 **Issue a key (path A above)** — the screen is *School directory → Issue a key for a school*:
@@ -198,7 +196,7 @@ their names suggest — check these before writing screens:
 | `cancelKey` | `{school}` | invalidate that outstanding `STUDIO-…` secret; `409 "Key already consumed."` once bound | no |
 | `issueRenewal` / `rotateRenewal` | `{school, request, issue?}` | issue (or rotate, which invalidates the previous secret) the **renewal** key for a pending request | `BRAVO-R-…` |
 | `declineRenewal` | `{school, request}` | decline a pending renewal request | no |
-| `confirmTransfer` | `{school, request, amount, statementRef}` | operator confirms a bank transfer against the statement, which queues the renewal key | via delivery |
+| `confirmTransfer` | `{school, request, amount, statementRef}` | operator confirms a bank transfer against the statement; registry seals the one-time key for the school to fetch through `release-key`, and may also queue optional email/WhatsApp delivery | school reads the key from its own screen; provider delivery is supplementary |
 
 **So there is no "re-send the activation key" action, and that is deliberate.** The activation key
 is the *first* credential; once the school has bound its Server ID the record's `keyHash` is
@@ -228,117 +226,51 @@ school is held, and it returns to `Scheduled` on resume.
 
 ---
 
-## 2. How the dashboard and the school both reach the registry
+## 2. Shared-origin routes and separate trust boundaries
 
-The registry is one HTTPS listener. It has exactly three public faces:
+Bravo Central runs as Next.js handlers on `https://www.edumaxsolutions.com.ng`; it does not require a new DNS name or a separate listener. The school-facing public routes and the staff dashboard routes are deliberately separate:
 
-| Face | Method | Purpose | Who calls it |
-|---|---|---|---|
-| `/license/<op>` | `POST` | the nine school-side operations | school servers |
-| `/payments/paystack` | `POST` | the Paystack webhook | Paystack |
-| `/robots.txt` | `GET` | `Disallow: /` | nobody, deliberately |
-
-The dashboard is **not** on that list. Its two routes — `POST /api/state` and `POST /api/action` —
-are served by the same process but on a **different, loopback-only port** (the vendor role), and
-they are never exposed to schools. That separation is the point: a school asking for a lease and
-an operator revoking a school must not share an authentication story. Do not merge them.
-
-```
- school ──HTTPS──▶ /license/*  ─┐
- Paystack ─HTTPS─▶ /payments/* ─┤─ same Node process ─ registry(dir) ─ SQLite + signing key
- operator ─loopback─▶ /api/*   ─┘
-```
-
-**Who asks for what.** The dashboard never polls the school and the school never reaches the
-dashboard. Every interaction is the school pulling from the registry, or the operator pushing a
-decision into it. There is no inbound connection to a school — which is why a school behind a
-school firewall works, and why the registry cannot "reach in" to fix anything.
-
-| Direction | Call | When |
+| Route | Method | Caller and boundary |
 |---|---|---|
-| school → registry | `claim` | at commissioning, no key needed |
-| school → registry | `enrol` | once, with the key the operator issued |
-| school → registry | `refresh` | on a schedule and at start-up; returns the signed lease |
-| school → registry | `renewal-request` | the school asks to renew; records intent only |
-| school → registry | `activate-renewal` | redeems a renewal key |
-| school → registry | `billing-start` / `billing-check` / `billing-resume` | online checkout |
-| registry → Paystack | initialize, verify | server-side only, never the browser |
-| registry → school | **nothing** | there is no push channel; mail/WhatsApp carry keys |
-| operator → registry | `/api/state`, `/api/action` | when the operator clicks |
+| `/license/<op>` | `POST` | school servers over public HTTPS; JSON, no browser `Origin`; `claim`, `adopt`, and `enrol` introduce/recover an unbound registration, while other operations verify the stored binding |
+| `/license/release-key` | `POST` | an authenticated school retrieves its own still-unredeemed renewal key; returns `null` after redemption or expiry |
+| `/license/public-key` | `GET` / `HEAD` | public Ed25519 verification key only |
+| `/payments/paystack` | `POST` | Paystack renewal webhook; exact raw body and signature |
+| `/bravo-central/api/app` | `GET` | dashboard bootstrap; anonymous liveness exposes no counts; an authorized staff bearer may receive aggregate `registered` and `visibleToYou` counts only |
+| `/bravo-central/api/state` | `POST` | authenticated Bravo staff with `registry_manage` |
+| `/bravo-central/api/action` | `POST` | authenticated Bravo staff with `registry_manage` |
 
----
+The site-owned `/robots.txt` is not mounted on a registry handler. The old authenticated `/api/bravo/registry/*` route remains only as a deprecated compatibility alias; dashboard screens call `/bravo-central/api/*` and new clients must use those contract paths.
 
-## 3. What each `/api/*` route requires — with the measured answers
+School licensing/payment calls do not share the staff authentication path. Licensing requests reject any `Origin`, bound their JSON bodies, and use school credentials/leases. Paystack processing preserves the request bytes and `x-paystack-signature`, then independently verifies matching renewal references with Paystack; unrelated shared-account activation references stay on their separate fulfillment path, and unknown events are acknowledged/ignored by that path.
 
-From `src/service.mjs` (vendor role) *(all measured against this tree)*:
+## 3. Dashboard authentication, identity and workspace
 
-| Route | Requires | Returns |
-|---|---|---|
-| `GET /api/app` | nothing | `{ role: "vendor", hostedIssuer?, liveRegistry?, ports: {vendor, school}, version }` — the dashboard cannot tell it is talking to the right process without this |
-| `POST /api/state` | `X-Studio-Space` **and** `X-Registry-Operator`, both `^[0-9a-f]{48}$` | `{ tenants: [...], now }` |
-| `POST /api/action` | same two headers, plus the action body | the action's reply |
+The dashboard presents a Bravo staff-token sign-in. Its credential stays in the current tab's `sessionStorage` and is sent only to the same-origin dashboard handlers. Each state/action handler validates the bearer against the Bravo staff table and requires `registry_manage` (or the existing environment super-admin bypass).
 
-Failure modes, so your screens can show them rather than guess:
+Only after that verification does the trusted server handler mint the short-lived `X-Bravo-Operator` HMAC assertion from the stable authenticated staff ID and `BRAVO_OPERATOR_SECRET`, then verify it through the licensing identity contract to obtain the audit actor. The browser never receives the HMAC secret and never computes or supplies a trusted assertion. Browser-provided `X-Bravo-Operator`, `X-Registry-Operator`, and workspace values are ignored. All authorized staff use the single hosted business workspace selected by server code; the verified operator remains the audit actor. The server consolidates earlier per-operator records into that shared workspace without changing school keys, terms, or other school-local state.
 
-| Condition | Answer |
+The dashboard API uses no-store, nosniff, no-referrer, noindex and a restrictive CSP on success and refusal responses. State/action bodies are bounded to 180 KB. A process-local failed-authentication budget allows 10 failures/minute per client address; authenticated operator actions allow 120/minute per operator. Excess requests receive `429` and `Retry-After`. These are per-process courtesy limits, not a distributed Vercel/WAF guarantee; edge-level rate limiting remains recommended.
+
+| Request | Answer |
 |---|---|
-| missing or malformed `X-Registry-Operator` | `403 "Private registry operator workspace required."` |
-| missing `X-Studio-Space` | `403 "A private testing workspace is required."` |
-| unknown action | `404 "Unknown registry action."` |
-| school not in this workspace | `404 "School not in this workspace."` |
+| `GET /bravo-central/api/app` without a bearer, or with an invalid/unauthorized bearer | `{ role:"vendor", hostedIssuer:true, build, store:"libsql", registered:null, visibleToYou:null, now, githubReleaseSync }` |
+| `GET /bravo-central/api/app` with an authorized `registry_manage` bearer | same bootstrap plus aggregate `registered` and `visibleToYou` counts; no tenant records |
+| `POST /bravo-central/api/state` | authenticated `{ tenants:[…], now, registered }` |
+| `POST /bravo-central/api/action` | authenticated action-specific reply |
+| wrong method on a known operation | `405` with a safe JSON explanation |
+| invalid/missing staff bearer or missing `registry_manage` | `401` / `403` |
+| oversized/invalid JSON | `413` / `400` |
+| over budget | `429` with `Retry-After` |
+| store/provider failure | `503`; never report an uncommitted write as successful |
 
-**The two headers are not equivalent, and this is the part that decides your auth design.**
+## 4. Instance, persistence and delivery strategy
 
-- `X-Studio-Space` is a **workspace partition**, not a credential. `src/service.mjs` hashes it and
-  passes it to `registry.list(space, operator)`; two different values see two different
-  dashboards over the same database. It is how one machine can hold more than one operator's
-  registry view without mixing them.
-- `X-Registry-Operator` is hashed and stored as the **actor** on every event the operator causes.
-  It is the audit identity. Today it is a random value minted in the browser and kept in
-  `localStorage` — a device key, not a person.
+Vercel may execute multiple warm instances. Therefore every registry operation uses Shape 1: it opens a fresh Turso/libSQL store and registry for that request, then closes them after the response. The app's `withRegistry()` wrapper—not the handover store itself—acquires a short-lived atomic mutex row in Turso before loading the snapshot and releases it after queued writes settle and the health check passes. The handover store supplies atomic batches; the app-level wrapper serializes concurrent request snapshots. Do not cache a writable in-memory registry across requests.
 
-So when you build auth, the minimum that makes the audit trail mean anything is: **the operator
-header must be derived from the authenticated person, not minted by the browser.** A stable
-per-person value (a hash of your user ID, or a service-issued token) is enough; the registry treats
-it as an opaque string and only ever records its hash.
+The registry's existing Ed25519 signing identity is deployment configuration, not generated per request. Production fails closed unless `BRAVO_REGISTRY_SIGNING_KEY` is set to the existing key. Do not mint or rotate it during deployment. The outbox/release AES key is derived from the Ed25519 private seed using HKDF-SHA256 (`salt=bravo-billing-outbox`, `info=v1`); there is no separate billing-key environment variable. The signing private key and derived key are copied into mode-restricted temporary files for the licensing library's file interface and removed after each request. Rotating the signing key breaks trust and makes any sealed, unredeemed renewal key unreadable; with the configured production signing key unchanged, rotating `BRAVO_OPERATOR_SECRET` alone does not affect sealed keys.
 
----
-
-## 4. Authentication: what exists, what it cannot do, and where to put yours
-
-**What exists today** (`web/connection.js`): on first load the dashboard mints a 48-hex
-`bravo-studio-workspace` and a 48-hex `bravo-registry-operator` into `localStorage`, and sends
-both on every request. Consequences, all real:
-
-- any browser can mint a valid operator header — `^[a-f0-9]{48}$` is the only check;
-- a new browser profile sees an **empty dashboard** (new workspace) rather than an error;
-- clearing site data loses the audit identity for future events; past events keep their hash;
-- there is no per-person attribution, no roles, no revocation of an operator.
-
-**What it means practically:** the registry API must never be reachable from the internet as it
-stands. It is loopback-only by default (`BRAVO_BIND=127.0.0.1`), and that is the only thing
-protecting it. Do not put it behind a public route "just to let the dashboard in".
-
-**Where your auth goes.** Three viable shapes; pick one and state it in the Edumax session:
-
-| Shape | How | Trade-off |
-|---|---|---|
-| **A. Tunnel + your SSO** (least work) | keep the dashboard on loopback; reach it through your existing authenticated tunnel/reverse proxy; one profile per operator | no code change; the audit identity is still per-device, not per-person |
-| **B. Your site is the UI** (cleanest separation) | the Next.js app renders its own screens and calls `POST /api/action` with a header derived from your session user; the shipped dashboard is not deployed at all | you rebuild four screens; the registry keeps its loopback boundary; audit becomes per-person for free |
-| **C. Your site proxies** (middle) | keep the shipped bundle, put it behind your login, and have the proxy inject `X-Registry-Operator` from the session instead of trusting the browser | small proxy change; the browser header must be **stripped and replaced**, never passed through |
-
-If the dashboard is being built in the Edumax session, **B** is the one that matches "the dashboard
-is the registry's client": your auth decides who the operator is, and the registry stays a service.
-
-Whichever you choose, three rules hold:
-
-1. The operator header is **server-derived** whenever it is possible to derive it.
-2. `X-Studio-Space` is a partition, so do not let a query parameter or a URL decide it.
-3. Nothing on `/api/*` is exposed without your authentication in front of it. The registry itself
-   will happily answer any well-formed 48-hex header — that is by design, because it expects to
-   be behind something.
-
----
+The outbox and Vercel Cron drain apply only to optional Central registry renewal-key email/WhatsApp delivery after a staff-confirmed bank transfer; they are not the main Bravo CBT activation-order email flow. The school can retrieve its Central key through `POST /license/release-key` while it remains unredeemed and before `redeemBy`; the route returns `null` after redemption or expiry, so delivery is not a blocker. If scheduled, Cron retries pending outbox jobs every five minutes. No Vercel Cron schedule is currently configured; configure Production `CRON_SECRET` and add the schedule only if optional provider delivery is later enabled. The main Bravo CBT order flow uses `RESEND_API_KEY` and `EMAIL_FROM`; its protected order-status page displays the key with a copy button. WhatsApp is not needed for that flow.
 
 ## 5. What the dashboard must keep, and what it may replace
 
@@ -358,14 +290,11 @@ made to schools:
 
 ---
 
-## 6. What I need back from the Edumax session
+## 6. Deployment and verification record
 
-1. **Which shape (§4 A/B/C)** — decided before screens are built, because it decides whether the
-   shipped `dashboard/` is deployed at all.
-2. **First-term policy (§0.2)**: issue-at-commissioning, or a new "valid from first use" payload?
-   The second is a change here and needs to be agreed before the first school.
-3. **Term length check**: is "4 months" meant to be four *calendar* months (what the code does,
-   31 Jan → 31 May) or a fixed 120 days? If it is days, that is a one-line change, and better made
-   before invoices quote it.
-4. **Where the registry runs** and who can reach it: the listener needs a public hostname for
-   schools, plus TLS — that is theirs to choose, and this document names none.
+- Route implementations: `src/app/license/[operation]/route.ts`, `src/app/license/public-key/route.ts`, `src/app/payments/paystack/route.ts`, and `src/app/bravo-central/api/[operation]/route.ts`; the previous dashboard route is a compatibility alias. The root site's `/robots.txt` remains untouched.
+- Store choice: fresh Turso store per request, explicitly injected into `registry(...)`, serialized by an atomic shared-database mutex. This avoids divergent in-memory snapshots on multiple Vercel instances.
+- Delivery attempts run immediately after queue-producing dashboard actions (`confirmTransfer`, `issueRenewal`, and `rotateRenewal`) and after a verified Central renewal webhook. The periodic Vercel Cron schedule is intentionally not configured yet; enable it only when Central automatic bank-transfer key delivery is in use and a reliable provider is configured. The protected route is `/api/cron/bravo-billing-drain` and requires Production `CRON_SECRET` when scheduled.
+- Required registry deployment configuration includes the dedicated registry Turso URL/token, the existing `BRAVO_REGISTRY_SIGNING_KEY`, and stable `BRAVO_OPERATOR_SECRET`. Paystack settings are needed for online renewal. No outbox-key variable is required: that key derives from `BRAVO_REGISTRY_SIGNING_KEY`. Vercel's app-owned `CRON_SECRET` is needed only if enabling a scheduled drain; the route does not use `BRAVO_BILLING_DRAIN_SECRET`. `BRAVO_STUDIO_DATA` is not needed by this hosted route-handler shape.
+- Backups, Turso production credentials/durability, production secret values and outbound provider HTTPS were not verified from this workspace. The Cron route exists, but no Vercel Cron schedule is configured yet and no scheduled execution has been tested.
+- Local checks independently rerun during the release-key follow-up: root Vitest suite (36 files, 246 tests), focused registry/public-key route and adapter tests (20 tests), TypeScript typecheck, focused ESLint, and the Central licensing suite (42 tests) passed. The supplied handover archive independently passed 82/82 tests and its manifest check matched. Production build and all deployed-origin/payment/scheduled-Cron checks remain unverified; no live A/B or real-school §5/D checks are claimed here.

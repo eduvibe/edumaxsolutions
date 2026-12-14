@@ -157,7 +157,11 @@ export function Dashboard({ basePath = '' } = {}) {
   useEffect(() => {
     alive.current = true;
     configure('vendor');
-    fetch('/api/bravo/registry/app', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    const bootstrapToken = readVendorCredential();
+    fetch('/bravo-central/api/app', {
+      headers: { Accept: 'application/json', ...(bootstrapToken ? { Authorization: `Bearer ${bootstrapToken}` } : {}) },
+      cache: 'no-store',
+    })
       .then(async (r) => {
         let v;
         try {

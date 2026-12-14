@@ -87,7 +87,7 @@ export async function request(route, body, session = '') {
     tm = setTimeout(() => ctl.abort(), ['signals', 'still'].includes(route) ? 4000 : 16000);
   try {
     const vendor = activeRole === 'vendor';
-    let r = await fetch(vendor ? '/api/bravo/registry/' + route : '/api/' + route, {
+    let r = await fetch(vendor ? '/bravo-central/api/' + route : '/api/' + route, {
       method: 'POST',
       ...(['signals', 'still', 'prepare'].includes(route) ? { priority: 'low' } : {}),
       headers: {

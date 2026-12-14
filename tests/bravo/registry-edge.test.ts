@@ -92,16 +92,44 @@ describe("Bravo same-origin registry edge", () => {
     expect(await response.json()).toEqual({ tenants: [{ id: "tenant-1" }], now: expect.any(Number) });
   });
 
-  it("gives separate authorized staff identities the same registry workspace", async () => {
+  it("keeps one staff identity stable across sessions and gives different staff distinct audit actors in one workspace", async () => {
+    const firstState = await POST(
+      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/state", {}, staffToken),
+      { params: Promise.resolve({ operation: "state" }) },
+    );
+    expect(firstState.status).toBe(200);
+    const firstActor = runtime.receivedOperator;
+    const firstWorkspace = runtime.receivedWorkspace;
+
     const second = await createStaff(db, { name: "Second Registry Operator", permissions: ["registry_manage"] }, "2026-11-02T00:00:00.000Z");
-    const response = await POST(
+    const secondState = await POST(
       authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/state", {}, second.token),
       { params: Promise.resolve({ operation: "state" }) },
     );
-    expect(response.status).toBe(200);
-    expect(runtime.receivedOperator).toBe(`operator:${second.staff.id}`);
-    expect(runtime.receivedWorkspace).toBe("space:hosted-staff-registry");
-    expect(runtime.receivedOperator).not.toBe(`operator:${staffId}`);
+    expect(secondState.status).toBe(200);
+    const secondActor = runtime.receivedOperator;
+    expect(secondActor).toBe(`operator:${second.staff.id}`);
+    expect(secondActor).not.toBe(firstActor);
+    expect(runtime.receivedWorkspace).toBe(firstWorkspace);
+    expect(firstWorkspace).toBe("space:hosted-staff-registry");
+
+    for (const token of [staffToken, second.token]) {
+      const acted = await POST(
+        authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/action", { op: "hold", school: "SCH-AUDIT0001", why: "audit attribution test" }, token),
+        { params: Promise.resolve({ operation: "action" }) },
+      );
+      expect(acted.status).toBe(200);
+      expect(runtime.receivedWorkspace).toBe(firstWorkspace);
+      expect(runtime.receivedOperator).toBe(token === staffToken ? firstActor : secondActor);
+    }
+
+    const sameStaffAgain = await POST(
+      authReq("https://www.edumaxsolutions.com.ng/api/bravo/registry/state", {}, staffToken),
+      { params: Promise.resolve({ operation: "state" }) },
+    );
+    expect(sameStaffAgain.status).toBe(200);
+    expect(runtime.receivedOperator).toBe(firstActor);
+    expect(runtime.receivedWorkspace).toBe(firstWorkspace);
   });
 
   it("fetches latest GitHub metadata server-side and publishes only as an allowlisted operator", async () => {

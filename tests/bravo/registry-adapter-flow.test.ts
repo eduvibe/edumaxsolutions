@@ -46,6 +46,8 @@ vi.mock("@/lib/bravo/db", () => ({ getBravoDb: () => harness.staffDb }));
 
 import { GET, POST } from "@/app/api/bravo/registry/[operation]/route";
 import { GET as licenseGET, POST as licensePOST } from "@/app/license/[operation]/route";
+import { POST as publicKeyPOST } from "@/app/license/public-key/route";
+import { POST as renewalPaystackPOST } from "@/app/payments/paystack/route";
 import { POST as sharedPaystackPOST } from "@/app/api/webhooks/paystack/route";
 import { GET as centralGET } from "@/app/bravo-central/api/[operation]/route";
 import { withRegistry, registrySigningPair } from "@/lib/bravo/registry-runtime";
@@ -137,6 +139,62 @@ afterAll(async () => {
 });
 
 describe("same-origin Bravo route over the real registry runtime adapter", () => {
+  it("matches the documented licensing and webhook refusal probes locally", async () => {
+    const bodyRequest = (url: string, body: string, headers: Record<string, string> = {}) => new Request(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body,
+    });
+    const enrol = (req: Request) => licensePOST(req, { params: Promise.resolve({ operation: "enrol" }) });
+
+    const publicKeyMethod = await publicKeyPOST();
+    expect(publicKeyMethod.status).toBe(404);
+    expect(await publicKeyMethod.json()).toEqual({ error: "Not a licensing operation." });
+
+    const unknownSchool = await enrol(bodyRequest("https://www.edumaxsolutions.com.ng/license/enrol", "{}"));
+    expect(unknownSchool.status).toBe(404);
+    expect(await unknownSchool.json()).toEqual({ error: "Unknown school registration." });
+
+    const browserOrigin = await enrol(bodyRequest("https://www.edumaxsolutions.com.ng/license/enrol", "{}", { origin: "https://www.edumaxsolutions.com.ng" }));
+    expect(browserOrigin.status).toBe(404);
+    expect(await browserOrigin.json()).toEqual({ error: "Not a licensing operation." });
+
+    const badSignature = await renewalPaystackPOST(bodyRequest("https://www.edumaxsolutions.com.ng/payments/paystack", "{}"));
+    expect(badSignature.status).toBe(403);
+    expect(await badSignature.json()).toEqual({ received: false });
+
+    const plainText = await licensePOST(new Request("https://www.edumaxsolutions.com.ng/license/enrol", {
+      method: "POST", headers: { "content-type": "text/plain" }, body: "{}",
+    }), { params: Promise.resolve({ operation: "enrol" }) });
+    expect(plainText.status).toBe(415);
+    expect(await plainText.json()).toEqual({ error: "Expected a JSON action." });
+
+    const oversized = await licensePOST(bodyRequest(
+      "https://www.edumaxsolutions.com.ng/license/claim",
+      JSON.stringify({ name: "x".repeat(5_000) }),
+    ), { params: Promise.resolve({ operation: "claim" }) });
+    expect(oversized.status).toBe(413);
+    expect(await oversized.json()).toEqual({ error: "Document exceeds the size limit." });
+
+    const releaseKeyDenied = await licensePOST(bodyRequest("https://www.edumaxsolutions.com.ng/license/release-key", "{}"), {
+      params: Promise.resolve({ operation: "release-key" }),
+    });
+    expect(releaseKeyDenied.status).toBe(403);
+    expect(await releaseKeyDenied.json()).toEqual({ error: "Registration not recognized." });
+
+    const getEnrol = await licenseGET();
+    expect(getEnrol.status).toBe(404);
+    expect(await getEnrol.json()).toEqual({ error: "Not a licensing operation." });
+    const getReleaseKey = await licenseGET();
+    expect(getReleaseKey.status).toBe(404);
+    expect(await getReleaseKey.json()).toEqual({ error: "Not a licensing operation." });
+    const getState = await centralGET(new Request("https://www.edumaxsolutions.com.ng/bravo-central/api/state"), {
+      params: Promise.resolve({ operation: "state" }),
+    });
+    expect(getState.status).toBe(405);
+    expect(await getState.json()).toEqual({ error: "Use POST for registry operations." });
+  });
+
   it("exposes aggregate bootstrap counts only to authorized staff", async () => {
     const setup = await action({
       op: "register",
@@ -157,6 +215,10 @@ describe("same-origin Bravo route over the real registry runtime adapter", () =>
 
     const authorized = await bootstrap(staffToken);
     expect(authorized.status).toBe(200);
+    expect(authorized.headers.get("cache-control")).toContain("no-store");
+    expect(authorized.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive");
+    expect(authorized.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(authorized.headers.get("content-security-policy")).toContain("default-src 'self'");
     expect(await authorized.json()).toMatchObject({ registered: 1, visibleToYou: 1 });
 
     const invalid = await bootstrap("invalid-token");
@@ -168,7 +230,7 @@ describe("same-origin Bravo route over the real registry runtime adapter", () =>
     expect(await unprivileged.json()).toMatchObject({ registered: null, visibleToYou: null });
   });
 
-  it("releases a sealed renewal key to its authenticated school until expiry or redemption", async () => {
+  it("releases the same sealed renewal key across fresh request directories until expiry or redemption", async () => {
     const school = "SCH-RELEASEFLOW1";
     const server = "DEVSRV-RELEASE-FLOW";
     const credential = "release-flow-registration-credential-0123456789";
@@ -219,6 +281,13 @@ describe("same-origin Bravo route over the real registry runtime adapter", () =>
     const recovered = await readable.json();
     expect(recovered).toMatchObject({ key: issuedKey, plan: "yearly", request: renewalId });
     expect(recovered.redeemBy).toBeGreaterThan(now);
+
+    // Each route call creates a fresh os.tmpdir()/bravo-central-registry-* directory and
+    // reconstructs the registry. This models a cold invocation: the sealed DB record must
+    // remain decryptable from the stable signing-key-derived outbox key, without local files.
+    const afterFreshRegistry = await makeReleaseRequest({ school, server, credential });
+    expect(afterFreshRegistry.status, await afterFreshRegistry.clone().text()).toBe(200);
+    expect(await afterFreshRegistry.json()).toEqual(recovered);
 
     const consumed = await licensePOST(new Request("https://www.edumaxsolutions.com.ng/license/activate-renewal", {
       method: "POST",

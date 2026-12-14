@@ -82,6 +82,62 @@ test('two authenticated operators in one registry workspace can manage shared sc
   }
 });
 
+test('only explicitly marked, never-bound test schools can be removed, and their IDs stay tombstoned', async () => {
+  const h = await fresh();
+  try {
+    const testSchool = h.reg.action(WORKSPACE, {
+      op: 'register', product: 'SCH-TESTDEL01', name: 'Temporary QA School', plan: 'termly', testData: true,
+    }, OPERATOR);
+    assert.equal(h.reg.list(WORKSPACE, OPERATOR).find((t) => t.id === testSchool.school).testData, true);
+    await h.refuses(
+      () => h.reg.action(WORKSPACE, { op: 'deleteTestSchool', school: testSchool.school, confirmation: 'wrong', reason: 'QA cleanup' }, OPERATOR),
+      400,
+      /exact school ID/,
+    );
+    const removed = h.reg.action(WORKSPACE, {
+      op: 'deleteTestSchool', school: testSchool.school, confirmation: testSchool.school, reason: 'QA cleanup',
+    }, OPERATOR);
+    assert.deepEqual(removed, { removed: true, school: testSchool.school });
+    assert.equal(h.reg.list(WORKSPACE, OPERATOR).some((t) => t.id === testSchool.school), false);
+    await h.refuses(
+      () => h.reg.internal('enrol', { school: testSchool.school, server: 'DEVSRV-OLD', credential: cred('x'), key: testSchool.key }),
+      410,
+      /removed/,
+    );
+    await h.refuses(
+      () => h.reg.action(WORKSPACE, { op: 'register', product: testSchool.school, name: 'Reused ID', plan: 'termly' }, OPERATOR),
+      410,
+      /cannot be reused/,
+    );
+
+    const productionSchool = h.reg.action(WORKSPACE, {
+      op: 'register', product: 'SCH-PRODTEST01', name: 'Unmarked School', plan: 'termly',
+    }, OPERATOR);
+    await h.refuses(
+      () => h.reg.action(WORKSPACE, { op: 'deleteTestSchool', school: productionSchool.school, confirmation: productionSchool.school }, OPERATOR),
+      403,
+      /explicitly marked as test data/,
+    );
+
+    const boundTestSchool = h.reg.action(WORKSPACE, {
+      op: 'register', product: 'SCH-TESTBND01', name: 'Bound Test School', plan: 'termly', testData: true,
+    }, OPERATOR);
+    h.reg.internal('enrol', {
+      school: boundTestSchool.school,
+      server: 'DEVSRV-BOUND',
+      credential: cred('y'),
+      key: boundTestSchool.key,
+    });
+    await h.refuses(
+      () => h.reg.action(WORKSPACE, { op: 'deleteTestSchool', school: boundTestSchool.school, confirmation: boundTestSchool.school }, OPERATOR),
+      409,
+      /ever been bound/,
+    );
+  } finally {
+    h.done();
+  }
+});
+
 test('a school claimed with no key is registered but holds no term, and bytes no key', async () => {
   const h = await fresh();
   try {

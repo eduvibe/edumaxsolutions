@@ -108,9 +108,11 @@ function register(d) {
     <Form
       submit="Issue activation key"
       note="Paste the product ID the school shows on its own screen, then choose the term. The school does not have to reach this PC, and this PC does not have to reach the school: send the key by any channel and the school activates itself."
-      onSave={(v) => {
+      onSave={(v, form) => {
         const body = { ...v };
         delete body.seats;
+        delete body.testData;
+        if (form.has('testData')) body.testData = true;
         if (v.seats !== '') {
           const seats = Number(v.seats);
           if (!Number.isSafeInteger(seats) || seats <= 0) throw Error('Student limit must be a positive whole number.');
@@ -145,6 +147,10 @@ function register(d) {
         placeholder="SCH-1A2B3C4D"
         help="From the school's install panel or Administration → Server & license."
       />
+      <div className="field">
+        <div><input type="checkbox" name="testData" value="true" /> Mark as temporary test data</div>
+        <small>This flag only enables restricted cleanup; it does not sandbox the production registry or payment provider. Only records with no server binding and no payment history can be removed. Never bind a real school or trigger a live charge with a test record.</small>
+      </div>
       <Field label="School name (for your records)" name="name" maxLength={90} />
       <Field label="License term" name="plan" options={planOptions} />
       <Field label="Maximum student accounts (optional)" name="seats" type="number" min="1" step="1" required={false} placeholder="Leave blank for no cap" help="This count is embedded in the signed activation key and restated in registry leases." />
@@ -192,7 +198,7 @@ function rows(d, list) {
   return list.map((t) => [
     t.id,
     <Link key={t.id + '-identity'} className="linked-identity" to={'/schools/' + t.id}>
-      <Identity name={t.name} sub={t.id} />
+      <Identity name={t.name} sub={t.testData ? `${t.id} · TEST DATA` : t.id} />
     </Link>,
     <Badge key={t.id + '-bound'}>{t.registered ? 'Bound' : 'Unbound'}</Badge>,
     <div key={t.id + '-status'}>
@@ -350,6 +356,31 @@ export function Directory({ keys = false }) {
     </>
   );
 }
+function removeTestSchool(d, t) {
+  d.open(
+    'Remove temporary test school',
+    <Form
+      submit="Remove test record"
+      danger
+      note="This is a permanent cleanup action for test-only data. It is refused if the school server was ever bound or any renewal/payment activity exists. The ID is retained as a tombstone and cannot be reused."
+      onSave={(v) => {
+        if (v.confirmation !== t.id) throw Error('Type the exact school ID shown below.');
+        if (!v.reason?.trim()) throw Error('Enter a short cleanup reason.');
+        return d.mut('deleteTestSchool', { school: t.id, confirmation: v.confirmation, reason: v.reason });
+      }}
+      after={() => {
+        d.close();
+        d.go('/schools');
+        d.toast('Temporary test record removed. Its ID cannot be reused.');
+      }}
+    >
+      <p><b>{t.name}</b> · <code>{t.id}</code></p>
+      <Field label="Type the exact school ID to confirm" name="confirmation" autoComplete="off" />
+      <Field label="Reason for removal" name="reason" maxLength={200} />
+    </Form>,
+  );
+}
+
 export function Tenant({ id }) {
   const d = useDesk(),
     t = d.s.tenants.find((t) => t.id === id);
@@ -400,6 +431,7 @@ export function Tenant({ id }) {
             <dl className="facts">
               {[
                 ['School ID', t.id],
+                ['Record type', t.testData ? 'Temporary test data' : 'Production record'],
                 ['Registered server', t.server || 'Awaiting commissioning'],
                 ['Enrollment key', t.keyState],
                 ['License term', planLabel(t.plan)],
@@ -414,6 +446,13 @@ export function Tenant({ id }) {
                 </div>
               ))}
             </dl>
+            {t.testData && (
+              <aside className="info-box">
+                <b>Temporary test record</b>
+                <p>Only unbound test records without renewal or payment history can be removed. Bound or real school records cannot be deleted here.</p>
+                <Btn tone="danger" disabled={t.registered} onClick={() => removeTestSchool(d, t)}>Remove test record</Btn>
+              </aside>
+            )}
             {!t.registered && (
               <div className="inline">
                 <Btn
@@ -572,16 +611,20 @@ export function RegistryUpdates() {
       <PageTitle
         label="Operations"
         title="Server updates"
-        desc="On sign-in, the dashboard checks the configured GitHub repository and signs a newer stable release into the registry. Schools receive that signed notice on their next registry check, then choose when to prepare and apply it."
+        desc="Publish server builds from GitHub. With GitHub sync configured, the registry reads the latest stable release, retrieves the asset URL, exact byte count and SHA-256 digest, then signs that metadata. School servers receive the notice on their next registry check and handle the download in the background; applying/restarting remains a school-side decision."
         action={d.cfg.githubReleaseSync ? <Btn onClick={() => d.syncGithubRelease().catch((e) => d.toast(e.message))}>Check GitHub and sync</Btn> : null}
       />
-      {!d.cfg.githubReleaseSync && <aside className="info-box"><b>GitHub release sync is not configured</b><p>Set BRAVO_CENTRAL_GITHUB_REPOSITORY to a public owner/repository and publish the configured Windows installer asset to enable automatic checks.</p></aside>}
+      {d.cfg.githubReleaseSync ? (
+        <aside className="info-box"><b>GitHub release sync is available</b><p>Publish a stable GitHub Release with the configured asset (default <code>BravoCentral.exe</code>) and a three-part tag such as <code>v1.2.3</code>. The sync button reads the release asset URL, size and SHA-256 digest from GitHub and signs them; you do not calculate or type those values manually.</p></aside>
+      ) : (
+        <aside className="info-box"><b>GitHub release sync is not configured</b><p>Set <code>BRAVO_CENTRAL_GITHUB_REPOSITORY=owner/repository</code> (and optionally <code>BRAVO_CENTRAL_GITHUB_ASSET</code>, default <code>BravoCentral.exe</code>), then configure <code>BRAVO_RELEASE_OPERATORS</code> for the authorized publisher. Publish a stable release tagged <code>v1.2.3</code> with the exact asset name. Once configured, the dashboard fetches the asset URL, byte count and SHA-256 digest from GitHub.</p></aside>
+      )}
       <div className="columns">
-        <Panel title="Publish a server release" info="Release publication is restricted to configured release operators and the allowlisted HTTPS download host.">
+        <Panel title="Manual server release (fallback)" info="Use this only when GitHub release sync is unavailable. Release publication is restricted to configured operators and the allowlisted HTTPS download host.">
           <div className="padded">
             <Form
               submit="Publish signed release"
-              note="The version, file size, SHA-256 and download URL are signed with the registry key. Publish only a verified build. Re-publishing the same version is allowed for a corrected upload; downgrades are refused."
+              note="These are integrity metadata for one exact binary, not settings to guess. File size is the asset's exact byte count; SHA-256 is its 64-character fingerprint. The school verifies both after download before staging the update. For a GitHub Release, use the sync action above instead. Re-publishing the same version for a corrected upload is allowed; downgrades are refused."
               onSave={(v) => {
                 const bytes = Number(v.bytes);
                 if (!Number.isSafeInteger(bytes) || bytes <= 0) throw Error('File size must be a positive whole number of bytes.');
@@ -589,18 +632,18 @@ export function RegistryUpdates() {
               }}
             >
               <Field label="Server version (for example 1.2.3)" name="version" placeholder="1.2.3" />
-              <Field label="Download URL (HTTPS, approved host only)" name="url" type="url" placeholder="https://downloads.example.com/bravo-server.zip" />
-              <Field label="File size in bytes" name="bytes" type="number" min="1" step="1" />
-              <Field label="SHA-256 checksum" name="sha256" minLength={64} maxLength={64} placeholder="64 hexadecimal characters" />
+              <Field label="Download URL (HTTPS, approved host only)" name="url" type="url" placeholder="https://github.com/owner/repo/releases/download/v1.2.3/BravoCentral.exe" help="Use the direct GitHub release asset URL, not the release page URL. The configured host must allow github.com." />
+              <Field label="File size in bytes" name="bytes" type="number" min="1" step="1" help="Exact asset size. Windows: (Get-Item .\\BravoCentral.exe).Length. Linux/macOS: wc -c < BravoCentral.exe." />
+              <Field label="SHA-256 checksum" name="sha256" minLength={64} maxLength={64} placeholder="64 hexadecimal characters" help="Windows PowerShell: (Get-FileHash .\\BravoCentral.exe -Algorithm SHA256).Hash. Linux/macOS: sha256sum BravoCentral.exe. Hash the exact file uploaded to GitHub." />
               <Field label="Release notes" name="notes" area maxLength={300} required={false} />
             </Form>
           </div>
         </Panel>
-        <Panel title="Minimum supported client version" info="This communicates the minimum version supported; the school server validates it against the client build it actually serves.">
+        <Panel title="Minimum supported client version" info="This is a compatibility policy only—not a download link or client release. The school server compares it with the client build it already serves; client binaries arrive bundled with the server build and remain hosted by the school." >
           <div className="padded">
             <Form
               submit="Publish client policy"
-              note="Use this to notify school servers that a newer client baseline is required. A lower version than the current policy is rejected."
+              note="This publishes the minimum client version your product supports. It does not download or deliver a client binary. A school checks the policy against the version of the client it serves; a lower policy than the current minimum is rejected."
               onSave={(v) => d.mut('publishClientRelease', v)}
             >
               <Field label="Required client version" name="version" placeholder="0.23.0" />
@@ -653,16 +696,16 @@ export function StaffAdmins() {
   }, [d.staffToken, refresh]);
   return (
     <>
-      <PageTitle label="Access control" title="Staff administrators" desc="Bravo CBT authenticates each staff token. Registry access is granted per person through the registry_manage permission; the registry database never stores plaintext staff tokens." />
+      <PageTitle label="Access control" title="Staff administrators" desc="Create and rotate credentials, revoke access immediately, or delete a revoked account. Only the bootstrap super-admin can manage accounts; tokens are shown once and stored only as hashes. Rotate BRAVO_STAFF_TOKEN in hosting settings to replace the bootstrap credential." />
       {error ? <Panel title="Staff administration unavailable"><div className="padded"><p className="error" role="alert">{error}</p><p>Only the configured Bravo staff super-admin can create or revoke staff accounts. Ask your super-admin to grant this token the registry_manage permission if you only need registry access.</p></div></Panel> : (
         <>
-          {issued && <Panel title="Copy the new staff token now"><div className="padded stack"><p>This secret is shown once. Send it to the administrator using a secure channel; it will not be shown again.</p><code className="recovery-code">{issued}</code><Btn onClick={async () => { await navigator.clipboard.writeText(issued); d.toast('Staff token copied.'); }}>Copy token</Btn><Btn onClick={() => setIssued(null)}>I have saved it</Btn></div></Panel>}
+          {issued && <Panel title={issued.kind === 'rotated' ? 'Save the replacement staff token now' : 'Copy the new staff token now'}><div className="padded stack"><p>{issued.kind === 'rotated' ? `The previous credential for ${issued.name} is invalid immediately.` : 'This secret is shown once.'} Send it to the administrator using a secure channel; it will not be shown again.</p><code className="recovery-code">{issued.token}</code><Btn onClick={async () => { await navigator.clipboard.writeText(issued.token); d.toast('Staff token copied.'); }}>Copy token</Btn><Btn onClick={() => setIssued(null)}>I have saved it</Btn></div></Panel>}
           <Panel title="Create a registry administrator" info="Creates a separate staff identity with only registry access. It does not create another super-admin.">
             <div className="padded"><Form submit="Create staff account" onSave={async (v, form) => {
               const perms = form.getAll('permissions');
               if (!perms.includes('registry_manage')) throw Error('Select registry management permission.');
               const result = await staffApi(d.staffToken, '', { name: v.name, permissions: ['registry_manage'] });
-              setIssued(result.token);
+              setIssued({ token: result.token, kind: 'created', name: v.name });
               setRefresh((n) => n + 1);
               return result;
             }} after={() => {}}>
@@ -676,7 +719,13 @@ export function StaffAdmins() {
               person.permissions.join(', '),
               person.active ? 'Active' : 'Revoked',
               licenseDate(Date.parse(person.created_at) / 1000),
-              person.active ? <Btn small tone="danger" onClick={() => d.open('Revoke staff access', <Confirm submit="Revoke staff account" danger copy={`Immediately disable ${person.name}'s staff token?`} run={() => staffApi(d.staffToken, `/${encodeURIComponent(person.id)}/revoke`, {}).then(() => setRefresh((n) => n + 1))} />)}>Revoke</Btn> : '—',
+              person.active ? <div className="inline"><Btn small onClick={async () => {
+                try {
+                  const result = await staffApi(d.staffToken, `/${encodeURIComponent(person.id)}/rotate`, {});
+                  setIssued({ token: result.token, kind: 'rotated', name: person.name });
+                  setRefresh((n) => n + 1);
+                } catch (e) { d.toast(e.message); }
+              }}>Rotate token</Btn><Btn small tone="danger" onClick={() => d.open('Revoke staff access', <Confirm submit="Revoke staff account" danger copy={`Immediately disable ${person.name}'s staff token? The account row remains as a revoked audit record until you delete it.`} run={() => staffApi(d.staffToken, `/${encodeURIComponent(person.id)}/revoke`, {}).then(() => setRefresh((n) => n + 1))} />)}>Revoke</Btn></div> : <div className="inline"><span>Revoked</span><Btn small tone="danger" onClick={() => d.open('Delete revoked staff account', <Confirm submit="Delete staff account" danger copy={`Permanently remove ${person.name}'s revoked account and stored token hash? Existing registry activity keeps its actor ID, but the named account will no longer appear here.`} run={() => staffApi(d.staffToken, `/${encodeURIComponent(person.id)}/delete`, {}).then(() => setRefresh((n) => n + 1))} />)}>Delete</Btn></div>,
             ])} empty="No staff accounts" /> : <Empty title="No staff accounts yet">Use the form above to add named administrators.</Empty>}
           </Panel>
         </>

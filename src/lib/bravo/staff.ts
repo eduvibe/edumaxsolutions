@@ -116,6 +116,25 @@ export async function createStaff(
   return { staff: { id, name, permissions, active: true, created_at: now, revoked_at: null }, token };
 }
 
+/** Permanently removes only a revoked account. Historical registry events retain their actor ID. */
+export async function deleteRevokedStaff(db: Client, id: string): Promise<boolean> {
+  const result = await db.execute({
+    sql: "DELETE FROM bravo_staff WHERE id = ? AND active = 0",
+    args: [id],
+  });
+  return result.rowsAffected > 0;
+}
+
+/** Issues a replacement credential and invalidates the previous token in the same write. */
+export async function rotateStaff(db: Client, id: string): Promise<string | null> {
+  const token = generateStaffToken();
+  const result = await db.execute({
+    sql: "UPDATE bravo_staff SET token_hash = ?, revoked_at = NULL WHERE id = ? AND active = 1",
+    args: [hashStaffToken(token), id],
+  });
+  return result.rowsAffected > 0 ? token : null;
+}
+
 /** Revokes a staff account immediately (their token stops working at once). */
 export async function revokeStaff(db: Client, id: string, now: string): Promise<boolean> {
   const result = await db.execute({

@@ -245,7 +245,7 @@ export function registry(
 
   function tenant(space, name, fixture = false, operator = "", plan = "termly") {
     need(
-      db.all("tenant").filter((t) => t.space === space).length < 40,
+      db.all("tenant").filter((t) => t.space === space && !t.deletedAt).length < 40,
       "Workspace school limit reached.",
       409,
     );
@@ -302,7 +302,7 @@ export function registry(
         // A school that introduced itself with its own product ID is on this registry's
         // books, so any operator may see it. Other schools are scoped by registry workspace;
         // the hosted Bravo Central edge gives all authorized staff one shared workspace.
-        .filter((t) => (t.fixture ? t.space === space : t.claimed ? true : t.space === space))
+        .filter((t) => !t.deletedAt && (t.fixture ? t.space === space : t.claimed ? true : t.space === space))
         .map((t) => {
           if (applyDue(t, clock())) db.put("tenant", t.id, t);
           return t;
@@ -312,6 +312,7 @@ export function registry(
           name:
             t.fixture && t.name === "Cedarfield College" ? "Cedarfield Secondary School" : t.name,
           fixture: t.fixture,
+          testData: t.testData === true,
           local: !!t.local,
           status: openHold(t)
             ? "held"
@@ -392,6 +393,7 @@ export function registry(
           name = text(b.name, "School name", 90);
         need(LOCAL_PRODUCT.test(pid), "That is not a product ID, for example SCH-1A2B3C4D.");
         let t = db.get("tenant", pid);
+        need(!t?.deletedAt, "This school ID belongs to a removed test record and cannot be reused.", 410);
         if (!t) {
           const created = clock();
           t = {
@@ -468,6 +470,7 @@ export function registry(
       }
       let t = db.get("tenant", String(b.school));
       need(t, "Unknown school registration.", 404);
+      need(!t.deletedAt, "This test registration was removed and can no longer be activated.", 410);
       if (op === "enrol") {
         const server = text(b.server, "Server identity"),
           credential = text(b.credential, "Registration", 128, 32);
@@ -698,6 +701,7 @@ export function registry(
     );
     need(end > start, "The end date must come after the start date.");
     let t = db.get("tenant", pid);
+    need(!t?.deletedAt, "This school ID belongs to a removed test record and cannot be reused.", 410);
     if (!t) {
       const created = clock();
       t = {
@@ -707,6 +711,7 @@ export function registry(
         name,
         fixture: false,
         local: true,
+        testData: b.testData === true,
         created,
         plan,
         paid: created,
@@ -773,6 +778,7 @@ export function registry(
         "School not in this workspace.",
         404,
       );
+      need(!t.deletedAt, "This test registration was removed.", 410);
       applyDue(t, clock());
       let extra = {};
       switch (b.op) {
@@ -991,6 +997,34 @@ export function registry(
           if (t.renewal?.status === "Held") t.renewal.status = "Scheduled";
           break;
         }
+        case "deleteTestSchool": {
+          need(t.testData === true, "Only records explicitly marked as test data can be removed.", 403);
+          need(!t.server && !t.registration && !t.claimBinding, "A school that has ever been bound to a server cannot be deleted. Revoke or suspend it instead.", 409);
+          need(
+            !t.renewal &&
+              !db.all("invoice").some((invoice) => invoice.school === t.id) &&
+              db.all("payment-review:" + t.id).length === 0,
+            "A test record with renewal or payment history cannot be deleted.",
+            409,
+          );
+          need(b.confirmation === t.id, "Type the exact school ID to confirm removal.", 400);
+          need(typeof b.reason === "string" && b.reason.trim().length >= 3, "Give a short reason for removing this test record.", 400);
+          const tombstone = {
+            id: t.id,
+            name: "Removed test record",
+            space: t.space,
+            testData: true,
+            created: t.created,
+            deletedAt: clock(),
+            deletedBy: operator,
+            deleteReason: text(b.reason, "Reason", 200),
+            status: "deleted",
+            events: t.events || [],
+          };
+          t = tombstone;
+          extra = { removed: true, school: t.id };
+          break;
+        }
         case "revoke":
           if (outstanding(t.renewal)) {
             t.renewal.status = "Cancelled";
@@ -1017,6 +1051,7 @@ export function registry(
           setPrice: "Agreed price changed",
           hold: "Term held",
           resume: "Hold lifted; term extended",
+          deleteTestSchool: "Temporary test school removed",
           revoke: "Registration revoked",
         }[b.op],
         t.name,

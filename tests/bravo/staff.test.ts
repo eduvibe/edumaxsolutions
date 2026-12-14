@@ -7,7 +7,7 @@ const holder = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("@/lib/bravo/db", () => ({ getBravoDb: () => holder.db }));
 process.env.BRAVO_STAFF_TOKEN = SUPER_TOKEN;
 
-import { authenticateBravoStaff, createStaff, revokeStaff, hashStaffToken } from "@/lib/bravo/staff";
+import { authenticateBravoStaff, createStaff, deleteRevokedStaff, revokeStaff, rotateStaff, hashStaffToken } from "@/lib/bravo/staff";
 import { storeReport, validateReportPayload } from "@/lib/bravo/reports";
 
 let db: Awaited<ReturnType<typeof createTestDb>>;
@@ -49,6 +49,26 @@ describe("staff accounts", () => {
     expect(await revokeStaff(db, staff.id, "2026-11-02T13:01:00.000Z")).toBe(false);
   });
 
+  it("rotating a credential invalidates the old token and returns a replacement once", async () => {
+    const { staff, token: oldToken } = await createStaff(db, { name: "Rotate me", permissions: ["registry_manage"] }, "t");
+    const replacement = await rotateStaff(db, staff.id);
+    expect(replacement).toMatch(/^BCSTAFF-/);
+    expect(replacement).not.toBe(oldToken);
+    expect("error" in await authenticateBravoStaff(req(oldToken), db)).toBe(true);
+    expect("ctx" in await authenticateBravoStaff(req(replacement!), db)).toBe(true);
+    expect(await rotateStaff(db, "missing-account")).toBeNull();
+  });
+
+  it("deletes only revoked account records while preserving access until explicit revocation", async () => {
+    const { staff, token } = await createStaff(db, { name: "Remove me", permissions: ["registry_manage"] }, "t");
+    expect(await deleteRevokedStaff(db, staff.id)).toBe(false);
+    expect("ctx" in await authenticateBravoStaff(req(token), db)).toBe(true);
+    expect(await revokeStaff(db, staff.id, "revoked-at")).toBe(true);
+    expect(await deleteRevokedStaff(db, staff.id)).toBe(true);
+    expect(await deleteRevokedStaff(db, staff.id)).toBe(false);
+    expect("error" in await authenticateBravoStaff(req(token), db)).toBe(true);
+  });
+
   it("createStaff validates name and permissions", async () => {
     await expect(createStaff(db, { name: " ", permissions: ["reports_review"] }, "t")).rejects.toThrow(/name/);
     await expect(createStaff(db, { name: "Bob", permissions: [] }, "t")).rejects.toThrow(/permission/);
@@ -71,6 +91,8 @@ describe("permission enforcement on routes", () => {
     const resolvePost = (await import("@/app/api/reports/[id]/resolve/route")).POST;
     const mockCreate = (await import("@/app/api/mock/create/route")).POST;
     const staffGet = (await import("@/app/api/staff/route")).GET;
+    const rotatePost = (await import("@/app/api/staff/[id]/rotate/route")).POST;
+    const deletePost = (await import("@/app/api/staff/[id]/delete/route")).POST;
 
     // no token -> 401
     expect((await reportsGet(req())).status).toBe(401);
@@ -96,6 +118,22 @@ describe("permission enforcement on routes", () => {
     // staff listing is super-admin only
     expect((await staffGet(req(reviewer))).status).toBe(403);
     expect((await staffGet(req(SUPER_TOKEN))).status).toBe(200);
+    const rotating = await createStaff(db, { name: "Rotating user", permissions: ["registry_manage"] }, "t");
+    const rotateContext = { params: Promise.resolve({ id: rotating.staff.id }) };
+    expect((await rotatePost(jsonReq("https://site.test/api/staff/rotate", {}, reviewer), rotateContext)).status).toBe(403);
+    const rotatedResponse = await rotatePost(jsonReq("https://site.test/api/staff/rotate", {}, SUPER_TOKEN), rotateContext);
+    expect(rotatedResponse.status).toBe(200);
+    const rotated = await rotatedResponse.json();
+    expect("error" in await authenticateBravoStaff(req(rotating.token), db)).toBe(true);
+    expect("ctx" in await authenticateBravoStaff(req(rotated.token), db)).toBe(true);
+    const deletable = await createStaff(db, { name: "Delete after revoke", permissions: ["registry_manage"] }, "t");
+    const deleteContext = { params: Promise.resolve({ id: deletable.staff.id }) };
+    expect((await deletePost(jsonReq("https://site.test/api/staff/delete", {}, reviewer), deleteContext)).status).toBe(403);
+    expect((await deletePost(jsonReq("https://site.test/api/staff/delete", {}, SUPER_TOKEN), deleteContext)).status).toBe(409);
+    await revokeStaff(db, deletable.staff.id, "revoked");
+    expect((await deletePost(jsonReq("https://site.test/api/staff/delete", {}, SUPER_TOKEN), deleteContext)).status).toBe(200);
+    const afterDelete = await staffGet(req(SUPER_TOKEN));
+    expect((await afterDelete.json()).staff.some((person: { id: string }) => person.id === deletable.staff.id)).toBe(false);
     // reviewer can resolve
     await storeReport(db, validateReportPayload({ id: "rep_0001Abcd", category: "general_feedback", createdAt: "2026-11-02T10:00:00.000Z", productId: "BCBT-YDR9-G5WQ-0860", appVersion: "1.4.0", message: "hi" }), "2026-11-02T10:00:01.000Z");
     const res = await resolvePost(jsonReq("https://site.test/api/reports/x/resolve", {}, reviewer), { params: Promise.resolve({ id: "rep_0001Abcd" }) });

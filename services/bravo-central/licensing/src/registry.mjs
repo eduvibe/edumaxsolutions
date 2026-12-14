@@ -999,31 +999,23 @@ export function registry(
         }
         case "deleteTestSchool": {
           need(t.testData === true, "Only records explicitly marked as test data can be removed.", 403);
-          need(!t.server && !t.registration && !t.claimBinding, "A school that has ever been bound to a server cannot be deleted. Revoke or suspend it instead.", 409);
-          need(
-            !t.renewal &&
-              !db.all("invoice").some((invoice) => invoice.school === t.id) &&
-              db.all("payment-review:" + t.id).length === 0,
-            "A test record with renewal or payment history cannot be deleted.",
-            409,
-          );
           need(b.confirmation === t.id, "Type the exact school ID to confirm removal.", 400);
-          need(typeof b.reason === "string" && b.reason.trim().length >= 3, "Give a short reason for removing this test record.", 400);
-          const tombstone = {
-            id: t.id,
-            name: "Removed test record",
-            space: t.space,
-            testData: true,
-            created: t.created,
-            deletedAt: clock(),
-            deletedBy: operator,
-            deleteReason: text(b.reason, "Reason", 200),
-            status: "deleted",
-            events: t.events || [],
-          };
-          t = tombstone;
-          extra = { removed: true, school: t.id };
-          break;
+          const schoolId = t.id;
+          // Remove the school and its registry-local billing/mail/reconciliation records in
+          // this same transaction, regardless of whether an installation has bound or tested
+          // payment flows. Keep global paid-charge / paid-transfer replay guards: those protect
+          // other schools from reusing a charge or statement reference.
+          const invoices = db.all("invoice").filter((invoice) => invoice.school === schoolId);
+          const relatedIds = new Set(invoices.map((invoice) => invoice.id));
+          if (t.renewal?.id) relatedIds.add(t.renewal.id);
+          for (const invoice of invoices) db.del("invoice", invoice.id);
+          for (const message of db.all("key-mail")) {
+            if (relatedIds.has(message.id)) db.del("key-mail", message.id);
+          }
+          const reviewKind = "payment-review:" + schoolId;
+          for (const review of db.all(reviewKind)) db.del(reviewKind, review.order);
+          db.del("tenant", schoolId);
+          return { removed: true, school: schoolId };
         }
         case "revoke":
           if (outstanding(t.renewal)) {

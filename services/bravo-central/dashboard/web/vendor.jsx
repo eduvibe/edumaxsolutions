@@ -149,7 +149,7 @@ function register(d) {
       />
       <div className="field">
         <div><input type="checkbox" name="testData" value="true" /> Mark as temporary test data</div>
-        <small>This flag only enables restricted cleanup; it does not sandbox the production registry or payment provider. Only records with no server binding and no payment history can be removed. Never bind a real school or trigger a live charge with a test record.</small>
+        <small>This flag does not sandbox the production registry or payment provider. Mark only records you intend to use for testing; an explicitly marked record can be removed after server-ID, activation, and billing-flow tests. Use payment-provider test mode for charges.</small>
       </div>
       <Field label="School name (for your records)" name="name" maxLength={90} />
       <Field label="License term" name="plan" options={planOptions} />
@@ -362,21 +362,19 @@ function removeTestSchool(d, t) {
     <Form
       submit="Remove test record"
       danger
-      note="This is a permanent cleanup action for test-only data. It is refused if the school server was ever bound or any renewal/payment activity exists. The ID is retained as a tombstone and cannot be reused."
+      note="This permanently removes the marked test school and its school-specific invoices, pending key deliveries, and payment-review entries, even if a server was bound. Minimal global payment-reference guards remain to prevent replay; the payment provider's own history, the school's local database, and cached signed leases are not deleted. A bound test server may need to re-register after cleanup."
       onSave={(v) => {
         if (v.confirmation !== t.id) throw Error('Type the exact school ID shown below.');
-        if (!v.reason?.trim()) throw Error('Enter a short cleanup reason.');
-        return d.mut('deleteTestSchool', { school: t.id, confirmation: v.confirmation, reason: v.reason });
+        return d.mut('deleteTestSchool', { school: t.id, confirmation: v.confirmation });
       }}
       after={() => {
         d.close();
         d.go('/schools');
-        d.toast('Temporary test record removed. Its ID cannot be reused.');
+        d.toast('Temporary test record and its registry-side data were removed.');
       }}
     >
       <p><b>{t.name}</b> · <code>{t.id}</code></p>
       <Field label="Type the exact school ID to confirm" name="confirmation" autoComplete="off" />
-      <Field label="Reason for removal" name="reason" maxLength={200} />
     </Form>,
   );
 }
@@ -449,8 +447,8 @@ export function Tenant({ id }) {
             {t.testData && (
               <aside className="info-box">
                 <b>Temporary test record</b>
-                <p>Only unbound test records without renewal or payment history can be removed. Bound or real school records cannot be deleted here.</p>
-                <Btn tone="danger" disabled={t.registered} onClick={() => removeTestSchool(d, t)}>Remove test record</Btn>
+                <p>A marked test record can be removed even after its server ID has bound or renewal/billing flows were exercised. School-specific registry data is removed; global payment replay guards, external gateway history, the server's local data, and its cached lease remain.</p>
+                <Btn tone="danger" onClick={() => removeTestSchool(d, t)}>Remove test record</Btn>
               </aside>
             )}
             {!t.registered && (

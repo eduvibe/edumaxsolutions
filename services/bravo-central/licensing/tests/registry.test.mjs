@@ -82,7 +82,7 @@ test('two authenticated operators in one registry workspace can manage shared sc
   }
 });
 
-test('only explicitly marked, never-bound test schools can be removed, and their IDs stay tombstoned', async () => {
+test('marked test schools can be fully removed before or after server-binding tests', async () => {
   const h = await fresh();
   try {
     const testSchool = h.reg.action(WORKSPACE, {
@@ -90,24 +90,19 @@ test('only explicitly marked, never-bound test schools can be removed, and their
     }, OPERATOR);
     assert.equal(h.reg.list(WORKSPACE, OPERATOR).find((t) => t.id === testSchool.school).testData, true);
     await h.refuses(
-      () => h.reg.action(WORKSPACE, { op: 'deleteTestSchool', school: testSchool.school, confirmation: 'wrong', reason: 'QA cleanup' }, OPERATOR),
+      () => h.reg.action(WORKSPACE, { op: 'deleteTestSchool', school: testSchool.school, confirmation: 'wrong' }, OPERATOR),
       400,
       /exact school ID/,
     );
     const removed = h.reg.action(WORKSPACE, {
-      op: 'deleteTestSchool', school: testSchool.school, confirmation: testSchool.school, reason: 'QA cleanup',
+      op: 'deleteTestSchool', school: testSchool.school, confirmation: testSchool.school,
     }, OPERATOR);
     assert.deepEqual(removed, { removed: true, school: testSchool.school });
     assert.equal(h.reg.list(WORKSPACE, OPERATOR).some((t) => t.id === testSchool.school), false);
     await h.refuses(
       () => h.reg.internal('enrol', { school: testSchool.school, server: 'DEVSRV-OLD', credential: cred('x'), key: testSchool.key }),
-      410,
-      /removed/,
-    );
-    await h.refuses(
-      () => h.reg.action(WORKSPACE, { op: 'register', product: testSchool.school, name: 'Reused ID', plan: 'termly' }, OPERATOR),
-      410,
-      /cannot be reused/,
+      404,
+      /Unknown school registration/,
     );
 
     const productionSchool = h.reg.action(WORKSPACE, {
@@ -122,17 +117,28 @@ test('only explicitly marked, never-bound test schools can be removed, and their
     const boundTestSchool = h.reg.action(WORKSPACE, {
       op: 'register', product: 'SCH-TESTBND01', name: 'Bound Test School', plan: 'termly', testData: true,
     }, OPERATOR);
-    h.reg.internal('enrol', {
+    const binding = {
       school: boundTestSchool.school,
       server: 'DEVSRV-BOUND',
       credential: cred('y'),
-      key: boundTestSchool.key,
-    });
-    await h.refuses(
-      () => h.reg.action(WORKSPACE, { op: 'deleteTestSchool', school: boundTestSchool.school, confirmation: boundTestSchool.school }, OPERATOR),
-      409,
-      /ever been bound/,
-    );
+    };
+    h.reg.internal('enrol', { ...binding, key: boundTestSchool.key });
+    assert.equal(h.reg.list(WORKSPACE, OPERATOR).find((t) => t.id === boundTestSchool.school).registered, true);
+    const removedBound = h.reg.action(WORKSPACE, {
+      op: 'deleteTestSchool', school: boundTestSchool.school, confirmation: boundTestSchool.school,
+    }, OPERATOR);
+    assert.deepEqual(removedBound, { removed: true, school: boundTestSchool.school });
+    assert.equal(h.reg.list(WORKSPACE, OPERATOR).some((t) => t.id === boundTestSchool.school), false);
+    await h.refuses(() => h.reg.internal('refresh', binding), 404, /Unknown school registration/);
+
+    // The school ID comes from its installation and can be registered again after the test row is gone.
+    const freshRegistration = h.reg.action(WORKSPACE, {
+      op: 'register', product: boundTestSchool.school, name: 'Retested School', plan: 'termly',
+    }, OPERATOR);
+    assert.equal(freshRegistration.school, boundTestSchool.school);
+    const freshRecord = h.reg.list(WORKSPACE, OPERATOR).find((t) => t.id === boundTestSchool.school);
+    assert.equal(freshRecord.name, 'Retested School');
+    assert.equal(freshRecord.registered, false);
   } finally {
     h.done();
   }

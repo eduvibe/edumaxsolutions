@@ -96,9 +96,9 @@ Central staff-confirmed transfer → registry issues + seals renewal key
 </tbody></table>
 <h3>Local and archive validation</h3>
 <ul>
-<li>Latest root app suite in this checkout: <code>npm test</code> passed, 36 files / 247 tests. <code>npm run typecheck</code> passed. The registry edge + adapter-flow tests passed, 2 files / 14 tests; these include authenticated-only aggregate bootstrap counts, release-key status probes, and post-redemption null.</li>
+<li>Latest root app suite on the pushed branch: <code>npm test</code> passed, 36 files / 241 tests. <code>npm run typecheck</code> passed. The focused adapter-flow and edge tests passed (8 tests); registry-runtime tests passed (5 tests). Coverage includes authenticated-only aggregate bootstrap counts, release-key status probes, and post-redemption null.</li>
 <li><code>npm run build</code> in <code>services/bravo-central/dashboard</code> passed (esbuild output produced). The root Next.js production build was not rerun in this audit; a prior attempt failed fetching Geist fonts with <code>ECONNRESET</code>.</li>
-<li>Current transferred licensing suite: <code>npm test</code> in <code>services/bravo-central/licensing</code> passed, 42/42 tests, including authenticated release-key recovery and after-redemption behavior. Focused registry test: 10/10 passed.</li>
+<li>Current transferred licensing suite: <code>npm test</code> in <code>services/bravo-central/licensing</code> passed, 41/41 tests. The additional current-root adapter test covers authenticated release-key recovery and post-redemption null; the licensing core suite separately checks the expiry boundary.</li>
 <li>Independent handover archive check: extracted the supplied ZIP to a temporary directory, ran <code>node verify-manifest.mjs .</code> (manifest match), then <code>npm ci --prefix licensing</code> and <code>npm test --prefix licensing</code> (82/82 passed). This validates the supplied archive, not the deployment.</li>
 <li>Focused ESLint returned no errors but three warnings (one pre-existing unused <code>operator</code> parameter in the licensing package; two unused route arguments were then removed). Production build previously failed while fetching Geist fonts with <code>ECONNRESET</code>.</li>
 </ul>

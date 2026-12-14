@@ -38,11 +38,11 @@ The production dashboard and the school-facing licensing API are part of the Edu
 
 ## Signing-key continuity
 
-- In local development and Vercel Preview, if explicit keys are absent, the route derives stable Ed25519 signing and billing-outbox keys from `BRAVO_OPERATOR_SECRET` using separate HKDF contexts. The secret must remain unchanged for consistent identities across instances and deployments.
-- Vercel Production fails closed unless `BRAVO_REGISTRY_SIGNING_KEY` contains the intended permanent Ed25519 PKCS#8 private key. PEM (multiline or escaped) and single-line base64-encoded DER are accepted; the latter is byte-for-byte the same key material with the PEM armor removed. A configured valid key takes precedence over derivation and preserves the vendor signing identity.
-- `BRAVO_REGISTRY_BILLING_KEY` is an optional server-only override; without it, the billing key is derived from the operator secret. Set a dedicated permanent 32-byte billing key before accepting pending billing data; keep it stable thereafter.
-- Neither private key is written to Turso. Vercel's temporary filesystem contains short-lived mode-0600 working copies only for the licensing library's file-based interface; request cleanup removes that temporary directory.
-- Key rotation after schools are deployed changes license trust; rotation of the billing key makes existing encrypted pending messages unreadable. Keep explicit key values out of source control and client bundles.
+- In local development and Vercel Preview, if no explicit signing key is configured, the route derives a stable Ed25519 signing identity from `BRAVO_OPERATOR_SECRET`. The billing-outbox key is then derived from that Ed25519 private seed using HKDF-SHA256 (`salt=bravo-billing-outbox`, `info=v1`).
+- Vercel Production fails closed unless `BRAVO_REGISTRY_SIGNING_KEY` contains the intended permanent Ed25519 PKCS#8 private key. PEM (multiline or escaped) and single-line base64-encoded DER are accepted; the latter is byte-for-byte the same key material with the PEM armor removed. A configured valid key preserves the vendor signing identity.
+- There is no `BRAVO_REGISTRY_BILLING_KEY` variable or override. The outbox key is derived from the signing key already configured for Production; no second secret is needed.
+- Neither key is written to Turso. Vercel's temporary filesystem contains short-lived mode-0600 working copies only for the licensing library's file-based interface; request cleanup removes that temporary directory.
+- Rotating the signing key changes license trust and makes existing sealed renewal keys unreadable. In Production, rotating `BRAVO_OPERATOR_SECRET` alone does not change the outbox key when the permanent signing key is held constant.
 
 ## Environment wiring
 

@@ -58,7 +58,6 @@ const envNames = [
   "BRAVO_TURSO_TOKEN",
   "BRAVO_OPERATOR_SECRET",
   "BRAVO_REGISTRY_SIGNING_KEY",
-  "BRAVO_REGISTRY_BILLING_KEY",
   "BRAVO_PAYSTACK_SECRET",
   "BRAVO_BILLING_ENV",
   "BRAVO_BILLING_TERMLY_KOBO",
@@ -105,7 +104,6 @@ beforeAll(async () => {
   process.env.BRAVO_BILLING_TERMLY_KOBO = "2500000";
   process.env.VERCEL_ENV = "preview";
   delete process.env.BRAVO_REGISTRY_SIGNING_KEY;
-  delete process.env.BRAVO_REGISTRY_BILLING_KEY;
   delete process.env.BRAVO_RELEASE_OPERATORS;
 
   harness.libsql = new DatabaseSync(":memory:");

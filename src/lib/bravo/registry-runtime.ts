@@ -40,14 +40,18 @@ function deriveRegistryKey(info: string) {
   ));
 }
 
-export function registryBillingEncryptionKey() {
-  const configured = process.env.BRAVO_REGISTRY_BILLING_KEY?.trim();
-  if (configured && !/^[a-fA-F0-9]{64}$/.test(configured)) {
-    throw Object.assign(Error("Registry billing encryption key is invalid."), { status: 503 });
+export function registryBillingEncryptionKey(signingPrivatePem = registrySigningPair().privatePem) {
+  // The sealed renewal-key copy must be readable across fresh serverless invocations. Derive
+  // it from the permanent Ed25519 signing seed, using its own HKDF domain; do not add a second
+  // deployment secret that can drift from the signing identity.
+  const privateKey = createPrivateKey(signingPrivatePem);
+  const seed = privateKey.export({ format: "jwk" }).d;
+  if (!seed || privateKey.asymmetricKeyType !== "ed25519") {
+    throw Object.assign(Error("Registry signing key cannot derive the billing outbox key."), { status: 503 });
   }
-  // No billing records exist yet, so a stable, separately-derived test/dev key avoids a
-  // one-off secret migration. An explicit persistent value can override it before go-live.
-  return configured?.toLowerCase() || deriveRegistryKey("billing-outbox-aes-256").toString("hex");
+  return Buffer.from(
+    hkdfSync("sha256", Buffer.from(seed, "base64url"), "bravo-billing-outbox", "v1", 32),
+  ).toString("hex");
 }
 
 function normalizePrivatePem(input: string) {
@@ -123,7 +127,7 @@ async function acquire(client: ReturnType<typeof createClient>, owner: string) {
 export async function withRegistry<T>(work: (context: { reg: ReturnType<typeof registry> }) => Promise<T> | T): Promise<T> {
   const { url, authToken } = databaseConfig();
   const keys = registrySigningPair();
-  const billingKey = registryBillingEncryptionKey();
+  const billingKey = registryBillingEncryptionKey(keys.privatePem);
   const lockClient = createClient({ url, authToken });
   const owner = randomUUID();
   let heartbeat: ReturnType<typeof setInterval> | undefined;

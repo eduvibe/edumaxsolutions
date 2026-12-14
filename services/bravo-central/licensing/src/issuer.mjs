@@ -58,6 +58,11 @@ export function keysOnlyClient() {
     );
   };
 }
+export function issuerClientFromEnv(env = process.env, ca) {
+  const origin = typeof env.BRAVO_ISSUER_URL === "string" ? env.BRAVO_ISSUER_URL.trim() : "";
+  need(origin, "Set BRAVO_ISSUER_URL to the trusted HTTPS origin of the hosted licensing registry.", 503);
+  return issuerClient(origin, ca);
+}
 export function issuerClient(origin, ca) {
   const u = new URL(origin);
   need(

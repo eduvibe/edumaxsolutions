@@ -239,7 +239,9 @@ export async function openStore(_dir, env = process.env, { loadClient } = {}) {
 
   let client;
   try {
-    const module = loadClient ? await loadClient() : await import('@libsql/client');
+    // Keep this optional Node-only dependency out of Next's webpack graph. Hosted app routes
+    // inject their client loader; standalone registry processes use native Node resolution.
+    const module = loadClient ? await loadClient() : await import(/* webpackIgnore: true */ '@libsql/client');
     client = module.createClient(remote
       ? { url, authToken: env.BRAVO_TURSO_TOKEN }
       : { url, ...(env.BRAVO_TURSO_TOKEN ? { authToken: env.BRAVO_TURSO_TOKEN } : {}) });

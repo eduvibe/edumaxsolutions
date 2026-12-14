@@ -7,7 +7,9 @@ export const emailOK = (s) =>
 export const whatsappOK = (s) => typeof s === 'string' && /^\+[1-9]\d{7,14}$/.test(s);
 export const centsOK = (n) => Number.isSafeInteger(n) && n > 0 && n <= 99999999999;
 export function vendorPayments(env = process.env, transport = fetch) {
-  const enabled = env.BRAVO_INSTALL_MODE === 'registry' && !!env.BRAVO_ISSUER_BIND;
+  const enabled =
+    env.BRAVO_INSTALL_MODE === 'registry' &&
+    (!!env.BRAVO_ISSUER_BIND || env.BRAVO_HOSTED_ISSUER === 'true');
   const realm = env.BRAVO_BILLING_ENV || 'live';
   need(
     !enabled || ['test', 'live'].includes(realm),

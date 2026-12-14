@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { access, holdCredit, verifyLease } from '../src/core.mjs';
 import { initialize } from '../src/init.mjs';
-import { issuerClient, serveIssuer } from '../src/issuer.mjs';
+import { issuerClient, issuerClientFromEnv, serveIssuer } from '../src/issuer.mjs';
 import { operatorApi } from '../src/operator-api.mjs';
 import { registry } from '../src/registry.mjs';
 import { operatorIdentity } from '../src/store-libsql.mjs';
@@ -163,7 +163,7 @@ test('real school HTTPS client and authenticated dashboard API agree on one regi
   await new Promise((resolve) => server.once('listening', resolve));
 
   const port = server.address().port;
-  const school = issuerClient(`https://127.0.0.1:${port}`, ca);
+  const school = issuerClientFromEnv({ BRAVO_ISSUER_URL: `https://127.0.0.1:${port}` }, ca);
   const publicKey = createPublicKey(readFileSync(path.join(dataDir, 'registry.public.pem')));
   const dashboard = async (route, body, extra) =>
     dashboardRequest(port, identity.assertion('staff-e2e-1'), route, body, extra);

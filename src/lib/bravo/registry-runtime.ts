@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { openStore } from "../../../services/bravo-central/licensing/src/store-libsql.mjs";
 import { registry } from "../../../services/bravo-central/licensing/src/registry.mjs";
+import { vendorPayments } from "../../../services/bravo-central/licensing/src/billing-provider.mjs";
 import { operatorIdentity } from "../../../services/bravo-central/licensing/src/store-libsql.mjs";
 
 const UPSERT_LOCK = `CREATE TABLE IF NOT EXISTS bravo_registry_mutex (
@@ -156,7 +157,15 @@ export async function withRegistry<T>(work: (context: { reg: ReturnType<typeof r
       BRAVO_TURSO_URL: url,
       BRAVO_TURSO_TOKEN: authToken,
     }, { loadClient: async () => ({ createClient }) });
-    reg = registry(dataDir, { store: opened.store as null });
+    // The same registry core serves both the staff dashboard and school-side licensing routes.
+    // Vercel has no listener bind address, so explicitly enable the registry billing provider
+    // for this hosted runtime instead of depending on BRAVO_ISSUER_BIND from the standalone host.
+    const payments = vendorPayments({
+      ...process.env,
+      BRAVO_INSTALL_MODE: "registry",
+      BRAVO_HOSTED_ISSUER: "true",
+    });
+    reg = registry(dataDir, { store: opened.store as null, payments });
     const result = await work({ reg });
     await reg.settled();
     if (!reg.health().ok) throw Object.assign(Error("Registry write was not durable."), { status: 503 });

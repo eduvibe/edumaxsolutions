@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { createPublicKey } from "node:crypto";
+import { createHmac, createPublicKey } from "node:crypto";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { createTestDb } from "./helpers";
 
@@ -45,7 +45,10 @@ vi.mock("@libsql/client", () => ({
 vi.mock("@/lib/bravo/db", () => ({ getBravoDb: () => harness.staffDb }));
 
 import { GET, POST } from "@/app/api/bravo/registry/[operation]/route";
+import { POST as licensePOST } from "@/app/license/[operation]/route";
+import { POST as sharedPaystackPOST } from "@/app/api/webhooks/paystack/route";
 import { withRegistry, registrySigningPair } from "@/lib/bravo/registry-runtime";
+import { PRODUCT } from "../../services/bravo-central/licensing/shared/product.mjs";
 import { createStaff } from "@/lib/bravo/staff";
 import { verifyLease } from "../../services/bravo-central/licensing/src/core.mjs";
 
@@ -55,6 +58,9 @@ const envNames = [
   "BRAVO_OPERATOR_SECRET",
   "BRAVO_REGISTRY_SIGNING_KEY",
   "BRAVO_REGISTRY_BILLING_KEY",
+  "BRAVO_PAYSTACK_SECRET",
+  "BRAVO_BILLING_ENV",
+  "BRAVO_BILLING_TERMLY_KOBO",
   "BRAVO_RELEASE_OPERATORS",
   "VERCEL_ENV",
 ] as const;
@@ -92,6 +98,9 @@ beforeAll(async () => {
   process.env.BRAVO_TURSO_URL = "libsql://test-only.invalid";
   process.env.BRAVO_TURSO_TOKEN = "test-only-token-with-sufficient-length";
   process.env.BRAVO_OPERATOR_SECRET = "test-only-operator-secret-with-more-than-thirty-two-characters";
+  process.env.BRAVO_PAYSTACK_SECRET = "sk_test_testsecretforregistryrenewal";
+  process.env.BRAVO_BILLING_ENV = "test";
+  process.env.BRAVO_BILLING_TERMLY_KOBO = "2500000";
   process.env.VERCEL_ENV = "preview";
   delete process.env.BRAVO_REGISTRY_SIGNING_KEY;
   delete process.env.BRAVO_REGISTRY_BILLING_KEY;
@@ -107,6 +116,8 @@ beforeAll(async () => {
   );
   staffToken = created.token;
   publicKey = createPublicKey(registrySigningPair().publicPem);
+  // Initialize the test billing realm before any test schools are added to the shared fixture DB.
+  await withRegistry(({ reg }) => reg.list("billing-realm-test", "test"));
 });
 
 afterAll(async () => {
@@ -120,6 +131,131 @@ afterAll(async () => {
 });
 
 describe("same-origin Bravo route over the real registry runtime adapter", () => {
+  it("routes an installed server's renewal through Paystack and commits its grant to the registry", async () => {
+    const secret = process.env.BRAVO_PAYSTACK_SECRET!;
+    const transactions = new Map<string, Record<string, unknown>>();
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/transaction/initialize")) {
+        const request = JSON.parse(String(init?.body)) as Record<string, unknown>;
+        transactions.set(String(request.reference), request);
+        return new Response(JSON.stringify({
+          status: true,
+          data: { reference: request.reference, authorization_url: `https://checkout.paystack.com/${request.reference}` },
+        }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      const reference = decodeURIComponent(url.split("/transaction/verify/")[1] || "");
+      const request = transactions.get(reference);
+      if (!request) return new Response(JSON.stringify({ status: false }), { status: 404 });
+      return new Response(JSON.stringify({
+        status: true,
+        data: {
+          status: "success",
+          reference,
+          currency: request.currency,
+          amount: request.amount,
+          domain: "test",
+          id: 932144,
+          metadata: request.metadata,
+        },
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }));
+
+    const school = "SCH-VERCELBILL01";
+    const server = "DEVSRV-VERCEL-BILLING";
+    const credential = "vercel-billing-registration-credential-012345";
+    const postLicense = (operation: string, body: unknown) => licensePOST(
+      new Request(`https://www.edumaxsolutions.com.ng/license/${operation}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+      { params: Promise.resolve({ operation }) },
+    );
+
+    try {
+      const browserAttempt = await licensePOST(new Request("https://www.edumaxsolutions.com.ng/license/claim", {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "https://attacker.example" },
+        body: JSON.stringify({ product: school, server, credential, name: "Spoofed" }),
+      }), { params: Promise.resolve({ operation: "claim" }) });
+      expect(browserAttempt.status).toBe(404);
+      const unknownOperation = await licensePOST(new Request("https://www.edumaxsolutions.com.ng/license/operator-action", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      }), { params: Promise.resolve({ operation: "operator-action" }) });
+      expect(unknownOperation.status).toBe(404);
+
+      const claimed = await postLicense("claim", {
+        product: school, server, credential, name: "Vercel Billing Test School", plan: "termly",
+      });
+      expect(claimed.status, await claimed.clone().text()).toBe(200);
+      const claimedBody = await claimed.json();
+      const initialLease = verifyLease(claimedBody.envelope, publicKey, { id: school, server, floor: 0 });
+
+      const checkout = await postLicense("billing-start", {
+        product: PRODUCT,
+        school,
+        server,
+        credential,
+        method: "online",
+        plan: "termly",
+        contact: "bursar@example.test",
+        channel: "email",
+        amount: 2_500_000,
+        currency: "NGN",
+        previous: null,
+      });
+      expect(checkout.status, await checkout.clone().text()).toBe(200);
+      const checkoutBody = await checkout.json();
+      expect(checkoutBody.checkout).toMatch(/^https:\/\/checkout\.paystack\.com\//);
+      const reference = checkoutBody.order as string;
+
+      const raw = JSON.stringify({ event: "charge.success", data: { reference } });
+      const invalidWebhook = await sharedPaystackPOST(new Request("https://www.edumaxsolutions.com.ng/api/webhooks/paystack", {
+        method: "POST",
+        headers: { "x-paystack-signature": "0".repeat(128) },
+        body: raw,
+      }));
+      expect(invalidWebhook.status).toBe(403);
+      const signature = createHmac("sha512", secret).update(raw).digest("hex");
+      const webhook = await sharedPaystackPOST(new Request("https://www.edumaxsolutions.com.ng/api/webhooks/paystack", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-paystack-signature": signature },
+        body: raw,
+      }));
+      expect(webhook.status, await webhook.clone().text()).toBe(200);
+      expect(await webhook.json()).toEqual({ received: true });
+
+      // The school can also confirm the result through its licensing API; the response is a
+      // signed lease carrying the paid grant, after the Vercel route has durably committed it.
+      const checked = await postLicense("billing-check", {
+        product: PRODUCT,
+        school,
+        server,
+        credential,
+        method: "online",
+        plan: "termly",
+        contact: "bursar@example.test",
+        channel: "email",
+        amount: 2_500_000,
+        currency: "NGN",
+        previous: null,
+        request: reference,
+      });
+      expect(checked.status, await checked.clone().text()).toBe(200);
+      const leaseResult = await checked.json();
+      const lease = verifyLease(leaseResult.envelope, publicKey, { id: school, server, floor: 0 });
+      expect(lease.renewal.status).toBe("Activated");
+      expect(lease.renewal.paidThrough).toBeGreaterThan(initialLease.paid);
+      vi.unstubAllGlobals();
+    } catch (error) {
+      vi.unstubAllGlobals();
+      throw error;
+    }
+  });
+
   it("keeps dashboard state, school activation, holds and revocation on one durable store", async () => {
     const school = "SCH-ROUTEFLOW01";
     const server = "DEVSRV-ROUTE-FLOW";

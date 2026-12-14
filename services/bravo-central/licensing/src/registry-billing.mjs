@@ -305,6 +305,39 @@ export function registryBilling(dir, db, pay, clock, authenticate, reply) {
     i.statementRef = bankID;
     db.put('invoice', i.id, i);
   }
+  // Keep one sealed copy of the issued key so the authenticated school can read it on its own
+  // screen, even when optional email/WhatsApp delivery is unavailable. Plaintext is never stored.
+  function sealKey(t, key, plan) {
+    const r = t.renewal,
+      iv = randomBytes(12),
+      c = createCipheriv('aes-256-gcm', encryption(), iv);
+    c.setAAD(Buffer.from('renewal:' + r.issue));
+    const box = Buffer.concat([c.update(key, 'utf8'), c.final()]);
+    db.put('key-release', t.id, {
+      issue: r.issue,
+      plan,
+      iv: iv.toString('base64'),
+      box: box.toString('base64'),
+      tag: c.getAuthTag().toString('base64'),
+      redeemBy: r.redeemBy,
+    });
+  }
+  function release(t) {
+    const r = t.renewal;
+    if (!r || !['Key issued', 'Scheduled'].includes(r.status) || r.redeemBy <= clock()) return null;
+    if (!t.renewKey || t.renewKey.request !== r.id) return null;
+    const sealed = db.get('key-release', t.id);
+    if (!sealed || sealed.issue !== r.issue) return null;
+    try {
+      const c = createDecipheriv('aes-256-gcm', encryption(), Buffer.from(sealed.iv, 'base64'));
+      c.setAAD(Buffer.from('renewal:' + r.issue));
+      c.setAuthTag(Buffer.from(sealed.tag, 'base64'));
+      const key = Buffer.concat([c.update(Buffer.from(sealed.box, 'base64')), c.final()]).toString();
+      return { key, plan: sealed.plan, redeemBy: r.redeemBy, request: r.id };
+    } catch {
+      return null;
+    }
+  }
   function queue(t, key) {
     const r = t.renewal,
       iv = randomBytes(12),
@@ -404,6 +437,8 @@ export function registryBilling(dir, db, pay, clock, authenticate, reply) {
     );
   }
   return {
+    release,
+    sealKey,
     request,
     verifyPayment,
     recordTransfer,

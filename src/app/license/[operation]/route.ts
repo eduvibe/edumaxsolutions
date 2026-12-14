@@ -15,6 +15,7 @@ const operations = new Set([
   "billing-start",
   "billing-check",
   "billing-resume",
+  "release-key",
 ]);
 const headers = {
   "Cache-Control": "no-store, max-age=0",
@@ -50,6 +51,11 @@ function failure(error: unknown) {
 }
 
 type Context = { params: Promise<{ operation: string }> };
+
+/** The licensing surface is POST-only; keep the response explicit and contract-stable. */
+export async function GET() {
+  return NextResponse.json({ error: "Not a licensing operation." }, { status: 404, headers });
+}
 
 /** School-server API. Public by design, but every operation is validated by the licensing core. */
 export async function POST(req: Request, context: Context) {

@@ -242,6 +242,56 @@ test('a key issued for a product ID binds once, and the same key never binds twi
   }
 });
 
+test('release-key lets the authenticated school recover a paid renewal until redemption', async () => {
+  let now = at('2026-12-04T00:00:00Z');
+  const dir = mkdtempSync(path.join(tmpdir(), 'bravo-registry-release-key-'));
+  await initialize(dir, { mode: 'registry' });
+  const reg = registry(dir, { payments: vendorPayments({}), clock: () => now });
+  try {
+    const issued = reg.action(WORKSPACE, {
+      op: 'register', product: 'SCH-RELEASE01', name: 'Release Key School', plan: 'termly', start: now,
+    }, OPERATOR);
+    const binding = { school: 'SCH-RELEASE01', server: 'DEVSRV-RELEASE', credential: cred('r') };
+    reg.internal('enrol', { ...binding, key: issued.key });
+    assert.throws(
+      () => reg.internal('release-key', {}),
+      { status: 403, message: 'Registration not recognized.' },
+    );
+    assert.throws(
+      () => reg.internal('release-key', { ...binding, credential: cred('w') }),
+      { status: 403, message: 'Registration not recognized.' },
+    );
+
+    const expiry = issued.paid;
+    now = expiry - 14 * 86400;
+    const request = reg.internal('renewal-request', { ...binding, plan: 'yearly', previous: null }).envelope;
+    assert.ok(request);
+    const renewal = reg.list(WORKSPACE, OPERATOR)[0].renewal;
+    const issuedRenewal = reg.action(WORKSPACE, {
+      op: 'issueRenewal', school: binding.school, request: renewal.id,
+    }, OPERATOR);
+    assert.match(issuedRenewal.key, /^BRAVO-R-/);
+    const issuedRecord = reg.list(WORKSPACE, OPERATOR)[0].renewal;
+
+    now = Math.floor((issuedRecord.issued + issuedRecord.redeemBy) / 2);
+    assert.deepEqual(reg.internal('release-key', binding), {
+      key: issuedRenewal.key,
+      plan: 'yearly',
+      redeemBy: issuedRecord.redeemBy,
+      request: renewal.id,
+    });
+
+    now = issuedRecord.redeemBy;
+    assert.equal(reg.internal('release-key', binding), null);
+    now = Math.floor((issuedRecord.issued + issuedRecord.redeemBy) / 2);
+    reg.internal('activate-renewal', { ...binding, key: issuedRenewal.key });
+    assert.equal(reg.internal('release-key', binding), null);
+  } finally {
+    reg.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('a renewal is scheduled 24h before expiry and applied exactly once', async () => {
   let now = at('2026-12-04T00:00:00Z');
   const dir = mkdtempSync(path.join(tmpdir(), 'bravo-registry-'));

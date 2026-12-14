@@ -45,7 +45,7 @@ vi.mock("@libsql/client", () => ({
 vi.mock("@/lib/bravo/db", () => ({ getBravoDb: () => harness.staffDb }));
 
 import { GET, POST } from "@/app/api/bravo/registry/[operation]/route";
-import { POST as licensePOST } from "@/app/license/[operation]/route";
+import { GET as licenseGET, POST as licensePOST } from "@/app/license/[operation]/route";
 import { POST as sharedPaystackPOST } from "@/app/api/webhooks/paystack/route";
 import { GET as centralGET } from "@/app/bravo-central/api/[operation]/route";
 import { withRegistry, registrySigningPair } from "@/lib/bravo/registry-runtime";
@@ -166,6 +166,69 @@ describe("same-origin Bravo route over the real registry runtime adapter", () =>
     const unprivileged = await bootstrap(unprivilegedToken);
     expect(unprivileged.status).toBe(200);
     expect(await unprivileged.json()).toMatchObject({ registered: null, visibleToYou: null });
+  });
+
+  it("releases a sealed renewal key to its authenticated school until expiry or redemption", async () => {
+    const school = "SCH-RELEASEFLOW1";
+    const server = "DEVSRV-RELEASE-FLOW";
+    const credential = "release-flow-registration-credential-0123456789";
+    const now = Math.floor(Date.now() / 1000);
+    const issuedResponse = await action({
+      op: "register",
+      product: school,
+      name: "Release Key Integration School",
+      plan: "termly",
+      start: now - 110 * 86400,
+    });
+    expect(issuedResponse.status, await issuedResponse.clone().text()).toBe(200);
+    const issued = await issuedResponse.json();
+    await withRegistry(({ reg }) => reg.internal("enrol", { school, server, credential, key: issued.key }));
+
+    const requested = await licensePOST(new Request("https://www.edumaxsolutions.com.ng/license/renewal-request", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ school, server, credential, plan: "yearly", previous: null }),
+    }), { params: Promise.resolve({ operation: "renewal-request" }) });
+    expect(requested.status, await requested.clone().text()).toBe(200);
+    const renewal = (await requested.json()).envelope;
+    expect(renewal).toBeTruthy();
+    const renewalId = await withRegistry(({ reg }) => reg.everyTenant().find((record: { id: string; renewal?: { id?: string } }) => record.id === school)?.renewal?.id);
+    expect(renewalId).toMatch(/^REN-/);
+    const issuedKeyResponse = await action({ op: "issueRenewal", school, request: renewalId });
+    expect(issuedKeyResponse.status, await issuedKeyResponse.clone().text()).toBe(200);
+    const issuedKey = (await issuedKeyResponse.json()).key;
+    expect(issuedKey).toMatch(/^BRAVO-R-/);
+
+    const makeReleaseRequest = (body: unknown) => licensePOST(new Request("https://www.edumaxsolutions.com.ng/license/release-key", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }), { params: Promise.resolve({ operation: "release-key" }) });
+    const missing = await makeReleaseRequest({});
+    expect(missing.status).toBe(403);
+    expect(await missing.json()).toEqual({ error: "Registration not recognized." });
+    const get = await licenseGET();
+    expect(get.status).toBe(404);
+    expect(await get.json()).toEqual({ error: "Not a licensing operation." });
+    const wrongCredential = await makeReleaseRequest({ school, server, credential: "wrong-registration-credential" });
+    expect(wrongCredential.status).toBe(403);
+    expect(await wrongCredential.json()).toEqual({ error: "Registration not recognized." });
+
+    const readable = await makeReleaseRequest({ school, server, credential });
+    expect(readable.status, await readable.clone().text()).toBe(200);
+    const recovered = await readable.json();
+    expect(recovered).toMatchObject({ key: issuedKey, plan: "yearly", request: renewalId });
+    expect(recovered.redeemBy).toBeGreaterThan(now);
+
+    const consumed = await licensePOST(new Request("https://www.edumaxsolutions.com.ng/license/activate-renewal", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ school, server, credential, key: issuedKey }),
+    }), { params: Promise.resolve({ operation: "activate-renewal" }) });
+    expect(consumed.status, await consumed.clone().text()).toBe(200);
+    const afterRedeem = await makeReleaseRequest({ school, server, credential });
+    expect(afterRedeem.status).toBe(200);
+    expect(await afterRedeem.json()).toBeNull();
   });
 
   it("routes an installed server's renewal through Paystack and commits its grant to the registry", async () => {

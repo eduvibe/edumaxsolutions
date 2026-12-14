@@ -111,9 +111,9 @@ export async function GET(req: Request, context: Context) {
     const counts = await withRegistry(async ({ reg }) => {
       reg.mergeWorkspace(workspace);
       const visibleToYou = reg.list(workspace, operator).length;
-      // All authorized staff share this server-selected hosted workspace, so its visible
-      // school count is also the hosted registry total (without exposing school records).
-      const registered = visibleToYou;
+      // Count internally without returning the tenant records; match the hosted registry's
+      // aggregate meaning even if an operator has a narrower visibility scope.
+      const registered = reg.everyTenant().length;
       await reg.settled();
       if (!reg.health().ok) throw Object.assign(Error("Registry persistence unavailable."), { status: 503 });
       return { registered, visibleToYou };
@@ -210,7 +210,7 @@ export async function POST(req: Request, context: Context) {
         const tenants = reg.list(workspace, operator);
         await reg.settled(); // list may apply scheduled state transitions and write.
         if (!reg.health().ok) throw Object.assign(Error("The registry could not save that. Nothing was changed; retry."), { status: 503 });
-        return { tenants, now: Math.floor(Date.now() / 1000), registered: tenants.length };
+        return { tenants, now: Math.floor(Date.now() / 1000), registered: reg.everyTenant().length };
       }
       const answer = reg.action(workspace, actionBody, operator);
       if (["confirmTransfer", "issueRenewal", "rotateRenewal"].includes(String(actionBody.op))) {

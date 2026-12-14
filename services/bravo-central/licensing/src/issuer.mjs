@@ -20,6 +20,7 @@ export const issuerOps = new Set([
   "billing-start",
   "billing-check",
   "billing-resume",
+  "release-key",
 ]);
 // Say which link failed, in terms the person standing at the school PC can act on.
 // The origin is already public (it is pinned into the installer), so naming it is safe.

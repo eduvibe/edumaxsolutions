@@ -7,6 +7,7 @@ const runtime = vi.hoisted(() => ({
   receivedWorkspace: "",
   lastAction: null as unknown,
   durable: true,
+  drainCalls: 0,
 }));
 const holder = vi.hoisted(() => ({ db: null as unknown }));
 const github = vi.hoisted(() => ({
@@ -40,12 +41,14 @@ vi.mock("@/lib/bravo/registry-runtime", () => ({
       },
       settled: async () => {},
       health: () => ({ ok: runtime.durable }),
+      billing: { drain: async () => { runtime.drainCalls += 1; } },
     },
   }),
 }));
 
 import { createStaff } from "@/lib/bravo/staff";
 import { GET, POST } from "@/app/api/bravo/registry/[operation]/route";
+import { GET as drainGET } from "@/app/api/cron/bravo-billing-drain/route";
 
 let db: Awaited<ReturnType<typeof createTestDb>>;
 let staffToken = "";
@@ -134,6 +137,26 @@ describe("Bravo same-origin registry edge", () => {
       { params: Promise.resolve({ operation: "action" }) },
     );
     expect(denied.status).toBe(403);
+  });
+
+  it("protects the optional billing drain with the app-owned Cron secret", async () => {
+    const previous = process.env.CRON_SECRET;
+    process.env.CRON_SECRET = "cron-test-secret-with-more-than-32-characters";
+    runtime.drainCalls = 0;
+    try {
+      const denied = await drainGET(new Request("https://www.edumaxsolutions.com.ng/api/cron/bravo-billing-drain"));
+      expect(denied.status).toBe(403);
+
+      const accepted = await drainGET(new Request("https://www.edumaxsolutions.com.ng/api/cron/bravo-billing-drain", {
+        headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
+      }));
+      expect(accepted.status).toBe(200);
+      expect(await accepted.json()).toEqual({ drained: true });
+      expect(runtime.drainCalls).toBe(1);
+    } finally {
+      if (previous === undefined) delete process.env.CRON_SECRET;
+      else process.env.CRON_SECRET = previous;
+    }
   });
 
   it("keeps the anonymous health probe local and fails closed on undurable writes", async () => {

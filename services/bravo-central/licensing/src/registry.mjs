@@ -356,6 +356,11 @@ export function registry(
         }))
     );
   }
+  // Internal aggregate for authenticated dashboard diagnostics. Return records only to the
+  // server-side route so it can disclose an integer count without exposing tenant data.
+  function everyTenant() {
+    return db.all("tenant");
+  }
   // A hosted Bravo Central deployment is one business registry with several separately
   // authenticated staff identities. Consolidate records created by earlier per-operator
   // workspaces into the shared hosted workspace without changing their signing keys, terms,
@@ -377,6 +382,11 @@ export function registry(
   function internal(op, b) {
     if (["billing-start", "billing-check", "billing-resume"].includes(op))
       return billing.request(op, b);
+    if (op === "release-key")
+      return db.tx(() => {
+        const t = authenticate(b);
+        return billing.release(t);
+      });
     return db.tx(() => {
       if (op === "claim") {
       // A school may report its key on first hello. That key states the seats it bought;
@@ -849,6 +859,9 @@ export function registry(
             redeemBy: Math.min(at + 7 * 86400, paidThrough),
           });
           t.renewKey = { request: r.id, server: t.server, digest: hash(key) };
+          // Retain an encrypted key for the school's authenticated self-service retrieval path;
+          // provider delivery remains supplementary and can be disabled without blocking school.
+          billing.sealKey(t, key, plan);
           if (bank) {
             billing.queue(t, key);
             extra = { school: t.id, delivery: r.delivery };
@@ -1054,6 +1067,7 @@ export function registry(
   }
   return {
     list,
+    everyTenant,
     mergeWorkspace,
     action,
     internal,

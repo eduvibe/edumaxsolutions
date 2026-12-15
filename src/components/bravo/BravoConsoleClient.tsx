@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useCallback, useEffect, useState } from "react";
+import { ADMIN_IDLE_TIMEOUT_MS } from "@/lib/platform/idleTimeout";
 
 type MockConfig = {
   id: string;
@@ -164,6 +165,66 @@ export function BravoConsoleClient() {
   useEffect(() => {
     if (authed) void load();
   }, [authed, load]);
+
+  useEffect(() => {
+    if (!authed) return;
+
+    let lastActivityAt = Date.now();
+    let timer: ReturnType<typeof setTimeout>;
+    let signedOut = false;
+
+    const signOutForIdle = () => {
+      if (signedOut) return;
+      signedOut = true;
+      clearTimeout(timer);
+      setAuthed(false);
+      setStaffToken("");
+      setTokenInput("");
+      setMe(null);
+      setMock(null);
+      setReports([]);
+      setStaff([]);
+      setLeaderboard([]);
+      setHistory([]);
+      setCreatedToken(null);
+      toast({ title: "Signed out", description: "You were signed out after 10 minutes of inactivity." });
+    };
+
+    const onIdleCheck = () => {
+      const remaining = ADMIN_IDLE_TIMEOUT_MS - (Date.now() - lastActivityAt);
+      if (remaining <= 0) signOutForIdle();
+      else timer = setTimeout(onIdleCheck, remaining);
+    };
+
+    const onActivity = () => {
+      if (signedOut) return;
+      lastActivityAt = Date.now();
+      clearTimeout(timer);
+      timer = setTimeout(onIdleCheck, ADMIN_IDLE_TIMEOUT_MS);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") onIdleCheck();
+    };
+
+    timer = setTimeout(onIdleCheck, ADMIN_IDLE_TIMEOUT_MS);
+    window.addEventListener("pointerdown", onActivity, { passive: true });
+    window.addEventListener("keydown", onActivity);
+    window.addEventListener("scroll", onActivity, { passive: true });
+    window.addEventListener("touchstart", onActivity, { passive: true });
+    window.addEventListener("mousemove", onActivity, { passive: true });
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", onActivity);
+      window.removeEventListener("keydown", onActivity);
+      window.removeEventListener("scroll", onActivity);
+      window.removeEventListener("touchstart", onActivity);
+      window.removeEventListener("mousemove", onActivity);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [authed, toast]);
 
   async function publish() {
     try {

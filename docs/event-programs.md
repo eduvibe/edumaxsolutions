@@ -5,7 +5,7 @@ The program feature uses one reusable attendee-facing page at `/programs/[slug]`
 ## Deployment setup
 
 1. In the production Supabase project, apply `supabase/programs.sql`. This migration creates the new `event_programs` table and the minimum `user_roles` prerequisite if it is missing; the separate `supabase/roles_admin.sql` is for the broader platform role-management setup and is not required to bootstrap this feature.
-2. Set `NEXT_PUBLIC_PLATFORM_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and the server-only `SUPABASE_SERVICE_ROLE_KEY` in the hosting environment. Never expose the service role key with a `NEXT_PUBLIC_` prefix.
+2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (Config/public), `SUPABASE_SECRET_KEY` (Secret/server-only), and `PLATFORM_MODE=supabase` in the host. No `NEXT_PUBLIC_` prefix is needed: the server exposes only the URL and publishable key to browser code at runtime. The secret key stays server-only. Legacy `NEXT_PUBLIC_*` names remain supported if already configured.
 3. Redeploy. The separate dashboard and sign-in are at `/event-admin` (not the learning/tutor login). Sign-in uses an existing Supabase Auth email/password account, and the server verifies that account has `user_roles.role = 'admin'`; there is intentionally no public registration. Saving/publishing is available only after that check. An account provisioned with `app_metadata.force_password_change = true` is restricted to the forced password-change screen until a new password of at least 12 characters is set.
 4. Create a program, review the attendee link, and download the generated PNG QR code. Anyone with a published link can view its public details; unpublish by saving with **Publish for attendees** unchecked.
 

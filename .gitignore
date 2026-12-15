@@ -45,3 +45,26 @@ firebase-debug.log
 firestore-debug.log
 # Bravo online payments: committed template only (no secrets)
 !.env.example
+
+# Local credentials, signing material, and private configuration
+*.key
+*.p8
+*.p12
+*.pfx
+*.keystore
+*.jks
+/credentials/
+/secrets/
+/private/
+/local-secrets/
+credentials.json
+service-account*.json
+firebase-adminsdk*.json
+
+# Local databases and exported backups
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
+*.dump

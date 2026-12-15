@@ -614,12 +614,15 @@ describe("activation key public key and configuration", () => {
   });
 
   it("fails to configure when the Paystack key does not match the Vercel environment", () => {
+    const { privateKey: testSigningKey } = generateKeyPairSync("ed25519");
+    const testSigningKeyPem = testSigningKey.export({ type: "pkcs8", format: "pem" }).toString();
     const base = {
       TURSO_DATABASE_URL: "libsql://x.turso.io",
       TURSO_AUTH_TOKEN: "t",
       RESEND_API_KEY: "re_x",
       EMAIL_FROM: "Bravo CBT <no-reply@example.com>",
-      BRAVO_ACTIVATION_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\\nx\\n-----END PRIVATE KEY-----",
+      BRAVO_ACTIVATION_PRIVATE_KEY: testSigningKeyPem,
+
     };
     expect(() => getBravoServerConfig({ ...base, PAYSTACK_SECRET_KEY: "sk_test_x", VERCEL_ENV: "production" })).toThrow(BravoConfigError);
     expect(() => getBravoServerConfig({ ...base, PAYSTACK_SECRET_KEY: "sk_live_x", VERCEL_ENV: "preview" })).toThrow(BravoConfigError);

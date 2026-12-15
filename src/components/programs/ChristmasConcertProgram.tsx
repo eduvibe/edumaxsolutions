@@ -54,8 +54,8 @@ const groups = [
 function HymnDisclosure({ id, number, title, verses, includeRefrain = false }: {
   id: string; number: number; title: string; verses: string[]; includeRefrain?: boolean;
 }) {
-  return <details id={id} name="concert-hymns" className="group scroll-mt-36 border-b border-[#d9dee7]">
-    <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 py-4 marker:hidden [&::-webkit-details-marker]:hidden">
+  return <details id={id} name="concert-hymns" className="group scroll-mt-36 border-b border-[#d7bd83]">
+    <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 bg-[#f5ecd9] py-4 marker:hidden hover:bg-[#efe1c3] [&::-webkit-details-marker]:hidden">
       <span className="shrink-0 text-xs font-bold uppercase tracking-[.12em] text-[#a21d2a]">Hymn {number}</span>
       <span className="min-w-0 flex-1 font-semibold text-[#183456]">{title}</span>
       <span className="shrink-0 text-xs text-[#5f6d7e] group-open:hidden">Show lyrics</span>
@@ -72,7 +72,7 @@ function HymnDisclosure({ id, number, title, verses, includeRefrain = false }: {
 }
 
 export function ChristmasConcertProgram() {
-  return <main className="min-h-screen bg-[#f5f6f8] text-[#1d2939]">
+  return <main className="min-h-screen bg-[#fbf6eb] text-[#263548]">
     <header className="sticky top-0 z-30 border-b border-[#d9dee7] bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8">
         <a href="#top" className="flex min-w-0 items-center gap-3" aria-label="Distinct Star Schools event program home">
@@ -83,35 +83,38 @@ export function ChristmasConcertProgram() {
       </div>
       <nav aria-label="On this page" className="border-t border-[#edf0f4]">
         <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 py-1.5 sm:px-8">
-          <a href="#programme" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f2f4f7]">Programme</a>
-          <a href="#hymns" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f2f4f7]">Hymns</a>
-          <a href="#hymn-1" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f2f4f7]">Hymn 1</a>
-          <a href="#hymn-2" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f2f4f7]">Hymn 2</a>
+          <a href="#programme" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f5ecd9]">Programme</a>
+          <a href="#hymns" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f5ecd9]">Hymns</a>
+          <a href="#hymn-1" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f5ecd9]">Hymn 1</a>
+          <a href="#hymn-2" className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-[#183456] hover:bg-[#f5ecd9]">Hymn 2</a>
         </div>
       </nav>
     </header>
 
-    <section id="top" className="border-b-4 border-[#a21d2a] bg-white">
+    <section id="top" className="border-b-4 border-[#c99a35] bg-white">
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-8 sm:py-12">
         <p className="text-xs font-bold uppercase tracking-[.16em] text-[#a21d2a]">School celebration · 2026</p>
-        <h1 className="mt-3 max-w-3xl font-serif text-4xl font-bold leading-tight tracking-tight text-[#183456] sm:text-6xl">Christmas Concert</h1>
+        <h1 className="mt-3 max-w-3xl font-serif text-4xl font-bold leading-tight tracking-tight text-[#8b1722] sm:text-6xl">Christmas Concert</h1>
         <p className="mt-2 whitespace-nowrap text-base font-semibold text-[#344054] sm:text-lg">Distinct Star Schools</p>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#475467]">
-          <span className="whitespace-nowrap font-semibold">Wednesday, 16 December 2026</span><span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-[#a21d2a] sm:block"/><span className="whitespace-nowrap">10:00 a.m.</span>
+          <span className="whitespace-nowrap font-semibold">Wednesday, 16 December 2026</span><span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-[#a21d2a] sm:block"/><span className="whitespace-nowrap">10:00 a.m. WAT</span>
         </div>
-        <ConcertTimers/>
         <a href="/events/distinct-star-christmas-concert-2026-poster.jpg" download="Distinct-Star-Schools-Christmas-Concert-2026.jpg" className="mt-4 inline-block min-h-11 py-2 text-sm font-semibold text-[#a21d2a] underline underline-offset-4">Download event flyer</a>
       </div>
     </section>
 
+    <div className="sticky top-[106px] z-20 border-y border-[#d1ae56] bg-[#fff8e9]/95 backdrop-blur-sm sm:top-[116px]">
+      <div className="mx-auto max-w-5xl px-4 sm:px-8"><ConcertTimers/></div>
+    </div>
+
     <div className="mx-auto max-w-5xl space-y-7 px-4 py-7 sm:space-y-9 sm:px-8 sm:py-10">
-      <section id="programme" className="scroll-mt-36 border-t border-[#d9dee7] py-5 sm:py-7">
+      <section id="programme" className="scroll-mt-36 border-t border-[#d7bd83] py-5 sm:py-7">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e8ebf0] pb-4">
-          <div><p className="text-xs font-bold uppercase tracking-[.12em] text-[#667085]">Event schedule</p><h2 className="mt-1 font-serif text-2xl font-bold text-[#183456] sm:text-3xl">Programme flow</h2></div>
+          <div><p className="text-xs font-bold uppercase tracking-[.12em] text-[#667085]">Event schedule</p><h2 className="mt-1 font-serif text-2xl font-bold text-[#8b1722] sm:text-3xl">Programme flow</h2></div>
           <span className="text-sm font-semibold text-[#475467]">24 items</span>
         </div>
         <div className="space-y-2">{groups.map((group, groupIndex) => <details key={group.title} name="concert-programme" open={groupIndex === 0} className="group border-b border-[#e4e7ec]">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-1 py-3 marker:hidden hover:text-[#a21d2a] sm:px-2 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 bg-[#f5ecd9] px-3 py-3 marker:hidden hover:bg-[#efe1c3] sm:px-4 [&::-webkit-details-marker]:hidden">
             <span className="min-w-0 flex-1 font-semibold text-[#253b59]">{group.title}</span><span className="shrink-0 text-xs text-[#667085]">{group.range}</span><span aria-hidden="true" className="w-5 shrink-0 text-center font-medium text-[#667085] group-open:hidden">+</span><span aria-hidden="true" className="hidden w-5 shrink-0 text-center font-medium text-[#667085] group-open:inline">−</span>
           </summary>
           <ol className="divide-y divide-[#edf0f4] px-3 sm:px-4">{group.items.map(([title, presenter], itemIndex) => {
@@ -124,8 +127,8 @@ export function ChristmasConcertProgram() {
         </details>)}</div>
       </section>
 
-      <section id="hymns" className="scroll-mt-36 border-t border-[#d9dee7] py-5 sm:py-7">
-        <div className="mb-4 border-b border-[#e8ebf0] pb-4"><p className="text-xs font-bold uppercase tracking-[.12em] text-[#667085]">Words for everyone</p><h2 className="mt-1 font-serif text-2xl font-bold text-[#183456] sm:text-3xl">Hymns</h2><p className="mt-1 text-sm text-[#667085]">Tap a hymn to open or close the lyrics.</p></div>
+      <section id="hymns" className="scroll-mt-36 border-t border-[#d7bd83] py-5 sm:py-7">
+        <div className="mb-4 border-b border-[#e8ebf0] pb-4"><p className="text-xs font-bold uppercase tracking-[.12em] text-[#667085]">Words for everyone</p><h2 className="mt-1 font-serif text-2xl font-bold text-[#8b1722] sm:text-3xl">Hymns</h2><p className="mt-1 text-sm text-[#667085]">Tap a hymn to open or close the lyrics.</p></div>
         <div className="space-y-3">
           <HymnDisclosure id="hymn-1" number={1} title="O Come, All Ye Faithful" verses={hymnOne} includeRefrain/>
           <HymnDisclosure id="hymn-2" number={2} title="Joy to the World" verses={hymnTwo}/>

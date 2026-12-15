@@ -99,6 +99,7 @@ export function ChristmasConcertProgram() {
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#475467]">
           <span className="whitespace-nowrap font-semibold">Wednesday, 16 December 2026</span><span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-[#a21d2a] sm:block"/><span className="whitespace-nowrap">10:00 a.m. WAT</span>
         </div>
+        <ChristmasGreeting/>
         <a href="/events/distinct-star-christmas-concert-2026-poster.jpg" download="Distinct-Star-Schools-Christmas-Concert-2026.jpg" className="mt-4 inline-block min-h-11 py-2 text-sm font-semibold text-[#a21d2a] underline underline-offset-4">Download event flyer</a>
       </div>
     </section>
@@ -135,7 +136,7 @@ export function ChristmasConcertProgram() {
         </div>
       </section>
 
-      <footer className="border-t border-[#d9dee7] pb-5 pt-4 text-center"><ChristmasGreeting/><p className="mt-4 text-[11px] text-[#667085]">Christmas Concert 2026 · Hosted by <Link href="/" className="font-semibold text-[#a21d2a] underline-offset-4 hover:underline">EduMax Solutions</Link></p></footer>
+      <footer className="border-t border-[#d9dee7] pb-5 pt-4 text-center"><p className="text-[11px] text-[#667085]">Christmas Concert 2026 · Hosted by <Link href="/" className="font-semibold text-[#a21d2a] underline-offset-4 hover:underline">EduMax Solutions</Link></p></footer>
     </div>
   </main>;
 }

@@ -146,24 +146,29 @@
 
 }
 
-@keyframes merry-pop {
-  0% { opacity: 0; transform: scale(.7); }
-  55% { opacity: 1; transform: scale(1.08); }
-  75% { transform: scale(.97); }
+@keyframes greeting-pop {
+  0% { opacity: 0; transform: scale(.78); }
+  58% { opacity: 1; transform: scale(1.06); }
+  78% { transform: scale(.98); }
   100% { opacity: 1; transform: scale(1); }
 }
-@keyframes merry-burst {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
-  14% { opacity: 1; }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--burst-x)), calc(-50% + var(--burst-y))) scale(.75) rotate(150deg); }
+@keyframes greeting-firework {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--ray-angle)) translateY(2px) scale(.2); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--ray-angle)) translateY(calc(-1 * var(--ray-distance))) scale(.72); }
 }
-.greeting-burst { animation: merry-pop .7s cubic-bezier(.2,.75,.25,1) both; }
-.greeting-particle { position: absolute; left: 50%; top: 50%; width: 5px; height: 8px; border-radius: 2px; animation: merry-burst 1s ease-out both; pointer-events: none; }
-.greeting-particle-0 { background: #a21d2a; }
-.greeting-particle-1 { background: #d2a73f; }
-.greeting-particle-2 { background: #183456; }
-.greeting-particle-3 { background: #72865b; }
+@keyframes greeting-core {
+  0% { opacity: 0; transform: scale(.2); }
+  18% { opacity: 1; transform: scale(1.5); }
+  100% { opacity: 0; transform: scale(.1); }
+}
+.greeting-message { animation: greeting-pop .65s cubic-bezier(.2,.75,.25,1) both; }
+.greeting-firework { position: absolute; top: 50%; width: 0; height: 0; pointer-events: none; }
+.greeting-firework-0 { left: 18%; }
+.greeting-firework-1 { left: 82%; }
+.greeting-ray { position: absolute; top: 0; left: 0; width: 5px; height: 13px; border-radius: 55% 55% 30% 30%; background: var(--ray-color); box-shadow: 0 0 7px color-mix(in srgb, var(--ray-color) 60%, transparent); animation: greeting-firework 1.45s cubic-bezier(.16,.7,.25,1) var(--ray-delay) both; }
+.greeting-firework-core { position: absolute; top: 0; left: 0; width: 8px; height: 8px; border-radius: 50%; background: #d8ad4f; box-shadow: 0 0 14px #d8ad4f; transform: translate(-50%,-50%); animation: greeting-core .55s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .greeting-burst, .greeting-particle { animation: none; }
-  .greeting-particle { display: none; }
+  .greeting-message, .greeting-ray, .greeting-firework-core { animation: none; }
+  .greeting-ray, .greeting-firework-core { display: none; }
 }

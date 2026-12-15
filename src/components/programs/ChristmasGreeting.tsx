@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 const greetings = [
   "Merry Christmas!",
@@ -8,11 +8,9 @@ const greetings = [
   "Season’s greetings",
   "A joyful Christmas to every family",
 ];
-const burstPositions = [
-  "-35px, -16px", "-24px, -31px", "-4px, -38px", "18px, -32px",
-  "34px, -13px", "38px, 8px", "22px, 30px", "0px, 36px",
-  "-24px, 28px", "-39px, 7px", "-17px, 0px", "17px, 1px",
-];
+const colors = ["#a21d2a", "#c99a35", "#31563a", "#183456"];
+const angles = Array.from({ length: 12 }, (_, index) => index * 30);
+const bursts = [0, 1];
 
 export function ChristmasGreeting() {
   const [index, setIndex] = useState(0);
@@ -21,14 +19,19 @@ export function ChristmasGreeting() {
     const timer = window.setInterval(() => {
       setIndex(current => (current + 1) % greetings.length);
       setBurst(current => current + 1);
-    }, 5000);
+    }, 4500);
     return () => window.clearInterval(timer);
   }, []);
-  return <div className="mx-auto mt-5 flex min-h-16 flex-col items-center justify-center text-center" aria-live="off" aria-atomic="true">
-    <div className="relative px-10 py-2">
-      {burst > 0 && burstPositions.map((position, particle) => <span key={`${burst}-${particle}`} aria-hidden="true" className={`greeting-particle greeting-particle-${particle % 4}`} style={{ "--burst-x": position.split(", ")[0], "--burst-y": position.split(", ")[1] } as React.CSSProperties}/>) }
-      <p key={index} className="greeting-burst font-serif text-xl font-semibold text-[#183456] sm:text-2xl">{greetings[index]}</p>
-    </div>
-    <p className="text-xs text-[#667085]">Distinct Star Schools</p>
+  return <div className="relative mt-4 flex min-h-[68px] max-w-[440px] items-center justify-center overflow-visible text-center" aria-live="off">
+    {bursts.map((_, burstIndex) => <span key={`${burst}-${burstIndex}`} aria-hidden="true" className={`greeting-firework greeting-firework-${burstIndex}`}>
+      {angles.map((angle, index) => <i key={angle} className="greeting-ray" style={{
+        "--ray-angle": `${angle}deg`,
+        "--ray-distance": `${30 + (index % 3) * 8}px`,
+        "--ray-delay": `${(index % 4) * 25}ms`,
+        "--ray-color": colors[(index + burstIndex) % colors.length],
+      } as CSSProperties}/>)}
+      <i className="greeting-firework-core"/>
+    </span>)}
+    <p key={index} className="greeting-message relative z-10 px-2 font-serif text-lg font-semibold text-[#8b1722] sm:text-xl">{greetings[index]}</p>
   </div>;
 }

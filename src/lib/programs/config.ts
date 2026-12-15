@@ -1,7 +1,6 @@
-export function getProgramsPublicConfig() {
-  const url = process.env.NEXT_PUBLIC_PROGRAMS_SUPABASE_URL?.trim();
-  const publishableKey = process.env.NEXT_PUBLIC_PROGRAMS_SUPABASE_PUBLISHABLE_KEY?.trim();
-  return { url, publishableKey, configured: Boolean(url && publishableKey) };
+export function getProgramsDatabaseConfig() {
+  const url = process.env.PROGRAMS_SUPABASE_URL?.trim();
+  return { url, configured: Boolean(url) };
 }
 
 export function getProgramsSecretKey() {

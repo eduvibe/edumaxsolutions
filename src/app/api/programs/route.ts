@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { randomBytes } from "node:crypto";
-import { getProgramsPublicConfig, getProgramsSecretKey } from "@/lib/programs/config";
+import { getProgramsDatabaseConfig, getProgramsSecretKey } from "@/lib/programs/config";
 import { getProgramsServerClient } from "@/lib/programs/supabaseServer";
 import { requireProgramAdmin } from "@/app/api/programs/_lib/auth";
 
@@ -13,7 +13,7 @@ const programSchema = z.object({
 });
 
 function isConfigured() {
-  return getProgramsPublicConfig().configured && Boolean(getProgramsSecretKey());
+  return getProgramsDatabaseConfig().configured && Boolean(getProgramsSecretKey());
 }
 function setupError() {
   return NextResponse.json({ error: "Event Programs Supabase variables and the programs SQL migration are required." }, { status: 503 });

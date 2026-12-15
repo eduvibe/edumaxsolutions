@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import Image from "next/image";
-import { getProgramsAccessToken } from "@/lib/programs/supabaseBrowser";
+import { getSupabaseAccessToken } from "@/lib/platform/supabaseBrowser";
 
 type AgendaItem = { time: string; title: string; detail: string };
 type FormValue = { title: string; event_date: string; venue: string; description: string; agenda: AgendaItem[]; published: boolean };
@@ -21,7 +21,7 @@ export function ProgramManager() {
   const publicUrl = typeof window !== "undefined" && slug ? `${window.location.origin}/programs/${slug}` : "";
   async function loadPrograms() {
     try {
-      const token = await getProgramsAccessToken();
+      const token = await getSupabaseAccessToken();
       if (!token) { setListMessage("Sign in with an admin account to load saved programs."); return; }
       const response = await fetch("/api/programs/manage", { headers: { Authorization: `Bearer ${token}` } });
       const result = await response.json();
@@ -42,7 +42,7 @@ export function ProgramManager() {
   async function save(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setMessage("");
     try {
-      const token = await getProgramsAccessToken();
+      const token = await getSupabaseAccessToken();
       if (!token) throw new Error("Sign in to the admin account first.");
       const response = await fetch("/api/programs", { method: slug ? "PATCH" : "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...value, ...(slug ? { slug } : {}) }) });
       const result = await response.json();

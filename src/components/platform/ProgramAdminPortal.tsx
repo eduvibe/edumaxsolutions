@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { CalendarDays, LockKeyhole, LogOut, ShieldCheck } from "lucide-react";
 import { ProgramManager } from "@/components/platform/ProgramManager";
-import { getSupabaseAccessToken, getSupabaseBrowserClient } from "@/lib/platform/supabaseBrowser";
+import { getProgramsAccessToken, getProgramsBrowserClient } from "@/lib/programs/supabaseBrowser";
 
 export function ProgramAdminPortal() {
   const [email, setEmail] = useState("");
@@ -17,7 +17,7 @@ export function ProgramAdminPortal() {
   const [error, setError] = useState("");
 
   async function verifyAdmin(): Promise<"ok" | "password-change" | "signed-out"> {
-    const token = await getSupabaseAccessToken();
+    const token = await getProgramsAccessToken();
     if (!token) return "signed-out";
     const response = await fetch("/api/programs/manage", { headers: { Authorization: `Bearer ${token}` } });
     if (response.ok) return "ok";
@@ -29,14 +29,14 @@ export function ProgramAdminPortal() {
 
   useEffect(() => {
     let active = true;
-    void verifyAdmin().then(status => { if (active) { setAuthorized(status === "ok"); setPasswordChangeRequired(status === "password-change"); } }).catch(err => { if (active) { setError(err instanceof Error ? err.message : "Could not verify access."); void getSupabaseBrowserClient().auth.signOut(); } }).finally(() => { if (active) setChecking(false); });
+    void verifyAdmin().then(status => { if (active) { setAuthorized(status === "ok"); setPasswordChangeRequired(status === "password-change"); } }).catch(err => { if (active) { setError(err instanceof Error ? err.message : "Could not verify access."); try { void getProgramsBrowserClient().auth.signOut(); } catch { /* Supabase may be unconfigured; the error is shown on the page. */ } } }).finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
   }, []);
 
   async function signIn(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
     try {
-      const supabase = getSupabaseBrowserClient();
+      const supabase = getProgramsBrowserClient();
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (authError) {
         if (authError.code === "email_not_confirmed") throw new Error("Supabase has not confirmed this email address. Confirm the user in Authentication → Users, then try again.");
@@ -60,7 +60,7 @@ export function ProgramAdminPortal() {
     if (newPassword !== confirmPassword) { setError("The new passwords do not match."); return; }
     setBusy(true);
     try {
-      const token = await getSupabaseAccessToken();
+      const token = await getProgramsAccessToken();
       const response = await fetch("/api/programs/password", { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ password: newPassword }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Could not change password.");
@@ -70,7 +70,7 @@ export function ProgramAdminPortal() {
   }
 
   async function signOut() {
-    await getSupabaseBrowserClient().auth.signOut();
+    await getProgramsBrowserClient().auth.signOut();
     setAuthorized(false); setPassword(""); setError("");
   }
 

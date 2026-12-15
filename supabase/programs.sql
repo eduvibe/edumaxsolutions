@@ -14,6 +14,8 @@ drop policy if exists user_roles_select_self on public.user_roles;
 create policy user_roles_select_self
   on public.user_roles for select to authenticated
   using (user_id = auth.uid());
+grant select on public.user_roles to authenticated;
+grant select, insert, update, delete on public.user_roles to service_role;
 
 create table if not exists public.event_programs (
   id uuid primary key default gen_random_uuid(),

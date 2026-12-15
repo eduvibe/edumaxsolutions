@@ -24,11 +24,14 @@ const serverEnvSchema = z.object({
 });
 
 export function getPlatformPublicEnv() {
+  const runtimeConfig = typeof window !== "undefined"
+    ? (window as Window & { __EDUMAX_RUNTIME_CONFIG__?: { supabaseUrl?: string; supabasePublishableKey?: string; platformMode?: "demo" | "supabase" } }).__EDUMAX_RUNTIME_CONFIG__
+    : undefined;
   const raw = {
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? runtimeConfig?.supabaseUrl,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY ?? runtimeConfig?.supabasePublishableKey,
     NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    NEXT_PUBLIC_PLATFORM_MODE: process.env.NEXT_PUBLIC_PLATFORM_MODE,
+    NEXT_PUBLIC_PLATFORM_MODE: process.env.NEXT_PUBLIC_PLATFORM_MODE ?? process.env.PLATFORM_MODE ?? runtimeConfig?.platformMode,
     NEXT_PUBLIC_RESOURCES_STATUS: process.env.NEXT_PUBLIC_RESOURCES_STATUS,
   };
   const parsed = publicEnvSchema.safeParse(raw);
@@ -81,7 +84,7 @@ export function getPlatformServerEnv() {
       uploadFolder: env.CLOUDINARY_UPLOAD_FOLDER ?? "edumax",
     },
     supabase: {
-      // Supabase's current server-only key name; retain the legacy alias during migration.
+      // Prefer the current server-only name while retaining the legacy alias.
       serviceRoleKey: env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY,
     },
   };

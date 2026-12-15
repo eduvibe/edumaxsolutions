@@ -6,6 +6,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { SplashScreen } from "@/components/SplashScreen";
 import { PublicWebAnalytics } from "@/components/analytics/PublicWebAnalytics";
 import { SITE_ORIGIN } from "@/lib/site";
+import Script from "next/script";
+import { getPlatformPublicEnv } from "@/lib/platform/env";
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -93,6 +95,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const platformEnv = getPlatformPublicEnv();
+  const runtimeConfig = JSON.stringify({
+    supabaseUrl: platformEnv.supabase.url,
+    supabasePublishableKey: platformEnv.supabase.anonKey,
+    platformMode: platformEnv.platformMode,
+  }).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -156,6 +164,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <Script id="edumax-runtime-config" strategy="beforeInteractive">
+          {`window.__EDUMAX_RUNTIME_CONFIG__ = ${runtimeConfig};`}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

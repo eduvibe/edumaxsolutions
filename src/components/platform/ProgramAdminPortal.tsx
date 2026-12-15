@@ -8,16 +8,20 @@ import { getSupabaseAccessToken, getSupabaseBrowserClient } from "@/lib/platform
 export function ProgramAdminPortal() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [authorized, setAuthorized] = useState(false);
+  const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function verifyAdmin() {
+  async function verifyAdmin(): Promise<"ok" | "password-change" | "signed-out"> {
     const token = await getSupabaseAccessToken();
-    if (!token) return false;
+    if (!token) return "signed-out";
     const response = await fetch("/api/programs/manage", { headers: { Authorization: `Bearer ${token}` } });
-    if (response.ok) return true;
+    if (response.ok) return "ok";
+    if (response.status === 428) return "password-change";
     if (response.status === 403) throw new Error("This account does not have Event Programs admin access.");
     if (response.status === 503) throw new Error("Event Programs storage is not configured yet. Ask your site administrator to finish the Supabase setup.");
     throw new Error("Could not verify admin access. Please try again.");
@@ -25,7 +29,7 @@ export function ProgramAdminPortal() {
 
   useEffect(() => {
     let active = true;
-    void verifyAdmin().then(ok => { if (active) setAuthorized(ok); }).catch(err => { if (active) { setError(err instanceof Error ? err.message : "Could not verify access."); void getSupabaseBrowserClient().auth.signOut(); } }).finally(() => { if (active) setChecking(false); });
+    void verifyAdmin().then(status => { if (active) { setAuthorized(status === "ok"); setPasswordChangeRequired(status === "password-change"); } }).catch(err => { if (active) { setError(err instanceof Error ? err.message : "Could not verify access."); void getSupabaseBrowserClient().auth.signOut(); } }).finally(() => { if (active) setChecking(false); });
     return () => { active = false; };
   }, []);
 
@@ -35,13 +39,29 @@ export function ProgramAdminPortal() {
       const supabase = getSupabaseBrowserClient();
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (authError) throw new Error("Email or password is incorrect.");
-      const ok = await verifyAdmin();
-      if (!ok) { await supabase.auth.signOut(); throw new Error("Sign-in did not return an active session."); }
-      setAuthorized(true);
+      const status = await verifyAdmin();
+      if (status === "signed-out") { await supabase.auth.signOut(); throw new Error("Sign-in did not return an active session."); }
+      setPasswordChangeRequired(status === "password-change");
+      setAuthorized(status === "ok");
     } catch (err) {
       if (err instanceof Error) setError(err.message);
       else setError("Could not sign in. Please try again.");
     } finally { setBusy(false); }
+  }
+
+  async function changeTemporaryPassword(event: FormEvent) {
+    event.preventDefault(); setError("");
+    if (newPassword.length < 12) { setError("Use at least 12 characters for your new password."); return; }
+    if (newPassword !== confirmPassword) { setError("The new passwords do not match."); return; }
+    setBusy(true);
+    try {
+      const token = await getSupabaseAccessToken();
+      const response = await fetch("/api/programs/password", { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ password: newPassword }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not change password.");
+      setPasswordChangeRequired(false); setAuthorized(true); setPassword(""); setNewPassword(""); setConfirmPassword("");
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not change password."); }
+    finally { setBusy(false); }
   }
 
   async function signOut() {
@@ -50,6 +70,7 @@ export function ProgramAdminPortal() {
   }
 
   if (checking) return <main className="grid min-h-screen place-items-center bg-[#f4f2ec] p-6 text-[#193a34]"><p className="text-sm text-black/60">Checking secure access…</p></main>;
+  if (!authorized && passwordChangeRequired) return <main className="grid min-h-screen place-items-center bg-[#f4f2ec] px-4 py-10 text-[#193a34]"><div className="w-full max-w-md rounded-[2rem] border border-black/10 bg-white p-7 shadow-xl sm:p-10"><div className="mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d36] text-white"><LockKeyhole size={22}/></div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#a7773e]">Temporary password</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Set a new password</h1><p className="mt-2 text-sm leading-6 text-black/60">For your account’s security, change the temporary password before continuing.</p><form onSubmit={changeTemporaryPassword} className="mt-8 space-y-5"><label className="block text-sm font-semibold">New password<input required minLength={12} type="password" autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-black/15 px-4 py-3 font-normal outline-none focus:border-[#173d36]" placeholder="At least 12 characters"/></label><label className="block text-sm font-semibold">Confirm new password<input required minLength={12} type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-black/15 px-4 py-3 font-normal outline-none focus:border-[#173d36]" placeholder="Enter it again"/></label>{error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}<button disabled={busy} className="w-full rounded-xl bg-[#173d36] px-5 py-3 font-semibold text-white disabled:opacity-60">{busy ? "Updating password…" : "Change password and continue"}</button></form><button onClick={signOut} className="mt-4 w-full text-sm text-black/60 underline">Sign out</button></div></main>;
   if (!authorized) return <main className="grid min-h-screen place-items-center bg-[#f4f2ec] px-4 py-10 text-[#193a34]"><div className="w-full max-w-md rounded-[2rem] border border-black/10 bg-white p-7 shadow-xl sm:p-10">
     <div className="mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173d36] text-white"><CalendarDays size={23}/></div>
     <p className="text-xs font-bold uppercase tracking-[.2em] text-[#a7773e]">EduMax · Events</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Program dashboard</h1><p className="mt-2 text-sm leading-6 text-black/60">Sign in with an authorized event admin account to create and manage public event programs.</p>

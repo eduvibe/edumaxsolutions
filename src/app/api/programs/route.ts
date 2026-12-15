@@ -3,7 +3,7 @@ import { z } from "zod";
 import { randomBytes } from "node:crypto";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
-import { requireAdmin } from "@/app/api/_lib/supabaseAuth";
+import { requireProgramAdmin } from "@/app/api/programs/_lib/auth";
 
 const agendaItem = z.object({ time: z.string().max(80), title: z.string().min(1).max(180), detail: z.string().max(500) });
 const programSchema = z.object({
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   if (!(isConfigured())) return setupError();
-  const auth = await requireAdmin(request);
+  const auth = await requireProgramAdmin(request);
   if ("error" in auth) return auth.error;
   const parsed = programSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid program details", details: parsed.error.flatten() }, { status: 400 });
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   if (!(isConfigured())) return setupError();
-  const auth = await requireAdmin(request);
+  const auth = await requireProgramAdmin(request);
   if ("error" in auth) return auth.error;
   const parsed = programSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || !parsed.data.slug) return NextResponse.json({ error: "Invalid program details" }, { status: 400 });
@@ -65,7 +65,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   if (!(isConfigured())) return setupError();
-  const auth = await requireAdmin(request);
+  const auth = await requireProgramAdmin(request);
   if ("error" in auth) return auth.error;
   const slug = new URL(request.url).searchParams.get("slug") ?? "";
   if (!/^[a-z0-9-]{12,80}$/.test(slug)) return NextResponse.json({ error: "Invalid program" }, { status: 400 });

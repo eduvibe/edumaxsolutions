@@ -2,15 +2,22 @@ import { notFound } from "next/navigation";
 import { CalendarDays, MapPin, Clock3, Sparkles } from "lucide-react";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
+import { ChristmasConcertProgram } from "@/components/programs/ChristmasConcertProgram";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Event Program | EduMax Solutions", robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  return slug === "distinct-star-christmas-concert-2026"
+    ? { title: "Distinct Star Schools Christmas Concert 2026", description: "Christmas Concert programme flow and hymn lyrics for Distinct Star Schools, 16 December 2026.", robots: { index: true, follow: true } }
+    : { title: "Event Program | EduMax Solutions", robots: { index: false, follow: false } };
+}
 
 type AgendaItem = { time: string; title: string; detail: string };
 type EventProgram = { title: string; event_date: string; venue: string; description: string; agenda: AgendaItem[] };
 export default async function PublicEventProgram({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!/^[a-z0-9-]{12,80}$/.test(slug)) notFound();
+  if (slug === "distinct-star-christmas-concert-2026") return <ChristmasConcertProgram/>;
   const env = getPlatformPublicEnv();
   if (!(env.platformMode === "supabase" && env.supabaseConfigured) || !getPlatformServerEnv().supabase.serviceRoleKey) notFound();
   let program: EventProgram | null = null;

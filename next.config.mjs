@@ -3,6 +3,18 @@ import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+// Supabase's current Vercel integration uses server-named URL/publishable-key variables.
+// Those two values (and the non-secret mode selector) must be inlined for browser auth code;
+// the secret key is deliberately never copied into Next.js's client-visible `env` map.
+const publicSupabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").trim();
+const publicSupabaseKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || "").trim();
+const platformMode = (process.env.NEXT_PUBLIC_PLATFORM_MODE || process.env.PLATFORM_MODE || "").trim();
+const publicBuildEnv = {
+  ...(publicSupabaseUrl ? { NEXT_PUBLIC_SUPABASE_URL: publicSupabaseUrl } : {}),
+  ...(publicSupabaseKey ? { NEXT_PUBLIC_SUPABASE_ANON_KEY: publicSupabaseKey } : {}),
+  ...(platformMode === "demo" || platformMode === "supabase" ? { NEXT_PUBLIC_PLATFORM_MODE: platformMode } : {}),
+};
+
 // Start in report-only mode: review real browser violations and refine the source list
 // before considering enforcement. No requests are blocked by this header.
 const contentSecurityPolicyReportOnly = [
@@ -21,6 +33,7 @@ const contentSecurityPolicyReportOnly = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  env: publicBuildEnv,
   poweredByHeader: false,
   // libsql ships a native binding; keep it out of the server bundle (Bravo online payments).
   serverExternalPackages: ["@libsql/client", "libsql"],

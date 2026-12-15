@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 const trimmed = <T extends z.ZodTypeAny>(schema: T) =>
-  z.preprocess((v) => (typeof v === "string" ? v.trim() : v), schema);
+  z.preprocess((v) => {
+    if (typeof v !== "string") return v;
+    const value = v.trim();
+    return value || undefined;
+  }, schema.optional());
 
 const publicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: trimmed(z.string().url()).optional(),
@@ -15,6 +19,7 @@ const serverEnvSchema = z.object({
   CLOUDINARY_API_KEY: trimmed(z.string().min(1)).optional(),
   CLOUDINARY_API_SECRET: trimmed(z.string().min(1)).optional(),
   CLOUDINARY_UPLOAD_FOLDER: trimmed(z.string().min(1)).optional(),
+  SUPABASE_SECRET_KEY: trimmed(z.string().min(1)).optional(),
   SUPABASE_SERVICE_ROLE_KEY: trimmed(z.string().min(1)).optional(),
 });
 
@@ -58,6 +63,7 @@ export function getPlatformServerEnv() {
     CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
     CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
     CLOUDINARY_UPLOAD_FOLDER: process.env.CLOUDINARY_UPLOAD_FOLDER,
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
   });
   const env = parsed.success ? parsed.data : {};
@@ -75,7 +81,8 @@ export function getPlatformServerEnv() {
       uploadFolder: env.CLOUDINARY_UPLOAD_FOLDER ?? "edumax",
     },
     supabase: {
-      serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+      // Supabase's current server-only key name; retain the legacy alias during migration.
+      serviceRoleKey: env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY,
     },
   };
 }

@@ -7,3 +7,7 @@ export function getRegistryDashboardPath(env: Record<string, string | undefined>
   const path = raw && raw.startsWith("/") ? raw : DEFAULT_REGISTRY_DASHBOARD_PATH;
   return path.replace(/\/+$/, "") || DEFAULT_REGISTRY_DASHBOARD_PATH;
 }
+
+export function isRegistryDashboardRoute(requestedPath: string, dashboardPath = getRegistryDashboardPath()): boolean {
+  return requestedPath === dashboardPath || requestedPath.startsWith(`${dashboardPath}/`);
+}

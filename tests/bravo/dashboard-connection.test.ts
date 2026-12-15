@@ -56,4 +56,15 @@ describe("hosted Bravo dashboard browser transport", () => {
     expect(localStorage.getItem).not.toHaveBeenCalled();
     expect(localStorage.setItem).not.toHaveBeenCalled();
   });
+
+  it("persists activity in the same tab and clears it with the staff token on sign-out", async () => {
+    const connection = await import("../../services/bravo-central/dashboard/web/connection.js");
+    connection.setVendorLastActivity(1760000000000);
+    expect(connection.readVendorLastActivity()).toBe(1760000000000);
+    expect(connection.VENDOR_IDLE_TIMEOUT_MS).toBe(10 * 60 * 1000);
+
+    connection.setVendorCredential("");
+    expect(connection.readVendorCredential()).toBe("");
+    expect(connection.readVendorLastActivity()).toBe(0);
+  });
 });

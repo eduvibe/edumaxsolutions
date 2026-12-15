@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getConsolePath } from "@/lib/bravo/consolePath";
-import { getRegistryDashboardPath } from "@/lib/bravo/registryDashboardPath";
+import { getRegistryDashboardPath, isRegistryDashboardRoute } from "@/lib/bravo/registryDashboardPath";
 
 describe("getConsolePath", () => {
   it("defaults to /learning/centre/7f2k9", () => {
@@ -29,5 +29,12 @@ describe("getRegistryDashboardPath", () => {
     };
     expect(getConsolePath(env)).toBe("/learning/centre/private");
     expect(getRegistryDashboardPath(env)).toBe("/registry-ops");
+  });
+  it("matches the dashboard root and nested screens without capturing other app routes", () => {
+    const path = getRegistryDashboardPath({});
+    expect(isRegistryDashboardRoute(path, path)).toBe(true);
+    expect(isRegistryDashboardRoute(`${path}/schools`, path)).toBe(true);
+    expect(isRegistryDashboardRoute("/event-admin", path)).toBe(false);
+    expect(isRegistryDashboardRoute("/programs/spring-event", path)).toBe(false);
   });
 });

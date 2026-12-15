@@ -19,7 +19,15 @@ import { createRoot } from 'react-dom/client';
 import { Desk, Btn, Link, Modal } from './ui.jsx';
 import { Shell, vendorGroups, registryBody, labels } from './registry-shell.jsx';
 import { Wordmark } from './identity.jsx';
-import { configure, request, readVendorCredential, setVendorCredential } from './connection.js';
+import {
+  configure,
+  request,
+  readVendorCredential,
+  readVendorLastActivity,
+  setVendorCredential,
+  setVendorLastActivity,
+  VENDOR_IDLE_TIMEOUT_MS,
+} from './connection.js';
 import * as registry from './vendor.jsx';
 import './styles.css';
 import './brand/splash.css';
@@ -108,6 +116,7 @@ export function Dashboard({ basePath = '' } = {}) {
       return;
     }
     setVendorCredential(credential);
+    setVendorLastActivity(Date.now());
     StaffToken(credential);
     Busy(true);
     E('');
@@ -121,14 +130,15 @@ export function Dashboard({ basePath = '' } = {}) {
       E(e.message || 'Staff authentication failed.');
     }
   }
-  function signOut() {
+  const signOut = useCallback((message = '') => {
     releaseSyncAttempted.current = false;
     setVendorCredential('');
     StaffToken('');
     SetState(null);
     LoginToken('');
     E('');
-  }
+    T(message);
+  }, []);
   // One action round trip: the registry returns the whole new state, so nothing is patched by
   // hand and two screens cannot disagree.
   const action = (body) => call('action', body);
@@ -203,6 +213,65 @@ export function Dashboard({ basePath = '' } = {}) {
       window.removeEventListener('popstate', onPop);
     };
   }, [basePath, load, syncGithubRelease]);
+
+  // Operators are signed out after ten minutes without local activity. The timestamp lives
+  // beside the tab-scoped credential so a refresh cannot silently restart the idle window.
+  useEffect(() => {
+    if (!staffToken) return undefined;
+
+    let lastActivityAt = readVendorLastActivity();
+    if (!lastActivityAt) {
+      lastActivityAt = Date.now();
+      setVendorLastActivity(lastActivityAt);
+    }
+    let timer;
+    let signedOut = false;
+
+    const checkIdle = () => {
+      if (signedOut) return;
+      lastActivityAt = Math.max(lastActivityAt, readVendorLastActivity());
+      const remaining = VENDOR_IDLE_TIMEOUT_MS - (Date.now() - lastActivityAt);
+      if (remaining <= 0) {
+        signedOut = true;
+        signOut('You were signed out after 10 minutes of inactivity.');
+        return;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(checkIdle, remaining);
+    };
+
+    const onActivity = () => {
+      if (signedOut) return;
+      lastActivityAt = Date.now();
+      setVendorLastActivity(lastActivityAt);
+      clearTimeout(timer);
+      timer = setTimeout(checkIdle, VENDOR_IDLE_TIMEOUT_MS);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') checkIdle();
+    };
+
+    checkIdle();
+    window.addEventListener('pointerdown', onActivity, { passive: true });
+    window.addEventListener('keydown', onActivity);
+    window.addEventListener('scroll', onActivity, { passive: true });
+    window.addEventListener('touchstart', onActivity, { passive: true });
+    window.addEventListener('mousemove', onActivity, { passive: true });
+    window.addEventListener('focus', checkIdle);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown', onActivity);
+      window.removeEventListener('keydown', onActivity);
+      window.removeEventListener('scroll', onActivity);
+      window.removeEventListener('touchstart', onActivity);
+      window.removeEventListener('mousemove', onActivity);
+      window.removeEventListener('focus', checkIdle);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [staffToken, signOut]);
 
   // Keep checking while an authorized operator leaves the dashboard open. With no browser
   // session there is no caller; the manual update-page action remains available.

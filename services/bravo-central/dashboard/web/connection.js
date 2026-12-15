@@ -44,6 +44,24 @@ let operatorKey = '';
 let activeRole = '';
 let vendorCredential = '';
 const VENDOR_CREDENTIAL = 'bravo-registry-staff-token';
+const VENDOR_LAST_ACTIVITY = 'bravo-registry-last-activity';
+export const VENDOR_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
+
+export function readVendorLastActivity() {
+  try {
+    const timestamp = Number(sessionStorage.getItem(VENDOR_LAST_ACTIVITY));
+    return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setVendorLastActivity(timestamp) {
+  try {
+    if (Number.isFinite(timestamp) && timestamp > 0) sessionStorage.setItem(VENDOR_LAST_ACTIVITY, String(timestamp));
+    else sessionStorage.removeItem(VENDOR_LAST_ACTIVITY);
+  } catch {}
+}
 
 export function readVendorCredential() {
   if (vendorCredential) return vendorCredential;
@@ -57,7 +75,10 @@ export function setVendorCredential(value) {
   vendorCredential = String(value || '').trim();
   try {
     if (vendorCredential) sessionStorage.setItem(VENDOR_CREDENTIAL, vendorCredential);
-    else sessionStorage.removeItem(VENDOR_CREDENTIAL);
+    else {
+      sessionStorage.removeItem(VENDOR_CREDENTIAL);
+      sessionStorage.removeItem(VENDOR_LAST_ACTIVITY);
+    }
   } catch {}
   return vendorCredential;
 }

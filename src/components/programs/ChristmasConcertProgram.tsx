@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ConcertTimers } from "@/components/programs/ConcertTimers";
+import { ChristmasGreeting } from "@/components/programs/ChristmasGreeting";
 
 const schedule = [
   ["Prayer", "Parent"],
@@ -52,15 +54,15 @@ const groups = [
 function HymnDisclosure({ id, number, title, verses, includeRefrain = false }: {
   id: string; number: number; title: string; verses: string[]; includeRefrain?: boolean;
 }) {
-  return <details id={id} name="concert-hymns" className="group scroll-mt-36 rounded-xl border border-[#d9dee7] bg-white">
-    <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-4 marker:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
+  return <details id={id} name="concert-hymns" className="group scroll-mt-36 border-b border-[#d9dee7]">
+    <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 py-4 marker:hidden [&::-webkit-details-marker]:hidden">
       <span className="shrink-0 text-xs font-bold uppercase tracking-[.12em] text-[#a21d2a]">Hymn {number}</span>
       <span className="min-w-0 flex-1 font-semibold text-[#183456]">{title}</span>
       <span className="shrink-0 text-xs text-[#5f6d7e] group-open:hidden">Show lyrics</span>
       <span className="hidden shrink-0 text-xs text-[#5f6d7e] group-open:inline">Hide lyrics</span>
     </summary>
-    <div className="border-t border-[#e8ebf0] px-4 py-5 sm:px-6">
-      <div className="grid gap-4 sm:grid-cols-2">{verses.map((verse, index) => <div key={index} className="rounded-lg bg-[#f7f8fa] p-4">
+    <div className="border-t border-[#e8ebf0] py-4">
+      <div className="grid gap-4 sm:grid-cols-2">{verses.map((verse, index) => <div key={index} className="border-t border-[#edf0f4] py-4">
         <p className="mb-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#a21d2a]">Verse {index + 1}</p>
         <p className="whitespace-pre-line font-serif text-sm leading-6 text-[#263548]">{verse}</p>
         {includeRefrain && <div className="mt-4 border-l-2 border-[#a21d2a] pl-3"><p className="mb-1 text-[11px] font-bold uppercase tracking-[.12em] text-[#a21d2a]">Refrain</p><p className="whitespace-pre-line font-serif text-sm leading-6 text-[#263548]">{refrain}</p></div>}
@@ -97,18 +99,19 @@ export function ChristmasConcertProgram() {
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#475467]">
           <span className="whitespace-nowrap font-semibold">Wednesday, 16 December 2026</span><span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-[#a21d2a] sm:block"/><span className="whitespace-nowrap">10:00 a.m.</span>
         </div>
-        <a href="/events/distinct-star-christmas-concert-2026-poster.jpg" download="Distinct-Star-Schools-Christmas-Concert-2026.jpg" className="mt-6 inline-flex min-h-11 items-center rounded-lg border border-[#183456] px-4 py-2.5 text-sm font-semibold text-[#183456] hover:bg-[#f5f7fa]">View event flyer</a>
+        <ConcertTimers/>
+        <a href="/events/distinct-star-christmas-concert-2026-poster.jpg" download="Distinct-Star-Schools-Christmas-Concert-2026.jpg" className="mt-4 inline-block min-h-11 py-2 text-sm font-semibold text-[#a21d2a] underline underline-offset-4">Download event flyer</a>
       </div>
     </section>
 
     <div className="mx-auto max-w-5xl space-y-7 px-4 py-7 sm:space-y-9 sm:px-8 sm:py-10">
-      <section id="programme" className="scroll-mt-36 rounded-xl border border-[#d9dee7] bg-white p-4 shadow-sm sm:p-6">
+      <section id="programme" className="scroll-mt-36 border-t border-[#d9dee7] py-5 sm:py-7">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e8ebf0] pb-4">
           <div><p className="text-xs font-bold uppercase tracking-[.12em] text-[#667085]">Event schedule</p><h2 className="mt-1 font-serif text-2xl font-bold text-[#183456] sm:text-3xl">Programme flow</h2></div>
           <span className="text-sm font-semibold text-[#475467]">24 items</span>
         </div>
-        <div className="space-y-2">{groups.map((group, groupIndex) => <details key={group.title} name="concert-programme" open={groupIndex === 0} className="group rounded-lg border border-[#e4e7ec]">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg bg-[#f8f9fb] px-3 py-3 marker:hidden hover:bg-[#f2f4f7] sm:px-4 [&::-webkit-details-marker]:hidden">
+        <div className="space-y-2">{groups.map((group, groupIndex) => <details key={group.title} name="concert-programme" open={groupIndex === 0} className="group border-b border-[#e4e7ec]">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-1 py-3 marker:hidden hover:text-[#a21d2a] sm:px-2 [&::-webkit-details-marker]:hidden">
             <span className="min-w-0 flex-1 font-semibold text-[#253b59]">{group.title}</span><span className="shrink-0 text-xs text-[#667085]">{group.range}</span><span aria-hidden="true" className="w-5 shrink-0 text-center font-medium text-[#667085] group-open:hidden">+</span><span aria-hidden="true" className="hidden w-5 shrink-0 text-center font-medium text-[#667085] group-open:inline">−</span>
           </summary>
           <ol className="divide-y divide-[#edf0f4] px-3 sm:px-4">{group.items.map(([title, presenter], itemIndex) => {
@@ -121,7 +124,7 @@ export function ChristmasConcertProgram() {
         </details>)}</div>
       </section>
 
-      <section id="hymns" className="scroll-mt-36 rounded-xl border border-[#d9dee7] bg-white p-4 shadow-sm sm:p-6">
+      <section id="hymns" className="scroll-mt-36 border-t border-[#d9dee7] py-5 sm:py-7">
         <div className="mb-4 border-b border-[#e8ebf0] pb-4"><p className="text-xs font-bold uppercase tracking-[.12em] text-[#667085]">Words for everyone</p><h2 className="mt-1 font-serif text-2xl font-bold text-[#183456] sm:text-3xl">Hymns</h2><p className="mt-1 text-sm text-[#667085]">Tap a hymn to open or close the lyrics.</p></div>
         <div className="space-y-3">
           <HymnDisclosure id="hymn-1" number={1} title="O Come, All Ye Faithful" verses={hymnOne} includeRefrain/>
@@ -129,7 +132,7 @@ export function ChristmasConcertProgram() {
         </div>
       </section>
 
-      <footer className="pb-4 pt-2 text-center"><p className="font-serif text-lg font-bold text-[#183456]">Merry Christmas</p><p className="mt-1 text-xs text-[#667085]">Distinct Star Schools · Christmas Concert 2026</p><Link href="/" className="mt-4 inline-block text-sm font-semibold text-[#a21d2a] underline-offset-4 hover:underline">Visit EduMax Solutions</Link></footer>
+      <footer className="border-t border-[#d9dee7] pb-5 pt-4 text-center"><ChristmasGreeting/><p className="mt-4 text-[11px] text-[#667085]">Christmas Concert 2026 · Hosted by <Link href="/" className="font-semibold text-[#a21d2a] underline-offset-4 hover:underline">EduMax Solutions</Link></p></footer>
     </div>
   </main>;
 }

@@ -145,3 +145,25 @@
   .animate-tilt { animation: tilt 8s ease-in-out infinite; }
 
 }
+
+@keyframes merry-pop {
+  0% { opacity: 0; transform: scale(.7); }
+  55% { opacity: 1; transform: scale(1.08); }
+  75% { transform: scale(.97); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes merry-burst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+  14% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--burst-x)), calc(-50% + var(--burst-y))) scale(.75) rotate(150deg); }
+}
+.greeting-burst { animation: merry-pop .7s cubic-bezier(.2,.75,.25,1) both; }
+.greeting-particle { position: absolute; left: 50%; top: 50%; width: 5px; height: 8px; border-radius: 2px; animation: merry-burst 1s ease-out both; pointer-events: none; }
+.greeting-particle-0 { background: #a21d2a; }
+.greeting-particle-1 { background: #d2a73f; }
+.greeting-particle-2 { background: #183456; }
+.greeting-particle-3 { background: #72865b; }
+@media (prefers-reduced-motion: reduce) {
+  .greeting-burst, .greeting-particle { animation: none; }
+  .greeting-particle { display: none; }
+}

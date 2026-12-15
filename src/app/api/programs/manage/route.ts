@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireProgramAdmin } from "@/app/api/programs/_lib/auth";
 import { getProgramsServerClient } from "@/lib/programs/supabaseServer";
-import { getProgramsDatabaseConfig, getProgramsSecretKey } from "@/lib/programs/config";
+import { getProgramsPublicConfig, getProgramsSecretKey } from "@/lib/programs/config";
 
 export async function GET(request: Request) {
-  if (!getProgramsDatabaseConfig().configured || !getProgramsSecretKey()) {
+  if (!getProgramsPublicConfig().configured || !getProgramsSecretKey()) {
     return NextResponse.json({ error: "Event Programs Supabase variables are not configured." }, { status: 503 });
   }
   const auth = await requireProgramAdmin(request);

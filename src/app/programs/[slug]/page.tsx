@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { CalendarDays, MapPin, Clock3, Sparkles } from "lucide-react";
 import { getProgramsServerClient } from "@/lib/programs/supabaseServer";
-import { getProgramsDatabaseConfig, getProgramsSecretKey } from "@/lib/programs/config";
+import { getProgramsPublicConfig, getProgramsSecretKey } from "@/lib/programs/config";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Event Program | EduMax Solutions", robots: { index: false, follow: false } };
@@ -11,7 +11,7 @@ type EventProgram = { title: string; event_date: string; venue: string; descript
 export default async function PublicEventProgram({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!/^[a-z0-9-]{12,80}$/.test(slug)) notFound();
-  if (!getProgramsDatabaseConfig().configured || !getProgramsSecretKey()) notFound();
+  if (!getProgramsPublicConfig().configured || !getProgramsSecretKey()) notFound();
   let program: EventProgram | null = null;
   try {
     const result = await getProgramsServerClient().from("event_programs").select("title,event_date,venue,description,agenda").eq("slug", slug).eq("published", true).maybeSingle();

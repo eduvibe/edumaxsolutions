@@ -38,7 +38,12 @@ export function ProgramAdminPortal() {
     try {
       const supabase = getSupabaseBrowserClient();
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (authError) throw new Error("Email or password is incorrect.");
+      if (authError) {
+        if (authError.code === "email_not_confirmed") throw new Error("Supabase has not confirmed this email address. Confirm the user in Authentication → Users, then try again.");
+        if (authError.code === "invalid_credentials") throw new Error("Supabase rejected this email/password. Check that the SQL reset and this website use the same Supabase project, and re-enter the exact temporary password.");
+        if (authError.status === 429) throw new Error("Too many sign-in attempts. Wait a few minutes, then try again.");
+        throw new Error(`Supabase sign-in failed: ${authError.message}`);
+      }
       const status = await verifyAdmin();
       if (status === "signed-out") { await supabase.auth.signOut(); throw new Error("Sign-in did not return an active session."); }
       setPasswordChangeRequired(status === "password-change");

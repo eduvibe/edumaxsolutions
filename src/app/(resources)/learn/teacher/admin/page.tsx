@@ -26,10 +26,6 @@ export default async function AdminPage() {
           <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">Admin</h1>
           <p className="max-w-2xl text-sm text-black/70 dark:text-white/70">Manage user roles. Admin access required.</p>
           <div className="text-sm font-semibold">
-            <Link href="/learn/teacher/admin/programs" className="hover:underline underline-offset-4 text-black/80 dark:text-white/80">
-              Event programs & QR codes →
-            </Link>
-            <span className="px-2 text-black/40 dark:text-white/40">•</span>
             <Link href="/learn/teacher/admin/curriculum" className="hover:underline underline-offset-4 text-black/80 dark:text-white/80">
               Manage curriculum →
             </Link>

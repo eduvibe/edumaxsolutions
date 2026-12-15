@@ -52,7 +52,7 @@ const groups = [
 function HymnDisclosure({ id, number, title, verses, includeRefrain = false }: {
   id: string; number: number; title: string; verses: string[]; includeRefrain?: boolean;
 }) {
-  return <details id={id} className="group scroll-mt-36 rounded-xl border border-[#d9dee7] bg-white">
+  return <details id={id} name="concert-hymns" className="group scroll-mt-36 rounded-xl border border-[#d9dee7] bg-white">
     <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-4 marker:hidden sm:px-5 [&::-webkit-details-marker]:hidden">
       <span className="shrink-0 text-xs font-bold uppercase tracking-[.12em] text-[#a21d2a]">Hymn {number}</span>
       <span className="min-w-0 flex-1 font-semibold text-[#183456]">{title}</span>
@@ -107,7 +107,7 @@ export function ChristmasConcertProgram() {
           <div><p className="text-xs font-bold uppercase tracking-[.12em] text-[#667085]">Event schedule</p><h2 className="mt-1 font-serif text-2xl font-bold text-[#183456] sm:text-3xl">Programme flow</h2></div>
           <span className="text-sm font-semibold text-[#475467]">24 items</span>
         </div>
-        <div className="space-y-2">{groups.map((group, groupIndex) => <details key={group.title} open={groupIndex === 0} className="group rounded-lg border border-[#e4e7ec]">
+        <div className="space-y-2">{groups.map((group, groupIndex) => <details key={group.title} name="concert-programme" open={groupIndex === 0} className="group rounded-lg border border-[#e4e7ec]">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-lg bg-[#f8f9fb] px-3 py-3 marker:hidden hover:bg-[#f2f4f7] sm:px-4 [&::-webkit-details-marker]:hidden">
             <span className="min-w-0 flex-1 font-semibold text-[#253b59]">{group.title}</span><span className="shrink-0 text-xs text-[#667085]">{group.range}</span><span aria-hidden="true" className="w-5 shrink-0 text-center font-medium text-[#667085] group-open:hidden">+</span><span aria-hidden="true" className="hidden w-5 shrink-0 text-center font-medium text-[#667085] group-open:inline">−</span>
           </summary>

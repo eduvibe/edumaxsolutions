@@ -58,7 +58,7 @@ create policy topic_notes_insert_auth
 on public.topic_notes
 for insert
 to authenticated
-with check (public.is_teacher());
+with check (public.is_teacher() and content = '');
 
 create policy topic_notes_update_auth
 on public.topic_notes

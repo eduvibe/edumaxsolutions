@@ -1,3 +1,4 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
@@ -31,7 +32,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     .from("suggestion_votes")
     .select("teacher_id,vote_type")
     .eq("suggestion_id", suggestion.id);
-  if (voteErr) return NextResponse.json({ error: voteErr.message }, { status: 400 });
+  if (voteErr) return NextResponse.json({ error: publicServiceError(voteErr, "note-suggestions.[id]") }, { status: 400 });
 
   const approveCount = (votes ?? []).filter((v) => v.vote_type === "approve").length;
   const rejectCount = (votes ?? []).filter((v) => v.vote_type === "reject").length;

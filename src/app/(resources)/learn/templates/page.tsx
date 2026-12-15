@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getPlatformRole } from "@/lib/platform/session";
 import { getTeacherById, listTemplates } from "@/lib/platform/store";
+import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
 import { Download, Eye, Presentation, Upload } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -49,7 +50,8 @@ export default async function TemplatesPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {slidesOnly.map((t) => {
               const author = getTeacherById(t.uploadedBy);
-              const hasPreview = Boolean(t.previewImageUrl);
+              const previewUrl = safeHttpsUrl(t.previewImageUrl);
+              const hasPreview = Boolean(previewUrl);
               return (
                 <div
                   key={t.id}
@@ -60,7 +62,7 @@ export default async function TemplatesPage() {
                       {hasPreview ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
-                          src={t.previewImageUrl ?? ""}
+                          src={previewUrl ?? ""}
                           alt={`${t.title} preview`}
                           className="absolute inset-0 h-full w-full object-cover"
                           loading="lazy"
@@ -97,7 +99,7 @@ export default async function TemplatesPage() {
                         variant="secondary"
                         className="flex-1 rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                       >
-                        <a href={t.previewImageUrl ?? ""} target="_blank" rel="noreferrer">
+                        <a href={previewUrl ?? "#"} target="_blank" rel="noopener noreferrer">
                           <Eye className="mr-2 h-4 w-4" />
                           Preview
                         </a>

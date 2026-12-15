@@ -1,7 +1,9 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireAdmin } from "@/app/api/_lib/supabaseAuth";
+import { readBoundedFormData, readBoundedText } from "@/app/api/_lib/boundedRequestBody";
 
 type CsvRow = Record<string, string>;
 
@@ -99,13 +101,13 @@ function deriveYearOrder(yearGroup: string | null | undefined) {
 }
 
 const rowSchema = z.object({
-  subject: z.string().min(2),
-  subject_slug: z.string().optional(),
+  subject: z.string().min(2).max(120),
+  subject_slug: z.string().max(120).optional(),
   section: z.enum(["primary", "jss", "sss"]),
-  year_group: z.string().optional(),
-  topic: z.string().min(2),
-  topic_slug: z.string().optional(),
-  lessons: z.string().optional(),
+  year_group: z.string().max(40).optional(),
+  topic: z.string().min(2).max(120),
+  topic_slug: z.string().max(120).optional(),
+  lessons: z.string().max(20_000).optional(),
 });
 
 export async function POST(req: Request) {
@@ -121,8 +123,15 @@ export async function POST(req: Request) {
   const contentType = req.headers.get("content-type") ?? "";
   let csvText = "";
 
-  if (contentType.includes("multipart/form-data")) {
-    const form = await req.formData();
+  if (contentType.toLowerCase().includes("multipart/form-data")) {
+    const parsedForm = await readBoundedFormData(req, 2 * 1024 * 1024);
+    if (!parsedForm.ok) {
+      return NextResponse.json(
+        { error: parsedForm.reason === "too_large" ? "CSV upload exceeds 2 MiB" : "Invalid multipart request" },
+        { status: parsedForm.reason === "too_large" ? 413 : 400 }
+      );
+    }
+    const form = parsedForm.formData;
     const file = form.get("file");
     if (file instanceof File) {
       csvText = await file.text();
@@ -131,14 +140,26 @@ export async function POST(req: Request) {
       csvText = typeof pasted === "string" ? pasted : "";
     }
   } else {
-    const body = (await req.json().catch(() => ({}))) as { csv?: string };
-    csvText = typeof body.csv === "string" ? body.csv : "";
+    const boundedBody = await readBoundedText(req, 2 * 1024 * 1024);
+    if (!boundedBody.ok) {
+      return NextResponse.json(
+        { error: boundedBody.reason === "too_large" ? "CSV upload exceeds 2 MiB" : "Invalid request body" },
+        { status: boundedBody.reason === "too_large" ? 413 : 400 }
+      );
+    }
+    try {
+      const body = JSON.parse(boundedBody.text) as { csv?: unknown };
+      csvText = typeof body.csv === "string" ? body.csv : "";
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
   }
 
   if (!csvText.trim()) return NextResponse.json({ error: "Missing CSV" }, { status: 400 });
 
   const parsed = parseCsv(csvText);
   if (parsed.length === 0) return NextResponse.json({ error: "No rows found" }, { status: 400 });
+  if (parsed.length > 500) return NextResponse.json({ error: "CSV may contain at most 500 data rows" }, { status: 413 });
 
   const errors: { row: number; error: string }[] = [];
   const normalizedRows: Array<z.infer<typeof rowSchema>> = [];
@@ -159,10 +180,23 @@ export async function POST(req: Request) {
       errors.push({ row: i + 2, error: "Invalid row" });
       continue;
     }
+    const lessonTitles = (check.data.lessons ?? "").split("|").map((title) => title.trim()).filter(Boolean);
+    if (lessonTitles.length > 100 || lessonTitles.some((title) => title.length > 200)) {
+      errors.push({ row: i + 2, error: "Invalid lesson list" });
+      continue;
+    }
     normalizedRows.push(check.data);
   }
 
   if (normalizedRows.length === 0) return NextResponse.json({ error: "No valid rows", details: errors }, { status: 400 });
+
+  const totalLessons = normalizedRows.reduce((total, row) => {
+    const lessons = (row.lessons ?? "").split("|").map((title) => title.trim()).filter(Boolean);
+    return total + lessons.length;
+  }, 0);
+  if (totalLessons > 5_000) return NextResponse.json({ error: "CSV may contain at most 5000 lessons" }, { status: 413 });
+  const subjectCount = new Set(normalizedRows.map((row) => (row.subject_slug?.trim() || slugify(row.subject)).trim())).size;
+  if (subjectCount > 100) return NextResponse.json({ error: "CSV may contain at most 100 subjects" }, { status: 413 });
 
   const subjectAgg = new Map<string, { name: string; slug: string; keyStages: Set<string> }>();
   for (const r of normalizedRows) {
@@ -179,7 +213,7 @@ export async function POST(req: Request) {
   const subjectSlugs = Array.from(subjectAgg.keys());
   if (subjectSlugs.length > 0) {
     const existingSubjectsRes = await supabase.from("curriculum_subjects").select("slug,key_stages").in("slug", subjectSlugs);
-    if (existingSubjectsRes.error) return NextResponse.json({ error: existingSubjectsRes.error.message }, { status: 400 });
+    if (existingSubjectsRes.error) return NextResponse.json({ error: publicServiceError(existingSubjectsRes.error, "curriculum.import") }, { status: 400 });
     for (const raw of existingSubjectsRes.data ?? []) {
       const s = raw as Record<string, unknown>;
       const slug = typeof s.slug === "string" ? s.slug : "";
@@ -198,7 +232,7 @@ export async function POST(req: Request) {
     is_new: null,
   }));
   const upSubj = await supabase.from("curriculum_subjects").upsert(subjectsToUpsert, { onConflict: "slug" }).select("id,slug");
-  if (upSubj.error) return NextResponse.json({ error: upSubj.error.message }, { status: 400 });
+  if (upSubj.error) return NextResponse.json({ error: publicServiceError(upSubj.error, "curriculum.import") }, { status: 400 });
   const subjectIdBySlug = new Map((upSubj.data ?? []).map((s) => [s.slug as string, s.id as string]));
 
   const topicAgg = new Map<
@@ -272,7 +306,7 @@ export async function POST(req: Request) {
   }
 
   const upTopics = await supabase.from("curriculum_topics").upsert(topicsToUpsert, { onConflict: "slug" }).select("id,slug");
-  if (upTopics.error) return NextResponse.json({ error: upTopics.error.message }, { status: 400 });
+  if (upTopics.error) return NextResponse.json({ error: publicServiceError(upTopics.error, "curriculum.import") }, { status: 400 });
   const topicIdBySlug = new Map((upTopics.data ?? []).map((t) => [t.slug as string, t.id as string]));
 
   const lessonRows: Array<Record<string, unknown>> = [];
@@ -286,7 +320,7 @@ export async function POST(req: Request) {
 
   if (lessonRows.length > 0) {
     const upLessons = await supabase.from("curriculum_lessons").upsert(lessonRows, { onConflict: "topic_id,lesson_number" });
-    if (upLessons.error) return NextResponse.json({ error: upLessons.error.message }, { status: 400 });
+    if (upLessons.error) return NextResponse.json({ error: publicServiceError(upLessons.error, "curriculum.import") }, { status: 400 });
   }
 
   return NextResponse.json(

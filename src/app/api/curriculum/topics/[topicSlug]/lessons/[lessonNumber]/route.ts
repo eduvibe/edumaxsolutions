@@ -1,4 +1,6 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor, requireAdmin } from "@/app/api/_lib/supabaseAuth";
@@ -21,7 +23,9 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ topicSlug: st
   const lessonNumber = Number.parseInt(lessonNumberRaw, 10);
   if (!Number.isFinite(lessonNumber) || lessonNumber <= 0) return NextResponse.json({ error: "Invalid lesson number" }, { status: 400 });
 
-  const body = (await req.json().catch(() => ({}))) as unknown;
+  const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value;
   const parsed = patchSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
 
@@ -35,7 +39,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ topicSlug: st
   if (!topic) return NextResponse.json({ error: "Topic not found" }, { status: 404 });
 
   const { error } = await auth.supabase.from("curriculum_lessons").update(update).eq("topic_id", topic.id).eq("lesson_number", lessonNumber);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons.[lessonNumber]") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 
@@ -56,7 +60,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ topicSlug: s
   if (!topic) return NextResponse.json({ ok: true }, { status: 200 });
 
   const { error } = await auth.supabase.from("curriculum_lessons").delete().eq("topic_id", topic.id).eq("lesson_number", lessonNumber);
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons.[lessonNumber]") }, { status: 400 });
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 

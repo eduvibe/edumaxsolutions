@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, WifiOff } from "lucide-react";
+import { ArrowRight, Download, WifiOff } from "lucide-react";
 import { FloatingDecor } from "@/components/FloatingDecor";
 import { ParallaxWrapper } from "@/components/ParallaxWrapper";
 import { RequestDemoModal } from "@/components/RequestDemoModal";
@@ -40,6 +40,9 @@ export function BravoCentralHero() {
               </RequestDemoModal>
               <Button size="lg" asChild variant="outline" className="border-foreground/20 text-foreground font-medium hover:bg-foreground/5">
                 <Link href="#how-it-works">How it works <ArrowRight className="h-4 w-4 ml-2" /></Link>
+              </Button>
+              <Button size="lg" asChild className="bg-primary text-primary-foreground font-semibold">
+                <Link href="/bravo-central/download"><Download className="h-4 w-4 mr-2" />Download for Windows</Link>
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">

@@ -1,4 +1,6 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireAdmin } from "@/app/api/_lib/supabaseAuth";
@@ -19,7 +21,9 @@ export async function POST(req: Request) {
   const auth = await requireAdmin(req);
   if ("error" in auth) return auth.error;
 
-  const body = (await req.json().catch(() => ({}))) as unknown;
+  const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value;
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request", details: parsed.error.flatten() }, { status: 400 });
@@ -36,11 +40,11 @@ export async function POST(req: Request) {
   });
   const actionLink = data?.properties?.action_link;
   if (error || !actionLink || !data?.user?.id) {
-    return NextResponse.json({ error: error?.message ?? "Unable to provision tutor" }, { status: 400 });
+    return NextResponse.json({ error: publicServiceError(error, "admin.teacher-invites.provision") }, { status: 400 });
   }
 
   const { error: roleErr } = await srv.from("user_roles").upsert({ user_id: data.user.id, role: "teacher" }, { onConflict: "user_id" });
-  if (roleErr) return NextResponse.json({ error: roleErr.message }, { status: 400 });
+  if (roleErr) return NextResponse.json({ error: publicServiceError(roleErr, "admin.teacher-invites.provision") }, { status: 400 });
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto;">

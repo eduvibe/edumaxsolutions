@@ -1,0 +1,4 @@
+dashboard/dist/
+dashboard/node_modules/
+licensing/node_modules/
+licensing/.env

@@ -1,0 +1,163 @@
+/* Scoped adaptation of the supplied Bravo splash.html. */
+.bravo-splash {
+  color-scheme: light;
+  --forest: #3f1734;
+  --teal: #ee0f38;
+  --mint: #ffeff6;
+  --gold: #db9fc1;
+}
+
+.bravo-splash {
+  min-height: 100dvh;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--forest);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.92), transparent 51%),
+    radial-gradient(ellipse at 17% 18%, rgba(238, 15, 56, 0.09), transparent 35%),
+    radial-gradient(ellipse at 86% 83%, rgba(219, 159, 193, 0.07), transparent 30%),
+    linear-gradient(145deg, #fefcfe, #fceff6);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  user-select: none;
+}
+.bravo-splash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.24;
+  background-image: radial-gradient(rgba(63, 23, 52, 0.14) 0.65px, transparent 0.65px);
+  background-size: 25px 25px;
+  mask-image: radial-gradient(ellipse at center, #000 0, transparent 76%);
+}
+.bravo-splash .splash-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(-2px);
+}
+.bravo-splash .mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+}
+.bravo-splash .orbit {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(238, 15, 56, 0.25);
+  border-radius: 50%;
+  animation: orbit 18s linear infinite;
+}
+.bravo-splash .orbit::before,
+.bravo-splash .orbit::after {
+  content: '';
+  position: absolute;
+  border: 1px solid rgba(238, 15, 56, 0.18);
+  border-radius: 50%;
+}
+.bravo-splash .orbit::before {
+  inset: 10px;
+  border-style: dashed;
+}
+.bravo-splash .orbit::after {
+  inset: -3px 20px;
+  transform: rotate(58deg);
+  border-color: rgba(219, 159, 193, 0.3);
+}
+.bravo-splash .orbit-dot {
+  position: absolute;
+  top: 5px;
+  left: 29px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 5px rgba(238, 15, 56, 0.1);
+}
+.bravo-splash .logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 78px;
+  height: 78px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 15px 34px rgba(63, 23, 52, 0.16),
+    0 0 0 7px rgba(255, 255, 255, 0.78);
+  animation: settle 3.2s ease-in-out infinite;
+}
+.bravo-splash .lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 9px;
+}
+.bravo-splash .splash-wordmark {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.bravo-splash .edition {
+  margin-top: 9px;
+  color: #6b5865;
+  font-size: 9px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.bravo-splash .progress {
+  position: relative;
+  width: 144px;
+  height: 3px;
+  margin-top: 26px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #f1daea;
+}
+.bravo-splash .progress span {
+  position: absolute;
+  inset: 0 auto 0 -42%;
+  width: 42%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), #79c8b4, var(--gold));
+  animation: sweep 1.7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes settle {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes sweep {
+  to {
+    transform: translateX(340%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bravo-splash .orbit,
+  .bravo-splash .logo,
+  .bravo-splash .progress span {
+    animation: none !important;
+  }
+  .bravo-splash .progress span {
+    left: 0;
+    width: 42%;
+  }
+}

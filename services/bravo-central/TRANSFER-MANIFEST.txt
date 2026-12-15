@@ -1,0 +1,34 @@
+bravo-central-integration transfer
+repository: https://github.com/eduvibe/Bravo-Central
+branch: arena/492549b6-bravo-central
+commit: a81542c8006d0fab391ea5d19a4629b502bdb383
+  (the commit this archive was BUILT FROM. It is necessarily one commit behind the tip, because
+  the commit that adds this file cannot be named by its own contents. Trust the digest below.)
+tree:  7082ac3b8caa1c562bd3b43c801da8b85881ed16bab064284392e353932aa6b3
+  (sha256 over licensing/ and dashboard/ source, filenames and bytes, sorted. Verify with:
+   node verify-manifest.mjs <unpacked-archive-folder>)
+node: >=22.13 (measured on 22.22.3)
+
+Two trees. Both run on their own; neither needs the exam product, and neither needs the other.
+
+licensing/  THE REGISTRY. `cd licensing && npm install && npm test` -> 20 tests pass
+            (measured 2026-11-18, clean directory, one dependency).
+            `npm run vendor` starts the listener; it needs BRAVO_STUDIO_DATA plus
+            BRAVO_ISSUER_{BIND,PORT,CERT,KEY}. No build step, no React, no dashboard.
+            serve.mjs and tests/registry.test.mjs are written for this transfer and are NOT
+            in the repository; they call src/init.mjs, src/registry.mjs and src/issuer.mjs
+            unchanged. Sources: docs/handoff/transfer-source/.
+
+dashboard/  THE OPERATOR UI. `cd dashboard && npm install && npm run build` produces
+            dist/dashboard.js from entry.jsx -> web/registry-app.jsx -> the vendor screens.
+            It is the registry alone: no school office, no student desk, no paper runner.
+            Measured 2026-11-18: 315 KB minified, against 627 KB for the full application.
+            `npm run serve` serves it over loopback with the demo state in serve-dashboard.mjs.
+            In the real deployment this bundle is served by the registry process as /app.js
+            (src/service.mjs, role vendor, which builds it from web/registry-app.jsx).
+
+What is here is an import closure, not a file list from a commit: nothing in either tree
+imports a file that is missing, and tests/handoff-bundle.test.mjs in the repository checks
+that, the declared dependencies, and the absence of any private key or merchant secret.
+
+See docs/edumax-integration-answers.md for what each file is and what was measured.

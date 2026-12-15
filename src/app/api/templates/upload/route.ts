@@ -1,13 +1,17 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { templateUploadSchema } from "@/lib/schemas";
 import { createTemplate } from "@/lib/platform/store";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
+import { rejectProductionDemoWrite } from "@/app/api/_lib/demoWrites";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const parsed = templateUploadSchema.safeParse(body);
+    const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+    if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+    const parsed = templateUploadSchema.safeParse(boundedBody.value);
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Invalid input", details: parsed.error.flatten() },
@@ -45,9 +49,12 @@ export async function POST(req: Request) {
         })
         .select("id")
         .single();
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      if (error) return NextResponse.json({ error: publicServiceError(error, "templates.upload") }, { status: 400 });
       return NextResponse.json({ template: { id: data.id } }, { status: 201 });
     }
+
+    const demoWriteError = rejectProductionDemoWrite();
+    if (demoWriteError) return demoWriteError;
 
     const template = await createTemplate({
       title: parsed.data.title,

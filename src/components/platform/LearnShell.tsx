@@ -2,6 +2,7 @@
 
 import { Logo } from "@/components/Logo";
 import { RoleToggle } from "@/components/platform/RoleToggle";
+import { AdminIdleLogout } from "@/components/platform/AdminIdleLogout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PlatformRole } from "@/lib/platform/session";
@@ -67,6 +68,7 @@ export function LearnShell({
 
   return (
     <div className={cn(theme === "dark" ? "dark" : "")}>
+      <AdminIdleLogout />
       <div className="min-h-screen bg-[#f6f2ed] text-[#0f172a] dark:bg-[#0b0f14] dark:text-zinc-100">
         <header className="sticky top-0 z-40 bg-[#f6f2ed]/85 backdrop-blur dark:bg-[#0b0f14]/85">
           <div className="border-b border-black/10 dark:border-white/10">

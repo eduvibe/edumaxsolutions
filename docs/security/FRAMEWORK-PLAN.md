@@ -1,0 +1,118 @@
+# Security framework implementation and verification plan
+
+**Status date:** 2026-11-02
+**Scope:** repository code and engineering practices for EduMax Solutions. Hosted controls require separate verification.
+**Assurance statement:** this is a prioritized working plan, not certification, complete framework conformance, or a penetration-test report. Checklist items are intentionally scoped; status `Open` means not verified.
+
+## Current snapshot and highest priorities
+
+- `npm audit --omit=dev` on the checked-in lockfile reported **105 advisories: 2 low, 73 moderate, 24 high, 6 critical**. Critical transitive examples include `protobufjs`, `proxy-addr`, and `websocket-driver`; high findings include `@fastify/busboy`, `@grpc/grpc-js`, `postcss`, `sharp`, and `ws`. Some suggested paths require breaking Genkit/Zod changes. Do not use force upgrades without compatibility work. Re-run against the current lockfile and triage each direct/transitive path before release.
+- The app sets several useful browser headers. CSP is **report-only**, and permits `'unsafe-inline'` and `'unsafe-eval'`; no enforcement or successful browser-violation review is claimed.
+- The full ESLint command currently reports one existing `react-hooks/exhaustive-deps` warning in `src/components/bravo/BravoConsoleClient.tsx`; the new CI threshold allows exactly this one warning and fails on additional warnings.
+- Review targets identified for follow-up include broad wildcard CORS in `src/lib/bravo/http.ts`, all 69 API route files, role/resource authorization, user-controlled URL fetching in downloadable-resource routes, upload/resource size limits, and deployment secrets/permissions. These are review targets, not confirmed vulnerabilities unless separately reproduced.
+- Fixed in this change: sanitizer recursion around unknown rich-text wrappers, removal of active-content containers, and exact HTTPS Cloudinary image-host validation, with regression tests in `tests/platform/rich-text-security.test.ts`. Password-reset links now use the canonical site origin rather than request host headers, requests are rate-limited, reset tokens are atomically claimed once, and the in-memory limiter has a bucket cap. End-to-end provider-backed tests, distributed rate limiting, and session-revocation behavior remain unverified.
+
+## Repository-level progress board
+
+| Framework | Repository implementation / evidence | Status | Next verification |
+|---|---|---|---|
+| OWASP ASVS 5.0.0 | Version-qualified mapping below; server auth helpers and security regression coverage exist; data inventory, session lifecycle, all route authorization, cryptography, logging, and configuration review remain incomplete. | Partial / Open | Review all routes against applicable v5.0.0 requirements; record evidence and exceptions per requirement. |
+| MITRE CWE / Top 25 | Dependency advisory snapshot and initial dangerous-HTML / API review; no complete CWE audit performed. | Partial / Open | Triage vulnerabilities by exploitability and exposure; scan/report CWE-79, -89, -352, -862, -22, -287, -400, and related findings with code-specific evidence. |
+| NIST SSDF 1.1 | This policy, agent rules, and framework plan establish initial practices; repeatable CI, release/vulnerability response evidence, and risk acceptance process are incomplete. | Partial / Open | Add required protected-branch checks, dependency review, secret scanning, release controls, and documented vulnerability triage. |
+| OWASP Secure Coding with AI | `AGENTS.md` sets untrusted-input, least-privilege, no-secret, and human-review expectations. | Initial controls | Ensure agents run sandboxed with scoped credentials and human approval for privileged actions in the actual platform configuration. |
+| OWASP WSTG 4.2 | Focused sanitizer regression tests added; no complete dynamic test or authenticated role matrix. | Partial / Open | Execute applicable v4.2 test cases on staging with test accounts and documented evidence. |
+| SLSA 1.2 | No verified signed provenance, isolated hosted build platform, or release artifact attestation in this repository. | Not established | Configure immutable release workflow, minimal CI identity, artifact digest and signed provenance; verify provenance from an independent consumer. |
+| CIS Benchmarks | Hosting is managed/hosted; no provider account or instance configuration verified here. | External / Open | Identify Vercel/hosting, database, identity, and developer endpoint products; apply their relevant CIS Benchmark controls or document provider responsibility. |
+| STRIDE | Threat model below identifies principal trust boundaries and scenarios; mitigations and residual risk need route/provider validation. | Initial model | Validate flows with product owners, add abuse cases and owners, and revisit after architecture changes/incidents. |
+
+## Prioritized work backlog
+
+### P0 — before a production security sign-off
+
+1. Resolve or formally risk-accept the six critical production dependency advisories; prioritize reachable vulnerable packages and remove unused vulnerable paths. Resolve high findings next. Pin and test upgrades; avoid `npm audit fix --force`.
+2. Review the 69 API routes for authentication, per-object authorization, schema validation, abuse limits, and safe error behavior. Create a route-to-role matrix and negative tests for anonymous, student, teacher, and admin access.
+3. Review file uploads and server-side URL fetching for request size, MIME/content verification, SSRF/redirect behavior, response-size ceilings, archive expansion, and safe output filenames.
+4. Add integration tests for the canonical reset-link origin, atomic one-time token claim, expiry, password-update failure handling, provider-backed rate limits, and account/session revocation behavior.
+5. Verify production secrets, database row-level policies, SMTP, Cloudinary, identity provider, backup, logging, and incident response in their actual provider consoles. Do not put secret values in this repository.
+
+### P1 — before broad rollout
+
+- Inventory personal/student data, retention and deletion obligations, database access paths, and third-party processors.
+- Test CSP in report-only mode across actual routes, enumerate required sources, collect violations, then consider nonce/hash-based enforcement. Do not enable a guessed policy.
+- Restrict CORS to documented required origins if the public client topology permits; explicitly test desktop/web client compatibility.
+- Add CI dependency alerts, secret scanning, static analysis, protected branch review, and a repeatable staging WSTG test run. Agree on severity SLAs and risk-acceptance expiry.
+- Obtain reproducible release provenance and verify build identity and artifact digest before distribution.
+
+### P2 — continuous assurance
+
+- Run threat model reviews for major features and trust-boundary changes.
+- Re-test authorization, injection, access control, upload, authentication, business logic, and deployment configuration after material changes.
+- Review dependency advisories and stale exceptions at least monthly; record owner, rationale, mitigation, and review date.
+
+## OWASP ASVS 5.0.0 scoped starter checklist
+
+Use requirement IDs from the official **v5.0.0** release only and record the exact ID, applicability, evidence, reviewer, date, and exception. The list below is a work breakdown, not a complete transcription of the standard.
+
+| ASVS area (v5.0.0) | Initial evidence / work |
+|---|---|
+| V1 Encoding and Sanitization | Verify all HTML, rich text, URL, and serialized output contexts; retain the rich-text sanitizer regression tests; search for unsafe HTML sinks. |
+| V2 Validation and Business Logic | Map Zod schemas and domain invariants for every API operation; add size/range limits and replay/concurrency tests. |
+| V3 Web Frontend Security | Review CSP, framing, script/style loading, browser storage, postMessage usage, and third-party scripts; current CSP is report-only. |
+| V4 API and Web Service | Review authentication, object-level authorization, CORS, request size, method/content-type handling, rate limits, and error disclosure across every route. |
+| V5 File Handling | Review Cloudinary signing, type/size constraints, archive handling, downloaded URL trust, redirects, and safe disposition. |
+| V6 Authentication | Validate identity provider configuration, password reset/recovery, account enumeration controls, MFA/admin requirements, and session invalidation. |
+| V7 Session Management | Document bearer-token storage/transport, expiry, revocation, logout, refresh, and CSRF implications for each client. |
+| V8 Authorization | Build role/action/resource matrix and test horizontal/vertical privilege changes, database RLS, and ownership checks. |
+| V9 Self-contained Tokens | Inventory all JWTs, signed activation/release tokens, key rotation, validation, expiry, and algorithm/key handling. |
+| V10 OAuth and OIDC | Review provider redirect allowlists, state/nonce/PKCE, scopes, and callback validation where applicable. |
+| V11 Cryptography | Inventory signing/encryption/hash purposes, key storage/rotation, entropy, and legacy algorithms; distinguish password hashing from checksums/signatures. |
+| V12 Secure Communication | Verify HTTPS, HSTS scope/preload readiness, TLS configuration, SMTP TLS, and outbound connection policy at providers. |
+| V13 Configuration | Review production headers, debug/error modes, CORS, secrets, environment separation, and least-privilege provider access. |
+| V14 Data Protection | Inventory student/personal data, minimize collection, protect logs/backups, define retention/deletion, and validate access boundaries. |
+| V15 Secure Coding and Architecture | Review injection, SSRF, resource exhaustion, concurrency, error handling, and security tests. |
+| V16 Security Logging and Error Handling | Ensure security events are useful and attributable without logging tokens, credentials, or unnecessary personal data; verify alerting and retention. |
+| V17 WebRTC | Determine applicability; if unused, document not applicable and verify no exposed WebRTC features. |
+
+## OWASP WSTG 4.2 staging test scope
+
+Run only against an authorized non-production environment using synthetic accounts and data. Record WSTG v4.2 case ID, build SHA, role, result, evidence location, and remediation. Prioritize: `WSTG-INFO` deployment discovery; `WSTG-CONF` headers/CORS/TLS; `WSTG-IDNT` account lifecycle; `WSTG-ATHN` reset/login/session; `WSTG-ATHZ` vertical/horizontal access; `WSTG-SESS` bearer lifecycle; `WSTG-INPV` XSS/injection/SSRF/upload; `WSTG-ERRH` errors; `WSTG-CLNT` DOM XSS/HTML injection; `WSTG-BUSL` invite redemption/reset/release business rules; `WSTG-APIT` authorization, schema, CORS, and resource limits. The guide's broader test catalogue still applies according to product scope.
+
+## MITRE CWE / Top 25 triage
+
+Treat Top 25 entries as prioritization guidance, not proof of a defect. For each suspected CWE: cite the affected file/route, attacker preconditions, reachable data flow, impact, regression test, and disposition. First-pass categories: CWE-79 XSS, CWE-89 SQL injection, CWE-352 CSRF, CWE-862 missing authorization, CWE-863 incorrect authorization, CWE-22 path traversal, CWE-918 SSRF, CWE-287 improper authentication, CWE-400 uncontrolled resource consumption, CWE-20 input validation, CWE-798 hard-coded credentials, and CWE-312 cleartext sensitive data storage. Include CWE-1104/known-vulnerable dependencies in dependency review where applicable.
+
+## NIST SSDF 1.1 and release process
+
+- **PO — Prepare the Organization:** name a security owner; maintain this risk backlog, data-flow inventory, review SLA, training, and approved tooling.
+- **PS — Protect the Software:** least-privilege repository/CI identities, protected branches, secret scanning, scoped secrets, controlled dependencies, backups, and access review.
+- **PW — Produce Well-Secured Software:** design/threat review, peer review, schema validation, tests, dependency/static analysis, reproducible build inputs, and release checklist.
+- **RV — Respond to Vulnerabilities:** private intake, triage/ownership, patch and release, notification, credential revocation when needed, root-cause learning, and closure evidence.
+
+For each release retain commit SHA, lockfile and dependency-audit result, review approvals, test results, artifact digest, provenance/attestation (when configured), release notes, and known exceptions.
+
+## SLSA 1.2 and CIS external controls
+
+No SLSA level is claimed today. The future pipeline should build from a protected immutable revision in a hosted, isolated builder; use least-privilege workflow permissions and pinned actions; generate authenticated provenance binding source, builder, parameters, and artifact digest; prevent artifact substitution; and provide a verifier procedure. Validate requirements against the SLSA 1.2 spec before claiming a level.
+
+CIS controls depend on the actual products and responsibility boundaries. Confirm hosting provider, database service, identity/email provider, DNS/CDN, developer OS, and CI. Apply appropriate CIS Benchmarks to controllable systems; request/retain provider assurance for managed layers; document exceptions and account/security settings. This repository cannot verify hosted controls.
+
+## STRIDE initial threat model
+
+### Assets and trust boundaries
+
+- Assets: student/teacher/admin identities, student records and assessment content, reset/invite tokens, database records, Cloudinary uploads, SMTP credentials, Bravo licensing/signing keys, release installer metadata, and build artifacts.
+- Actors: anonymous visitor, student, teacher, administrator, malicious account holder, compromised third-party/service account, and compromised build dependency.
+- Boundaries: browser/Electron client to Next.js API; API to Supabase/Turso; API to Cloudinary/SMTP/GitHub; contributor/CI to package registry/build artifact; managed-hosting control plane.
+
+### Initial abuse cases and controls to validate
+
+| STRIDE | Scenario | Existing/required control | Residual work |
+|---|---|---|---|
+| Spoofing | Stolen/replayed bearer, invite, reset, or operator token impersonates a user/operator. | Supabase identity validation and signed/token-based flows exist. | Validate expiry, revocation, rotation, MFA for admins, one-time atomic claims, and audit trail. |
+| Tampering | Student or teacher changes another user's records, signed metadata, or uploaded content. | Role helpers, input schemas, content sanitizer, signed release metadata. | Test object ownership/RLS and tamper cases on every mutation route and release boundary. |
+| Repudiation | Privileged content, account, license, or role changes cannot be attributed. | Some records track actor identity. | Define security event log, integrity, retention, alerting, and privacy-safe fields. |
+| Information disclosure | API response, export, logs, backup, reset flow, or vulnerable dependency reveals personal data/secrets. | Generic public errors in places; bearer auth. | Review all routes/logs/exports, DB policies, transport, retention, and 105 advisory snapshot. |
+| Denial of service | Oversized upload/archive, expensive query/AI request, URL fetch, or reset/invite brute force consumes resources. | Some in-memory endpoint rate limiting exists. | Bound body/response/compute; distributed limits and provider quotas; test under controlled load. |
+| Elevation of privilege | Student promotes role or invokes admin action; CI/dependency gains excessive release authority. | Server-side role checks and limited release operator configuration. | Negative authorization matrix; protect branches/release credentials; minimize CI permissions and verify attestation. |
+
+Review this model with feature owners and update it when data flows, vendors, or trust boundaries change.

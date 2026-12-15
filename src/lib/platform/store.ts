@@ -11,7 +11,7 @@ import type {
   TopicResources,
 } from "@/lib/platform/types";
 import { curriculumLessonsByTopicSlug } from "@/lib/platform/curriculum";
-import { getPlatformPublicEnv } from "@/lib/platform/env";
+import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 
 type PlatformStore = {
@@ -1093,7 +1093,12 @@ export async function getNoteById(noteId: string): Promise<Note | undefined> {
     return getGlobalStore().notes.find((n) => n.id === noteId && n.published);
   }
   const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.from("notes").select("*").eq("id", noteId).maybeSingle();
+  const { data, error } = await supabase
+    .from("notes")
+    .select("*")
+    .eq("id", noteId)
+    .eq("published", true)
+    .maybeSingle();
   if (error || !data) return undefined;
   const topicSlug = String(data.topic_slug ?? data.topicSlug ?? "");
   const topic = await getCurriculumTopicBySlug(topicSlug);
@@ -1104,12 +1109,13 @@ export async function getNoteById(noteId: string): Promise<Note | undefined> {
 export async function incrementNoteViews(noteId: string): Promise<Note | undefined> {
   if (!isSupabaseEnabled()) {
     const store = getGlobalStore();
-    const note = store.notes.find((n) => n.id === noteId);
+    const note = store.notes.find((n) => n.id === noteId && n.published);
     if (!note) return undefined;
     note.views += 1;
     note.dateUpdated = nowIso();
     return note;
   }
+  if (!getPlatformServerEnv().supabase.serviceRoleKey) return await getNoteById(noteId);
   const supabase = getSupabaseServerClient();
   const { error } = await supabase.rpc("increment_note_views", { note_id: noteId });
   if (error) return undefined;
@@ -1419,6 +1425,7 @@ export async function incrementTemplateDownloads(templateId: string): Promise<Pr
     tpl.downloads += 1;
     return tpl;
   }
+  if (!getPlatformServerEnv().supabase.serviceRoleKey) return await getTemplateById(templateId);
   const supabase = getSupabaseServerClient();
   const { error } = await supabase.rpc("increment_template_downloads", { template_id: templateId });
   if (error) return undefined;

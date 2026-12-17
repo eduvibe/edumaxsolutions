@@ -1,15 +1,14 @@
 "use client";
 
 import { Logo } from "@/components/Logo";
-import { RoleToggle } from "@/components/platform/RoleToggle";
 import { AdminIdleLogout } from "@/components/platform/AdminIdleLogout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { PlatformRole } from "@/lib/platform/session";
 import { cn } from "@/lib/utils";
-import { Moon, Search, Sun } from "lucide-react";
+import { ArrowLeft, Moon, Search, Sun } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 type LearnTheme = "light" | "dark";
@@ -31,6 +30,7 @@ export function LearnShell({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const queryFromUrl = searchParams.get("q") ?? "";
 
@@ -68,16 +68,17 @@ export function LearnShell({
           <div className="border-b border-black/10 dark:border-white/10">
             <div className="mx-auto max-w-6xl px-4">
               <div className="flex h-16 items-center gap-4">
-                <Link href="/learn/subjects?section=primary" className="flex items-center gap-3">
+                <Link href="/learn" aria-label="EduMax Learn home" className="flex shrink-0 items-center gap-3">
                   <Logo />
                 </Link>
 
-                <nav aria-label="Learn navigation" className="flex items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
+                <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
                   <Link href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
-                  <Link href="/learn/templates" className="hover:underline underline-offset-4">Templates</Link>
+                  <Link href={initialRole === "teacher" ? "/learn/teacher/dashboard" : "/learn/teacher/login"} className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
+                  <Link href="/learn/account" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
 
-                <div className="ml-auto flex items-center gap-2 md:gap-3">
+                <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
                   <div className="hidden md:block">
                     <div className="relative">
                       <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40 dark:text-white/40" />
@@ -93,7 +94,7 @@ export function LearnShell({
                     </div>
                   </div>
 
-                  <Button asChild variant="secondary" className="rounded-full border-2 border-black bg-transparent px-2 text-xs text-black md:px-4 md:text-sm hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
+                  <Button asChild variant="secondary" className="rounded-full border-2 border-black bg-transparent px-2 text-xs text-black sm:hidden hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
                     <Link href={initialRole === "teacher" ? "/learn/teacher/dashboard" : "/learn/account"}>
                       {initialRole === "teacher" ? "Teacher tools" : "Sign in"}
                     </Link>
@@ -107,6 +108,26 @@ export function LearnShell({
             </div>
           </div>
         </header>
+
+        {pathname !== "/learn" ? (
+          <div className="mx-auto max-w-6xl px-4 pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                const previous = document.referrer;
+                if (previous.startsWith(window.location.origin) && new URL(previous).pathname.startsWith("/learn")) {
+                  router.back();
+                } else {
+                  router.push("/learn");
+                }
+              }}
+              className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-sm font-semibold text-black/70 hover:bg-black/5 hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back
+            </button>
+          </div>
+        ) : null}
 
         <main>{children}</main>
 
@@ -154,7 +175,7 @@ export function LearnShell({
 
               <div className="flex items-start md:justify-end">
                 <div className="flex items-center gap-3">
-                  <Logo href="/" />
+                  <Logo href="/learn" />
                   <div className="text-sm font-semibold">EduMax Resources</div>
                 </div>
               </div>

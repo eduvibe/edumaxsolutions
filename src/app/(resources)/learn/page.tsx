@@ -51,27 +51,6 @@ export default async function LearnPage({ searchParams }: PageProps) {
                   Browse by school level, class, subject and topic. See what is available now and use free resources designed for Nigerian learners and teachers.
                 </p>
 
-                <div className="flex flex-wrap gap-2 text-sm font-semibold">
-                  <Link
-                    href="/learn/subjects?section=primary"
-                    className="rounded-md border-2 border-black bg-white px-4 py-2 text-black shadow-sm dark:border-white dark:bg-black dark:text-white"
-                  >
-                    Primary
-                  </Link>
-                  <Link
-                    href="/learn/subjects?section=jss"
-                    className="rounded-md border-2 border-black bg-white px-4 py-2 text-black shadow-sm dark:border-white dark:bg-black dark:text-white"
-                  >
-                    JSS
-                  </Link>
-                  <Link
-                    href="/learn/subjects?section=sss"
-                    className="rounded-md border-2 border-black bg-white px-4 py-2 text-black shadow-sm dark:border-white dark:bg-black dark:text-white"
-                  >
-                    SSS
-                  </Link>
-                </div>
-
                 <div className="flex flex-wrap items-center gap-3">
                   <Button asChild className="rounded-md bg-black px-5 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
                     <Link href="/learn/subjects">Browse by class</Link>
@@ -91,11 +70,13 @@ export default async function LearnPage({ searchParams }: PageProps) {
                 </div>
               </div>
 
-              <aside className="rounded-2xl border-2 border-black bg-white p-6 shadow-sm dark:border-white dark:bg-black">
-                <h2 className="text-xl font-extrabold text-black dark:text-white">Start with your class</h2>
-                <p className="mt-2 text-sm leading-relaxed text-black/70 dark:text-white/70">Choose Primary, JSS or SSS, then narrow the list to your class and subject.</p>
-                <Link href="/learn/subjects?section=primary" className="mt-5 inline-flex rounded-md bg-black px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black">Browse classes</Link>
-              </aside>
+              <div className="relative">
+                <div className="aspect-[16/10] overflow-hidden rounded-2xl border-2 border-black bg-gradient-to-br from-neutral-100 via-neutral-200 to-neutral-300 shadow-sm dark:border-white dark:from-neutral-800 dark:via-neutral-900 dark:to-black" aria-label="EduMax Learn resource preview placeholder">
+                </div>
+                <span className="absolute -left-2 top-6 -rotate-6 rounded-md border-2 border-black bg-white px-3 py-2 text-xs font-semibold text-black shadow-sm dark:border-white dark:bg-black dark:text-white">Slide decks</span>
+                <span className="absolute -right-2 top-14 rotate-6 rounded-md border-2 border-black bg-white px-3 py-2 text-xs font-semibold text-black shadow-sm dark:border-white dark:bg-black dark:text-white">Worksheets</span>
+                <span className="absolute bottom-6 right-8 rotate-2 rounded-md border-2 border-black bg-white px-3 py-2 text-xs font-semibold text-black shadow-sm dark:border-white dark:bg-black dark:text-white">Online quizzes</span>
+              </div>
             </div>
 
             <div className="mt-10 rounded-xl border border-black/10 bg-white/70 p-5 text-sm text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">

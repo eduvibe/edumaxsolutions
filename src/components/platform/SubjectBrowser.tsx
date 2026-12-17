@@ -1,7 +1,6 @@
 "use client";
 
 import type { Subject } from "@/lib/platform/types";
-import { cn } from "@/lib/utils";
 import {
   BookOpen,
   Calculator,
@@ -100,27 +99,22 @@ export function SubjectBrowser({
   return (
     <div className="bg-[#f9f3ee] dark:bg-[#111827]">
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="text-sm font-semibold text-black/80 dark:text-white/80">Choose your school level</div>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {(["primary", "jss", "sss"] as const).map((k) => (
-            <Link
-              key={k}
-              href={`/learn/subjects?section=${k}`}
-              className={cn(
-                "h-10 rounded-md border-2 px-4 text-sm font-semibold",
-                section === k
-                  ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-                  : "border-black bg-white text-black hover:bg-black/5 dark:border-white dark:bg-black dark:text-white dark:hover:bg-white/10"
-              )}
-            >
-              {sectionLabels[k]}
-            </Link>
-          ))}
+        <div className="flex flex-wrap items-center gap-3">
+          <label htmlFor="learn-level" className="text-sm font-semibold text-black/80 dark:text-white/80">School level</label>
+          <select
+            id="learn-level"
+            value={section}
+            onChange={(event) => router.push(`/learn/subjects?section=${event.target.value}`)}
+            className="h-10 rounded-md border-2 border-black bg-white px-3 text-sm font-semibold text-black dark:border-white dark:bg-black dark:text-white"
+          >
+            <option value="primary">Primary</option>
+            <option value="jss">Junior Secondary (JSS)</option>
+            <option value="sss">Senior Secondary (SSS)</option>
+          </select>
         </div>
-
         {yearGroups && yearGroups.length > 0 ? (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="text-sm font-semibold text-black/80 dark:text-white/80">Choose a class</div>
+            <label htmlFor="learn-class" className="text-sm font-semibold text-black/80 dark:text-white/80">Class</label>
             <select
               id="learn-class"
               value={yearGroup}

@@ -75,7 +75,7 @@ export function LearnShell({
                 <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
                   <Link href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
                   <Link href={initialRole === "teacher" ? "/learn/teacher/dashboard" : "/learn/teacher/login"} className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
-                  <Link href="/learn/account" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
+                  <Link href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
 
                 <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
@@ -95,8 +95,8 @@ export function LearnShell({
                   </div>
 
                   <Button asChild variant="secondary" className="rounded-full border-2 border-black bg-transparent px-2 text-xs text-black sm:hidden hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
-                    <Link href={initialRole === "teacher" ? "/learn/teacher/dashboard" : "/learn/account"}>
-                      {initialRole === "teacher" ? "Teacher tools" : "Sign in"}
+                    <Link href={initialRole === "teacher" ? "/learn/teacher/dashboard" : "/learn/subjects?section=primary"}>
+                      {initialRole === "teacher" ? "Teacher tools" : "Browse"}
                     </Link>
                   </Button>
 

@@ -33,6 +33,13 @@ function sectionKeyStages(section: SchoolSection): string[] {
   return ["KS4"];
 }
 
+const classLabels: Record<string, string> = {
+  "Year 1": "Primary 1", "Year 2": "Primary 2", "Year 3": "Primary 3",
+  "Year 4": "Primary 4", "Year 5": "Primary 5", "Year 6": "Primary 6",
+  "Year 7": "JSS 1", "Year 8": "JSS 2", "Year 9": "JSS 3",
+  "Year 10": "SSS 1", "Year 11": "SSS 2", "Year 12": "SSS 3",
+};
+
 function getIcon(subject: Subject): LucideIcon {
   switch (subject.slug) {
     case "mathematics":
@@ -93,7 +100,7 @@ export function SubjectBrowser({
   return (
     <div className="bg-[#f9f3ee] dark:bg-[#111827]">
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="text-sm font-semibold text-black/80 dark:text-white/80">Select school section</div>
+        <div className="text-sm font-semibold text-black/80 dark:text-white/80">Choose your school level</div>
         <div className="mt-4 flex flex-wrap gap-2">
           {(["primary", "jss", "sss"] as const).map((k) => (
             <Link
@@ -113,8 +120,9 @@ export function SubjectBrowser({
 
         {yearGroups && yearGroups.length > 0 ? (
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="text-sm font-semibold text-black/80 dark:text-white/80">Select class level</div>
+            <div className="text-sm font-semibold text-black/80 dark:text-white/80">Choose a class</div>
             <select
+              id="learn-class"
               value={yearGroup}
               onChange={(e) => {
                 const v = e.target.value;
@@ -130,7 +138,7 @@ export function SubjectBrowser({
               <option value="__all__">All classes</option>
               {yearGroups.map((y) => (
                 <option key={y} value={y}>
-                  {y}
+                  {classLabels[y] ?? y}
                 </option>
               ))}
             </select>
@@ -142,7 +150,7 @@ export function SubjectBrowser({
             {sectionLabels[section]} subjects
           </h1>
           <p className="mt-2 text-sm text-black/70 dark:text-white/70">
-            Free sequenced lesson planning and teaching resources for every national curriculum subject.
+            Choose a class to see subjects and the learning resources currently available.
           </p>
         </div>
 
@@ -167,8 +175,8 @@ export function SubjectBrowser({
                 <div className="mt-5 text-lg font-extrabold tracking-tight text-black dark:text-white">{s.name}</div>
 
                 <div className="mt-6 rounded-lg border border-black/10 bg-white/20 p-4 text-sm text-black backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white">
-                  <div>{subjectStats.units} topics</div>
-                  <div className="mt-1">{subjectStats.lessons} lessons</div>
+                  <div>{subjectStats.units} curriculum topics</div>
+                  <div className="mt-1">{subjectStats.lessons > 0 ? `${subjectStats.lessons} curriculum lessons` : "Resources coming soon"}</div>
                 </div>
               </Link>
             );

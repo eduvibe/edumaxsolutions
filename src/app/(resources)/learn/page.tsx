@@ -45,10 +45,10 @@ export default async function LearnPage({ searchParams }: PageProps) {
               <div className="space-y-6">
                 <div className="text-sm font-semibold text-black/80 dark:text-white/80">Teachers</div>
                 <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white md:text-5xl">
-                  Plan every lesson, every national curriculum subject
+                  Find learning resources for Nigerian schools
                 </h1>
                 <p className="max-w-xl text-sm leading-relaxed text-black/70 dark:text-white/70">
-                  From curriculum planning to classroom teaching, EduMax gives you free, expert-designed resources to adapt and make your own.
+                  Browse by school level, class, subject and topic. See what is available now and use free resources designed for Nigerian learners and teachers.
                 </p>
 
                 <div className="flex flex-wrap gap-2 text-sm font-semibold">
@@ -74,10 +74,10 @@ export default async function LearnPage({ searchParams }: PageProps) {
 
                 <div className="flex flex-wrap items-center gap-3">
                   <Button asChild className="rounded-md bg-black px-5 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
-                    <Link href="/learn/subjects">Browse subjects</Link>
+                    <Link href="/learn/subjects">Browse by class</Link>
                   </Button>
                   <Button asChild variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
-                    <Link href="/learn/templates">Download templates</Link>
+                    <Link href="/learn/templates">Explore templates</Link>
                   </Button>
                   <Button asChild variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
                     <Link href="/learn/teacher/login">Tutor sign in</Link>
@@ -85,51 +85,21 @@ export default async function LearnPage({ searchParams }: PageProps) {
                 </div>
 
                 <div className="flex flex-wrap gap-2 text-sm text-black/80 dark:text-white/80">
-                  <span className="rounded-md bg-white/60 px-3 py-1 dark:bg-white/10">Worksheets</span>
-                  <span className="rounded-md bg-white/60 px-3 py-1 dark:bg-white/10">Slide decks</span>
-                  <span className="rounded-md bg-white/60 px-3 py-1 dark:bg-white/10">Quizzes</span>
+                  <span className="rounded-md bg-white/60 px-3 py-1 dark:bg-white/10">Primary 1–6</span>
+                  <span className="rounded-md bg-white/60 px-3 py-1 dark:bg-white/10">JSS 1–3</span>
+                  <span className="rounded-md bg-white/60 px-3 py-1 dark:bg-white/10">SSS 1–3</span>
                 </div>
               </div>
 
-              <div className="relative">
-                <div className="overflow-hidden rounded-2xl border-2 border-black bg-white shadow-sm dark:border-white dark:bg-black">
-                  <div className="aspect-[16/10] bg-gradient-to-br from-neutral-100 to-neutral-200 dark:from-white/10 dark:to-white/5" />
-                </div>
-
-                <div className="pointer-events-none absolute -left-2 top-6 rotate-[-6deg] rounded-md border-2 border-black bg-white px-3 py-2 text-xs font-semibold text-black shadow-sm dark:border-white dark:bg-black dark:text-white">
-                  Slide decks
-                </div>
-                <div className="pointer-events-none absolute -right-2 top-14 rotate-[6deg] rounded-md border-2 border-black bg-white px-3 py-2 text-xs font-semibold text-black shadow-sm dark:border-white dark:bg-black dark:text-white">
-                  Worksheets
-                </div>
-                <div className="pointer-events-none absolute right-8 bottom-6 rotate-[2deg] rounded-md border-2 border-black bg-white px-3 py-2 text-xs font-semibold text-black shadow-sm dark:border-white dark:bg-black dark:text-white">
-                  Online quiz
-                </div>
-              </div>
+              <aside className="rounded-2xl border-2 border-black bg-white p-6 shadow-sm dark:border-white dark:bg-black">
+                <h2 className="text-xl font-extrabold text-black dark:text-white">Start with your class</h2>
+                <p className="mt-2 text-sm leading-relaxed text-black/70 dark:text-white/70">Choose Primary, JSS or SSS, then narrow the list to your class and subject.</p>
+                <Link href="/learn/subjects?section=primary" className="mt-5 inline-flex rounded-md bg-black px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black">Browse classes</Link>
+              </aside>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
-              <div className="space-y-4">
-                <h2 className="text-2xl font-extrabold tracking-tight text-black dark:text-white">
-                  We’re here to support great teaching
-                </h2>
-                <p className="max-w-2xl text-sm leading-relaxed text-black/70 dark:text-white/70">
-                  Whether you’re creating new lessons, refreshing your approach, or solving a last-minute challenge, our resources give you a strong foundation.
-                </p>
-                <div className="overflow-hidden rounded-2xl border-2 border-black bg-white shadow-sm dark:border-white dark:bg-black">
-                  <div className="aspect-video bg-gradient-to-br from-neutral-50 to-neutral-200 dark:from-white/10 dark:to-white/5" />
-                </div>
-              </div>
-
-              <div className="rounded-2xl border-2 border-black bg-white p-6 shadow-sm dark:border-white dark:bg-black">
-                <div className="text-sm font-semibold text-black dark:text-white">“This saves us time.”</div>
-                <div className="mt-3 text-sm leading-relaxed text-black/70 dark:text-white/70">
-                  A clear subject → topic structure makes it easier for teachers to plan, adapt and deliver lessons quickly.
-                </div>
-                <div className="mt-5 text-xs font-semibold text-black/70 dark:text-white/70">
-                  Head of Department
-                </div>
-              </div>
+            <div className="mt-10 rounded-xl border border-black/10 bg-white/70 p-5 text-sm text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">
+              EduMax is building a focused, reviewed resource collection. The catalogue will grow as content is checked for curriculum fit, classroom use and permissions.
             </div>
           </div>
         </section>

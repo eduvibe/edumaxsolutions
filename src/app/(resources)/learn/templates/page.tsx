@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { getPlatformRole } from "@/lib/platform/session";
 import { getTeacherById, listTemplates } from "@/lib/platform/store";
-import { Download, Eye, Presentation, Upload } from "lucide-react";
+import { getPlatformRole } from "@/lib/platform/session";
+import { Download, Eye, Presentation } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -29,21 +29,14 @@ export default async function TemplatesPage() {
             </Link>
           </div>
           <p className="max-w-2xl text-sm text-black/70 dark:text-white/70">
-            PowerPoint slide templates created and shared by tutors. Pick a deck, download, and adapt for your class.
+            Teaching templates for Nigerian classrooms. EduMax is working toward a small, reviewed collection.
           </p>
-          <div className="flex flex-wrap gap-2 pt-2">
-            <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
-              <Link href="/learn/teacher/upload-template?type=slides">
-                <Upload className="mr-2 h-4 w-4" />
-                Upload template
-              </Link>
-            </Button>
-          </div>
         </header>
 
         {slidesOnly.length === 0 ? (
           <div className="rounded-2xl border border-black/10 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
-            <div className="text-sm text-black/70 dark:text-white/70">No templates yet.</div>
+            <div className="text-sm font-semibold text-black dark:text-white">No reviewed templates are available yet.</div>
+            <p className="mt-2 text-sm text-black/70 dark:text-white/70">We are keeping this collection focused and will add resources after review.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -17,6 +17,7 @@ create table if not exists public.curriculum_topics (
   year_group text null,
   year_order int null,
   thread text null,
+  metadata jsonb not null default '{}'::jsonb,
   school_section text null,
   lesson_count int null,
   created_at timestamptz not null default now(),
@@ -30,12 +31,15 @@ create table if not exists public.curriculum_lessons (
   lesson_number int not null,
   title text not null,
   objective text null,
+  metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (topic_id, lesson_number)
 );
 
 alter table public.curriculum_topics add column if not exists year_order int null;
+alter table public.curriculum_topics add column if not exists metadata jsonb not null default '{}'::jsonb;
+alter table public.curriculum_lessons add column if not exists metadata jsonb not null default '{}'::jsonb;
 
 create or replace function public.touch_updated_at()
 returns trigger

@@ -123,9 +123,9 @@ export function TeacherMcqForm({
     form.setValue("lessonNumber", null);
   }, [form, section]);
   function sectionKeyStages(s: "primary" | "jss" | "sss") {
-    if (s === "primary") return ["KS1", "KS2"];
-    if (s === "jss") return ["KS3"];
-    return ["KS4"];
+    if (s === "primary") return ["Primary", "KS1", "KS2"];
+    if (s === "jss") return ["JSS", "KS3"];
+    return ["SSS", "KS4"];
   }
 
   const subjectOptions = useMemo(() => {

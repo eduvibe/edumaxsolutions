@@ -27,15 +27,15 @@ type SubjectSections = { primary: boolean; jss: boolean; sss: boolean };
 
 function keyStagesFromSections(s: SubjectSections): string[] {
   const ks: string[] = [];
-  if (s.primary) ks.push("KS1", "KS2");
-  if (s.jss) ks.push("KS3");
-  if (s.sss) ks.push("KS4");
+  if (s.primary) ks.push("Primary");
+  if (s.jss) ks.push("JSS");
+  if (s.sss) ks.push("SSS");
   return Array.from(new Set(ks));
 }
 
 function sectionsFromKeyStages(keyStages: string[] | null | undefined): SubjectSections {
   const ks = new Set(keyStages ?? []);
-  return { primary: ks.has("KS1") || ks.has("KS2"), jss: ks.has("KS3"), sss: ks.has("KS4") };
+  return { primary: ks.has("Primary") || ks.has("KS1") || ks.has("KS2"), jss: ks.has("JSS") || ks.has("KS3"), sss: ks.has("SSS") || ks.has("KS4") };
 }
 
 function slugify(input: string) {

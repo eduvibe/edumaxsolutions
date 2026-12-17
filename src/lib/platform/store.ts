@@ -28,7 +28,7 @@ type PlatformStore = {
 };
 
 const DEMO_TEACHER_ID = "teacher_demo_1";
-const STORE_VERSION = 7;
+const STORE_VERSION = 6;
 const REQUIRED_SUBJECT_SLUGS = ["mathematics", "english", "basic-science", "computing"];
 
 function nowIso() {
@@ -69,6 +69,16 @@ function mapCurriculumSubjectRow(row: DbRow): Subject {
   };
 }
 
+function normalizedSectionTag(value: string) {
+  if (["KS1", "KS2", "Primary"].includes(value)) return "Primary";
+  if (["KS3", "JSS"].includes(value)) return "JSS";
+  if (["KS4", "SSS"].includes(value)) return "SSS";
+  if (/^Primary\s+[1-6]$/i.test(value)) return "Primary";
+  if (/^JSS\s+[1-3]$/i.test(value)) return "JSS";
+  if (/^SSS\s+[1-3]$/i.test(value)) return "SSS";
+  return value;
+}
+
 function mapCurriculumTopicRow(row: DbRow): Topic {
   const schoolSectionRaw = String(pick(row, ["school_section"]) ?? "");
   const schoolSection: Topic["schoolSection"] =
@@ -82,6 +92,7 @@ function mapCurriculumTopicRow(row: DbRow): Topic {
     description: (pick(row, ["description"]) as string | null | undefined) ?? null,
     yearGroup: (pick(row, ["year_group"]) as string | null | undefined) ?? null,
     thread: (pick(row, ["thread"]) as string | null | undefined) ?? null,
+    metadata: (pick(row, ["metadata"]) as Record<string, unknown> | null | undefined) ?? null,
     lessonCount: (pick(row, ["lesson_count"]) as number | null | undefined) ?? null,
     schoolSection,
   };
@@ -94,6 +105,7 @@ function mapCurriculumLessonRow(row: DbRow): Lesson {
     lessonNumber: Number(pick(row, ["lesson_number"]) ?? 0),
     title: String(pick(row, ["title"]) ?? ""),
     objective: (pick(row, ["objective"]) as string | null | undefined) ?? null,
+    metadata: (pick(row, ["metadata"]) as Record<string, unknown> | null | undefined) ?? null,
   };
 }
 
@@ -103,13 +115,14 @@ async function loadCurriculumFromDb(): Promise<{ subjects: Subject[]; topics: To
     supabase.from("curriculum_subjects").select("id,name,slug,key_stages,is_new").order("name", { ascending: true }),
     supabase
       .from("curriculum_topics")
-      .select("id,subject_id,name,slug,description,year_group,year_order,thread,school_section,lesson_count")
+      .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
       .order("year_order", { ascending: true })
       .order("name", { ascending: true }),
-    supabase.from("curriculum_lessons").select("id,topic_id,lesson_number,title,objective").order("lesson_number", { ascending: true }),
+    supabase.from("curriculum_lessons").select("id,topic_id,lesson_number,title,objective,metadata").order("lesson_number", { ascending: true }),
   ]);
 
   const subjects = (subjectsRes.data ?? []).map(mapCurriculumSubjectRow);
+  for (const subject of subjects) subject.keyStages = (subject.keyStages ?? []).map(normalizedSectionTag);
   const topics = (topicsRes.data ?? []).map(mapCurriculumTopicRow);
   const lessons = (lessonsRes.data ?? []).map(mapCurriculumLessonRow);
   return { subjects, topics, lessons };
@@ -767,6 +780,8 @@ function seedStore(): PlatformStore {
     },
   ];
 
+  for (const subject of subjects) subject.keyStages = (subject.keyStages ?? []).map(normalizedSectionTag);
+
   for (const t of topics) {
     const defs = curriculumLessonsByTopicSlug[t.slug];
     if (defs) t.lessonCount = defs.length;
@@ -951,7 +966,6 @@ function getGlobalStore(): PlatformStore {
     !REQUIRED_SUBJECT_SLUGS.every((slug) => existing.subjects.some((s) => s.slug === slug));
   if (
     !existing ||
-    existing.__version !== STORE_VERSION ||
     existing.subjects.length === 0 ||
     existing.topics.length === 0 ||
     missingRequired
@@ -970,8 +984,8 @@ export function getSubjectBySlug(subjectSlug: string): Subject | undefined {
 }
 
 export function listSubjectsBySchoolSection(section: "primary" | "jss" | "sss"): Subject[] {
-  const required = section === "primary" ? ["KS1", "KS2"] : section === "jss" ? ["KS3"] : ["KS4"];
-  return listSubjects().filter((s) => required.some((k) => (s.keyStages ?? []).includes(k)));
+  const required = section === "primary" ? "Primary" : section === "jss" ? "JSS" : "SSS";
+  return listSubjects().filter((s) => (s.keyStages ?? []).some((stage) => normalizedSectionTag(stage) === required));
 }
 
 export function listTopicsBySubjectSlug(subjectSlug: string): Topic[] {

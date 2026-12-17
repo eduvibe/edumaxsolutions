@@ -1,5 +1,6 @@
 import { getTopicResources, listNotesByTopicAndLesson, listQuestionsByTopicAndLesson } from "@/lib/platform/store";
 import JSZip from "jszip";
+import { formatAnswerKey, formatAssessmentSheet } from "@/lib/platform/resourcePack";
 import { fetchCloudinaryAsset, isCloudinaryAssetUrl } from "@/lib/platform/cloudinaryAsset";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -35,6 +36,8 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ topicS
     "manifest.json",
     JSON.stringify(
       {
+        packFormatVersion: 1,
+        resourceGroups: ["lesson-notes", "assessments", "teaching-resources"],
         subject: { id: subject.id, slug: subject.slug, name: subject.name },
         topic: { id: topic.id, slug: topic.slug, name: topic.name, yearGroup: topic.yearGroup ?? null },
         lessonNumber,
@@ -44,6 +47,7 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ topicS
       2
     )
   );
+  root.file("PACK-README.txt", 'EduMax Learn topic pack (format version 1)\n\nThis archive groups the available material for the selected topic. Each lesson folder may contain:\n- notes/: editable plain-text lesson notes\n- quizzes/: structured assessment questions and answer information\n- resources/: original teaching resource files, including editable slide decks when provided\n\nOnly material currently available for this topic is included. Missing resource types are omitted.\nOpen manifest.json for the topic and lesson index. The original source files are preserved where the host permits a direct copy.\n');
 
   const notesFolder = root.folder("notes") ?? root;
   for (const n of notes) {
@@ -73,6 +77,11 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ topicS
     } else if (q.questionImageUrl) {
       quizFolder.file(`${q.id}-image.url.txt`, `${q.questionImageUrl}\n`);
     }
+  }
+
+  if (questions.length > 0) {
+    root.file("assessment.txt", formatAssessmentSheet(topic.name, questions));
+    root.file("teacher-answer-key.txt", formatAnswerKey(topic.name, questions));
   }
 
   const resourcesFolder = root.folder("resources") ?? root;

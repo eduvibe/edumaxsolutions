@@ -11,10 +11,14 @@ function normalizeHeader(h: string) {
   return h.trim().toLowerCase().replace(/\s+/g, "_");
 }
 
-function keyStagesFromSection(section: "primary" | "jss" | "sss"): string[] {
-  if (section === "primary") return ["KS1", "KS2"];
-  if (section === "jss") return ["KS3"];
-  return ["KS4"];
+function keyStagesFromClass(section: "primary" | "jss" | "sss", yearGroup: string | null | undefined): string[] {
+  if (!yearGroup) return [];
+  const match = yearGroup.match(/(\d{1,2})/);
+  if (!match) return [];
+  const n = Number(match[1]);
+  if (section === "primary") return [`Primary ${n}`];
+  if (section === "jss") return [`JSS ${n}`];
+  return [`SSS ${n}`];
 }
 
 function parseCsv(text: string): CsvRow[] {
@@ -108,6 +112,11 @@ const rowSchema = z.object({
   topic: z.string().min(2).max(120),
   topic_slug: z.string().max(120).optional(),
   lessons: z.string().max(20_000).optional(),
+  theme: z.string().max(200).optional(),
+  learning_outcome: z.string().max(1000).optional(),
+  curriculum_source: z.string().url().max(500).optional(),
+  curriculum_version: z.string().max(100).optional(),
+  subtopics: z.string().max(20_000).optional(),
 });
 
 export async function POST(req: Request) {
@@ -174,6 +183,11 @@ export async function POST(req: Request) {
       topic: r.topic || r.topic_name || "",
       topic_slug: r.topic_slug || "",
       lessons: r.lessons || r.lesson_titles || "",
+      theme: r.theme || "",
+      learning_outcome: r.learning_outcome || "",
+      curriculum_source: r.curriculum_source || "",
+      curriculum_version: r.curriculum_version || "",
+      subtopics: r.subtopics || "",
     };
     const check = rowSchema.safeParse(candidate);
     if (!check.success) {
@@ -181,8 +195,9 @@ export async function POST(req: Request) {
       continue;
     }
     const lessonTitles = (check.data.lessons ?? "").split("|").map((title) => title.trim()).filter(Boolean);
-    if (lessonTitles.length > 100 || lessonTitles.some((title) => title.length > 200)) {
-      errors.push({ row: i + 2, error: "Invalid lesson list" });
+    const subtopicTitles = (check.data.subtopics ?? "").split("|").map((title) => title.trim()).filter(Boolean);
+    if (lessonTitles.length > 100 || lessonTitles.some((title) => title.length > 200) || subtopicTitles.length > 100 || subtopicTitles.some((title) => title.length > 200)) {
+      errors.push({ row: i + 2, error: "Invalid subtopic or lesson list" });
       continue;
     }
     normalizedRows.push(check.data);
@@ -203,9 +218,9 @@ export async function POST(req: Request) {
     const slug = (r.subject_slug?.trim() || slugify(r.subject)).trim();
     const existing = subjectAgg.get(slug);
     if (!existing) {
-      subjectAgg.set(slug, { name: r.subject.trim(), slug, keyStages: new Set(keyStagesFromSection(r.section)) });
+      subjectAgg.set(slug, { name: r.subject.trim(), slug, keyStages: new Set(keyStagesFromClass(r.section, r.year_group)) });
     } else {
-      keyStagesFromSection(r.section).forEach((k) => existing.keyStages.add(k));
+      keyStagesFromClass(r.section, r.year_group).forEach((k) => existing.keyStages.add(k));
       if (!existing.name && r.subject.trim()) existing.name = r.subject.trim();
     }
   }
@@ -244,6 +259,8 @@ export async function POST(req: Request) {
       section: "primary" | "jss" | "sss";
       yearGroup: string | null;
       lessons: string[];
+      subtopics: string[];
+      metadata: Record<string, unknown>;
     }
   >();
 
@@ -253,6 +270,10 @@ export async function POST(req: Request) {
     const topicSlug = (r.topic_slug?.trim() || autoTopicSlug).trim();
     const yearGroup = r.year_group?.trim() ? r.year_group.trim() : null;
     const lessons = (r.lessons ?? "")
+      .split("|")
+      .map((x) => x.trim())
+      .filter(Boolean);
+    const subtopics = (r.subtopics ?? "")
       .split("|")
       .map((x) => x.trim())
       .filter(Boolean);
@@ -266,6 +287,13 @@ export async function POST(req: Request) {
         section: r.section,
         yearGroup,
         lessons: [...lessons],
+        subtopics: [...subtopics],
+        metadata: {
+          ...(r.theme ? { theme: r.theme.trim() } : {}),
+          ...(r.learning_outcome ? { learningOutcome: r.learning_outcome.trim() } : {}),
+          ...(r.curriculum_source ? { curriculumSource: r.curriculum_source.trim() } : {}),
+          ...(r.curriculum_version ? { curriculumVersion: r.curriculum_version.trim() } : {}),
+        },
       });
     } else {
       if (existing.subjectSlug !== subjectSlug) {
@@ -285,6 +313,15 @@ export async function POST(req: Request) {
       for (const t of lessons) {
         if (!existing.lessons.includes(t)) existing.lessons.push(t);
       }
+      for (const t of subtopics) {
+        if (!existing.subtopics.includes(t)) existing.subtopics.push(t);
+      }
+      for (const [key, value] of Object.entries({
+        ...(r.theme ? { theme: r.theme.trim() } : {}),
+        ...(r.learning_outcome ? { learningOutcome: r.learning_outcome.trim() } : {}),
+        ...(r.curriculum_source ? { curriculumSource: r.curriculum_source.trim() } : {}),
+        ...(r.curriculum_version ? { curriculumVersion: r.curriculum_version.trim() } : {}),
+      })) existing.metadata[key] = value;
     }
   }
 
@@ -300,6 +337,7 @@ export async function POST(req: Request) {
       year_group: t.yearGroup,
       year_order: deriveYearOrder(t.yearGroup),
       thread: null,
+      metadata: t.metadata,
       school_section: t.section,
       lesson_count: null,
     });
@@ -313,8 +351,12 @@ export async function POST(req: Request) {
   for (const t of topicAgg.values()) {
     const topicId = topicIdBySlug.get(t.topicSlug);
     if (!topicId) continue;
-    t.lessons.forEach((title, idx) => {
-      lessonRows.push({ topic_id: topicId, lesson_number: idx + 1, title, objective: null });
+    const outlineItems = [
+      ...t.subtopics.map((title) => ({ title, kind: "subtopic" })),
+      ...t.lessons.map((title) => ({ title, kind: "lesson" })),
+    ];
+    outlineItems.forEach((item, idx) => {
+      lessonRows.push({ topic_id: topicId, lesson_number: idx + 1, title: item.title, objective: null, metadata: { source: "NERDC", contentStatus: "outline", kind: item.kind } });
     });
   }
 

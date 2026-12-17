@@ -84,11 +84,14 @@ create table if not exists public.curriculum_topics (
   year_group text null,
   year_order int null,
   thread text null,
+  metadata jsonb not null default '{}'::jsonb,
   school_section text null,
   lesson_count int null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.curriculum_topics add column if not exists metadata jsonb not null default '{}'::jsonb;
 
 create table if not exists public.curriculum_lessons (
   id uuid primary key default gen_random_uuid(),
@@ -96,6 +99,7 @@ create table if not exists public.curriculum_lessons (
   lesson_number int not null,
   title text not null,
   objective text null,
+  metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

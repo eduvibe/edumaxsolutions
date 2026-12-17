@@ -37,6 +37,10 @@ export default async function AdminPage() {
             <Link href="/learn/teacher/admin/users" className="hover:underline underline-offset-4 text-black/80 dark:text-white/80">
               Users →
             </Link>
+            <span className="px-2 text-black/40 dark:text-white/40">•</span>
+            <Link href="/learn/teacher/admin/content-submissions" className="hover:underline underline-offset-4 text-black/80 dark:text-white/80">
+              Content submissions →
+            </Link>
           </div>
         </header>
 

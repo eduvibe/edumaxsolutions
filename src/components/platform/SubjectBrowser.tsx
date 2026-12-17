@@ -27,9 +27,9 @@ const sectionLabels: Record<SchoolSection, string> = {
 };
 
 function sectionKeyStages(section: SchoolSection): string[] {
-  if (section === "primary") return ["KS1", "KS2"];
-  if (section === "jss") return ["KS3"];
-  return ["KS4"];
+  if (section === "primary") return ["Primary", "KS1", "KS2"];
+  if (section === "jss") return ["JSS", "KS3"];
+  return ["SSS", "KS4"];
 }
 
 const classLabels: Record<string, string> = {

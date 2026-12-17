@@ -59,7 +59,7 @@ export default async function LearnPage({ searchParams }: PageProps) {
                     <Link href="/learn/templates">Explore templates</Link>
                   </Button>
                   <Button asChild variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
-                    <Link href="/learn/teacher/login">Tutor sign in</Link>
+                    <Link href="/learn/contribute">Contribute content</Link>
                   </Button>
                 </div>
 

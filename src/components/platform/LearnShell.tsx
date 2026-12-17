@@ -4,7 +4,6 @@ import { Logo } from "@/components/Logo";
 import { AdminIdleLogout } from "@/components/platform/AdminIdleLogout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { PlatformRole } from "@/lib/platform/session";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, Moon, Search, Sun } from "lucide-react";
 import Link from "next/link";
@@ -22,13 +21,7 @@ function getInitialTheme(): LearnTheme {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function LearnShell({
-  initialRole,
-  children,
-}: {
-  initialRole: PlatformRole;
-  children: React.ReactNode;
-}) {
+export function LearnShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -74,7 +67,7 @@ export function LearnShell({
 
                 <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
                   <Link href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
-                  <Link href={initialRole === "teacher" ? "/learn/teacher/dashboard" : "/learn/teacher/login"} className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
+                  <Link href="/learn/contribute" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
                   <Link href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
 
@@ -95,8 +88,8 @@ export function LearnShell({
                   </div>
 
                   <Button asChild variant="secondary" className="rounded-full border-2 border-black bg-transparent px-2 text-xs text-black sm:hidden hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
-                    <Link href={initialRole === "teacher" ? "/learn/teacher/dashboard" : "/learn/subjects?section=primary"}>
-                      {initialRole === "teacher" ? "Teacher tools" : "Browse"}
+                    <Link href="/learn/contribute">
+                      Contribute
                     </Link>
                   </Button>
 
@@ -152,8 +145,11 @@ export function LearnShell({
                   <Link className="block hover:underline" href="/learn">
                     Resources
                   </Link>
-                  <Link className="block hover:underline" href="/learn/teacher/dashboard">
-                    Tutor dashboard
+                  <Link className="block hover:underline" href="/learn/contribute">
+                    Contribute content
+                  </Link>
+                  <Link className="block hover:underline" href="/learn/teacher/login">
+                    Teacher sign-in
                   </Link>
                 </div>
               </div>

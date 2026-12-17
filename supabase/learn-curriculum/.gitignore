@@ -1,0 +1,3 @@
+# Local-only reviewed curriculum import files. Do not stage or commit these.
+*
+!.gitignore

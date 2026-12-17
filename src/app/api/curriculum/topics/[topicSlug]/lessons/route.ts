@@ -13,6 +13,7 @@ const upsertSchema = z.object({
         lessonNumber: z.number().int().positive(),
         title: z.string().min(2).max(200),
         objective: z.string().max(500).nullable().optional(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
       })
     )
     .min(1),
@@ -31,7 +32,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ topicSlug: stri
 
   const { data, error } = await supabase
     .from("curriculum_lessons")
-    .select("id,topic_id,lesson_number,title,objective")
+    .select("id,topic_id,lesson_number,title,objective,metadata")
     .eq("topic_id", topic.id)
     .order("lesson_number", { ascending: true });
   if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons") }, { status: 400 });
@@ -63,6 +64,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ topicSlug: str
     lesson_number: l.lessonNumber,
     title: l.title.trim(),
     objective: l.objective ?? null,
+    metadata: l.metadata ?? {},
   }));
 
   const { error } = await supabase.from("curriculum_lessons").upsert(rows, { onConflict: "topic_id,lesson_number" });

@@ -14,6 +14,7 @@ const createSchema = z.object({
   yearGroup: z.string().max(40).nullable().optional(),
   yearOrder: z.number().int().positive().nullable().optional(),
   thread: z.string().max(60).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   schoolSection: z.enum(["primary", "jss", "sss"]).nullable().optional(),
   lessonCount: z.number().int().positive().nullable().optional(),
 });
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
   const supabase = getSupabaseServerClient();
   let q = supabase
     .from("curriculum_topics")
-    .select("id,subject_id,name,slug,description,year_group,year_order,thread,school_section,lesson_count")
+    .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
     .order("year_order", { ascending: true })
     .order("name", { ascending: true });
 
@@ -83,6 +84,7 @@ export async function POST(req: Request) {
       year_group: t.yearGroup ?? null,
       year_order: t.yearOrder ?? deriveYearOrder(t.yearGroup),
       thread: t.thread ?? null,
+      metadata: t.metadata ?? {},
       school_section: t.schoolSection ?? null,
       lesson_count: t.lessonCount ?? null,
     })

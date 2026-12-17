@@ -11,6 +11,7 @@ const patchSchema = z.object({
   yearGroup: z.string().max(40).nullable().optional(),
   yearOrder: z.number().int().positive().nullable().optional(),
   thread: z.string().max(60).nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
   schoolSection: z.enum(["primary", "jss", "sss"]).nullable().optional(),
   lessonCount: z.number().int().positive().nullable().optional(),
 });
@@ -45,6 +46,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ topicSlug: st
   if (typeof parsed.data.name === "string") update.name = parsed.data.name.trim();
   if ("description" in parsed.data) update.description = parsed.data.description ?? null;
   if ("thread" in parsed.data) update.thread = parsed.data.thread ?? null;
+  if ("metadata" in parsed.data) update.metadata = parsed.data.metadata ?? {};
   if ("schoolSection" in parsed.data) update.school_section = parsed.data.schoolSection ?? null;
   if ("lessonCount" in parsed.data) update.lesson_count = parsed.data.lessonCount ?? null;
   if ("yearGroup" in parsed.data) update.year_group = parsed.data.yearGroup ?? null;

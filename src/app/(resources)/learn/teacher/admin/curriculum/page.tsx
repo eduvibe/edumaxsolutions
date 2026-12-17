@@ -29,7 +29,7 @@ export default async function AdminCurriculumPage() {
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">Curriculum</h1>
           <p className="max-w-2xl text-sm text-black/70 dark:text-white/70">
-            Create subjects and add topics and lessons. Admin can create subjects; teachers can add topics and lessons.
+            Manage curriculum subjects, class-specific topics, and outlined subtopics or lessons. Imported catalogue entries retain their NERDC theme, learning outcome, source, and revision.
           </p>
         </header>
 

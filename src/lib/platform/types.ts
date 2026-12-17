@@ -26,6 +26,7 @@ export type Topic = {
   description?: string | null;
   yearGroup?: string | null;
   thread?: string | null;
+  metadata?: Record<string, unknown> | null;
   lessonCount?: number | null;
   schoolSection?: "primary" | "jss" | "sss" | null;
 };
@@ -36,6 +37,7 @@ export type Lesson = {
   lessonNumber: number;
   title: string;
   objective?: string | null;
+  metadata?: Record<string, unknown> | null;
 };
 
 export type Note = {

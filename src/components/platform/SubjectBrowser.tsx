@@ -37,6 +37,10 @@ const classLabels: Record<string, string> = {
   "Year 4": "Primary 4", "Year 5": "Primary 5", "Year 6": "Primary 6",
   "Year 7": "JSS 1", "Year 8": "JSS 2", "Year 9": "JSS 3",
   "Year 10": "SSS 1", "Year 11": "SSS 2", "Year 12": "SSS 3",
+  "Primary 1": "Primary 1", "Primary 2": "Primary 2", "Primary 3": "Primary 3",
+  "Primary 4": "Primary 4", "Primary 5": "Primary 5", "Primary 6": "Primary 6",
+  "JSS 1": "JSS 1", "JSS 2": "JSS 2", "JSS 3": "JSS 3",
+  "SSS 1": "SSS 1", "SSS 2": "SSS 2", "SSS 3": "SSS 3",
 };
 
 function getIcon(subject: Subject): LucideIcon {
@@ -144,7 +148,7 @@ export function SubjectBrowser({
             {sectionLabels[section]} subjects
           </h1>
           <p className="mt-2 text-sm text-black/70 dark:text-white/70">
-            Choose a class to see subjects and the learning resources currently available.
+            This list includes optional and choose-one subjects where applicable. Choose a class to see the curriculum outlines and resources currently available for it.
           </p>
         </div>
 

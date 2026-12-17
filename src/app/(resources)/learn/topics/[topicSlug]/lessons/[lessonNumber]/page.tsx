@@ -11,6 +11,7 @@ import {
   listQuestionsByTopicAndLesson,
   listVideosByTopicAndLesson,
 } from "@/lib/platform/store";
+import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { ChevronLeft, Download, FileText, HelpCircle, PlayCircle, Plus, Video } from "lucide-react";
@@ -166,12 +167,14 @@ export default async function LessonPage({ params }: PageProps) {
                 <div className="space-y-3">
                   {videos.map((v) => {
                     const author = getTeacherById(v.authorId);
+                    const videoUrl = safeHttpsUrl(v.videoUrl);
+                    if (!videoUrl) return null;
                     return (
                       <a
                         key={v.id}
-                        href={v.videoUrl}
+                        href={videoUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="block rounded-2xl border border-black/10 bg-white/10 p-5 backdrop-blur-md transition-colors hover:bg-white/20 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10"
                       >
                         <div className="flex items-start justify-between gap-6">

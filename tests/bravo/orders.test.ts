@@ -214,10 +214,21 @@ describe("edition is recorded per order", () => {
     });
   });
 
+  it("rejects editions outside the verified bank range before checkout", async () => {
+    const { deps } = await makeEnv();
+    for (const editionYear of [2014, 2027]) {
+      deps.editionYear = editionYear;
+      await expect(createPendingOrder(deps, { productId: VALID_PRODUCT_ID, plan: "first" })).rejects.toMatchObject({
+        status: 503,
+        code: "not_configured",
+      });
+    }
+  });
+
   it("signs with the edition stored on the order, even if the setting changes later", async () => {
     const { db, deps, paystack, signer } = await makeEnv();
     const order = await createCheckedOutOrder(deps, { plan: "first" }); // stored as 2026
-    deps.editionYear = 2027; // a new edition is configured before this payment is verified
+    deps.editionYear = 2025; // a different supported edition is configured before payment verification
     paystack.state.transactions.set(order.orderRef, transactionFor(order.orderRef, FIRST_KOBO));
 
     const { body, signature } = signedWebhook(chargeSuccessEvent(order.orderRef));
@@ -462,7 +473,7 @@ describe("verification mismatches never issue a key", () => {
 });
 
 describe("fail-closed key issuance", () => {
-  it("while the Bravo key format is not vendored, the webhook returns 500 and the order stays paid (no key)", async () => {
+  it("while the default signer is fail-closed, the webhook returns 500 and the order stays paid (no key)", async () => {
     const { db, deps, paystack } = await makeEnv({ signer: unvendoredActivationKeySigner } as never);
     const order = await createCheckedOutOrder(deps);
     paystack.state.transactions.set(order.orderRef, transactionFor(order.orderRef, FIRST_KOBO));
@@ -496,7 +507,7 @@ describe("fail-closed key issuance", () => {
   });
 
   it("the default signer throws a clear error and never returns a key", async () => {
-    await expect(unvendoredActivationKeySigner({ productId: VALID_PRODUCT_ID, plan: "first", orderRef: "BCBT_x", editionYear: 2026 })).rejects.toThrow(/not vendored/);
+    await expect(unvendoredActivationKeySigner({ productId: VALID_PRODUCT_ID, plan: "first", orderRef: "BCBT_x", editionYear: 2026 })).rejects.toThrow(/signed-release key context/);
   });
 });
 
@@ -577,7 +588,15 @@ describe("database constraints (defence in depth)", () => {
     const { join } = await import("node:path");
     await db.executeMultiple(readFileSync(join(process.cwd(), "db", "migrations", "0001_bravo_online_payments.sql"), "utf8"));
     const tables = await db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'bravo_%' ORDER BY name");
-    expect(tables.rows.map((r) => r.name)).toEqual(["bravo_issued_keys", "bravo_orders", "bravo_payment_events"]);
+    expect(tables.rows.map((r) => r.name)).toEqual([
+      "bravo_issued_keys",
+      "bravo_mock_events",
+      "bravo_mock_scores",
+      "bravo_orders",
+      "bravo_payment_events",
+      "bravo_reports",
+      "bravo_staff",
+    ]);
   });
 });
 
@@ -595,12 +614,15 @@ describe("activation key public key and configuration", () => {
   });
 
   it("fails to configure when the Paystack key does not match the Vercel environment", () => {
+    const { privateKey: testSigningKey } = generateKeyPairSync("ed25519");
+    const testSigningKeyPem = testSigningKey.export({ type: "pkcs8", format: "pem" }).toString();
     const base = {
       TURSO_DATABASE_URL: "libsql://x.turso.io",
       TURSO_AUTH_TOKEN: "t",
       RESEND_API_KEY: "re_x",
       EMAIL_FROM: "Bravo CBT <no-reply@example.com>",
-      BRAVO_ACTIVATION_PRIVATE_KEY: "-----BEGIN PRIVATE KEY-----\\nx\\n-----END PRIVATE KEY-----",
+      BRAVO_ACTIVATION_PRIVATE_KEY: testSigningKeyPem,
+
     };
     expect(() => getBravoServerConfig({ ...base, PAYSTACK_SECRET_KEY: "sk_test_x", VERCEL_ENV: "production" })).toThrow(BravoConfigError);
     expect(() => getBravoServerConfig({ ...base, PAYSTACK_SECRET_KEY: "sk_live_x", VERCEL_ENV: "preview" })).toThrow(BravoConfigError);

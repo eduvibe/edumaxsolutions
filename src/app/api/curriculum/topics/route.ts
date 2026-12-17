@@ -1,4 +1,6 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
@@ -47,7 +49,7 @@ export async function GET(req: Request) {
   }
 
   const { data, error } = await q;
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics") }, { status: 400 });
   return NextResponse.json({ topics: data ?? [] }, { status: 200 });
 }
 
@@ -61,7 +63,9 @@ export async function POST(req: Request) {
   if ("error" in auth) return auth.error;
   const { supabase } = auth;
 
-  const body = (await req.json().catch(() => ({}))) as unknown;
+  const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value;
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input", details: parsed.error.flatten() }, { status: 400 });
 
@@ -84,6 +88,6 @@ export async function POST(req: Request) {
     })
     .select("id")
     .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics") }, { status: 400 });
   return NextResponse.json({ ok: true, id: data.id }, { status: 201 });
 }

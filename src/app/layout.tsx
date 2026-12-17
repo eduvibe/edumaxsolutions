@@ -4,6 +4,10 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { SplashScreen } from "@/components/SplashScreen";
+import { PublicWebAnalytics } from "@/components/analytics/PublicWebAnalytics";
+import { SITE_ORIGIN } from "@/lib/site";
+import Script from "next/script";
+import { getPlatformPublicEnv } from "@/lib/platform/env";
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -16,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://edumaxsolutions.ng'), // Replace with actual domain
+  metadataBase: new URL(SITE_ORIGIN),
   title: {
     default: 'EduMax Solutions | Best CBT & School Management Software in Nigeria',
     template: '%s | EduMax Solutions'
@@ -55,7 +59,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'EduMax Solutions | Best CBT & School Portal Software in Nigeria',
     description: 'Empowering Nigerian schools with affordable LMS, robust CBT software, and comprehensive school portals.',
-    url: 'https://edumaxsolutions.com',
     siteName: 'EduMax Solutions',
     images: [
       {
@@ -85,9 +88,6 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  alternates: {
-    canonical: 'https://edumaxsolutions.com.ng',
-  },
 };
 
 export default function RootLayout({
@@ -95,12 +95,18 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const platformEnv = getPlatformPublicEnv();
+  const runtimeConfig = JSON.stringify({
+    supabaseUrl: platformEnv.supabase.url,
+    supabasePublishableKey: platformEnv.supabase.anonKey,
+    platformMode: platformEnv.platformMode,
+  }).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'EduMax Solutions',
-    url: 'https://edumaxsolutions.ng',
-    logo: 'https://edumaxsolutions.ng/logo.png',
+    url: SITE_ORIGIN,
+    logo: `${SITE_ORIGIN}/logo.png`,
     description: 'Leading provider of CBT software, LMS, and School Portals in Nigeria.',
     address: {
       '@type': 'PostalAddress',
@@ -158,6 +164,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <Script id="edumax-runtime-config" strategy="beforeInteractive">
+          {`window.__EDUMAX_RUNTIME_CONFIG__ = ${runtimeConfig};`}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -167,6 +176,7 @@ export default function RootLayout({
           {children}
         </div>
         <Toaster />
+        <PublicWebAnalytics />
       </body>
     </html>
   );

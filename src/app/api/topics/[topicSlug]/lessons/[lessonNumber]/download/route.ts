@@ -1,38 +1,10 @@
 import { getTopicResources, listNotesByTopicAndLesson, listQuestionsByTopicAndLesson } from "@/lib/platform/store";
 import JSZip from "jszip";
+import { fetchCloudinaryAsset, isCloudinaryAssetUrl } from "@/lib/platform/cloudinaryAsset";
 import { NextRequest, NextResponse } from "next/server";
 
 function safeSlug(value: string) {
   return value.replace(/[^\w-]+/g, "-").replace(/-+/g, "-").replace(/(^-|-$)/g, "").toLowerCase();
-}
-
-function safeFilename(value: string) {
-  const parts = value.split(".");
-  if (parts.length <= 1) return safeSlug(value) || "file";
-  const ext = parts.pop() ?? "bin";
-  const base = parts.join(".");
-  const safeBase = safeSlug(base) || "file";
-  const safeExt = safeSlug(ext) || "bin";
-  return `${safeBase}.${safeExt}`;
-}
-
-function isCloudinaryUrl(url: string) {
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" && u.hostname.endsWith("res.cloudinary.com");
-  } catch {
-    return false;
-  }
-}
-
-async function fetchCloudinaryFile(url: string) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to fetch file (${res.status})`);
-  const pathname = new URL(url).pathname;
-  const base = pathname.split("/").pop() || "file";
-  const filename = base.includes(".") ? base : `${base}.bin`;
-  const bytes = new Uint8Array(await res.arrayBuffer());
-  return { bytes, filename: safeFilename(filename) };
 }
 
 export async function GET(_req: NextRequest, context: { params: Promise<{ topicSlug: string; lessonNumber: string }> }) {
@@ -76,9 +48,9 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ topicS
   const notesFolder = root.folder("notes") ?? root;
   for (const n of notes) {
     notesFolder.file(`${n.id}.txt`, `${n.title}\n\n${n.content}\n`);
-    if (n.featuredImageUrl && isCloudinaryUrl(n.featuredImageUrl)) {
+    if (n.featuredImageUrl && isCloudinaryAssetUrl(n.featuredImageUrl)) {
       try {
-        const file = await fetchCloudinaryFile(n.featuredImageUrl);
+        const file = await fetchCloudinaryAsset(n.featuredImageUrl);
         notesFolder.file(`${n.id}-image-${file.filename}`, file.bytes, { binary: true });
       } catch {
         notesFolder.file(`${n.id}-image.url.txt`, `${n.featuredImageUrl}\n`);
@@ -91,9 +63,9 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ topicS
   const quizFolder = root.folder("quizzes") ?? root;
   for (const q of questions) {
     quizFolder.file(`${q.id}.json`, JSON.stringify(q, null, 2));
-    if (q.questionImageUrl && isCloudinaryUrl(q.questionImageUrl)) {
+    if (q.questionImageUrl && isCloudinaryAssetUrl(q.questionImageUrl)) {
       try {
-        const file = await fetchCloudinaryFile(q.questionImageUrl);
+        const file = await fetchCloudinaryAsset(q.questionImageUrl);
         quizFolder.file(`${q.id}-image-${file.filename}`, file.bytes, { binary: true });
       } catch {
         quizFolder.file(`${q.id}-image.url.txt`, `${q.questionImageUrl}\n`);
@@ -107,9 +79,9 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ topicS
   for (const t of lessonTemplates) {
     const ext = t.fileUrl.split("?")[0].split(".").pop();
     const fallbackName = `${t.id}-${safeSlug(t.title)}.${ext && ext.length <= 8 ? ext : "bin"}`;
-    if (isCloudinaryUrl(t.fileUrl)) {
+    if (isCloudinaryAssetUrl(t.fileUrl)) {
       try {
-        const file = await fetchCloudinaryFile(t.fileUrl);
+        const file = await fetchCloudinaryAsset(t.fileUrl);
         resourcesFolder.file(`${t.resourceType ?? "slides"}/${file.filename || fallbackName}`, file.bytes, { binary: true });
       } catch {
         resourcesFolder.file(`${t.id}.${(t.resourceType ?? "slides")}.url.txt`, `${t.title}\n${t.description}\n\n${t.fileUrl}\n`);

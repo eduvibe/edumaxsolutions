@@ -2,6 +2,7 @@ import { getPlatformServerEnv } from "@/lib/platform/env";
 import { NextResponse } from "next/server";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
 import crypto from "crypto";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 
 export async function POST(req: Request) {
   const auth = await requireTutor(req);
@@ -18,7 +19,9 @@ export async function POST(req: Request) {
     );
   }
 
-  const body = (await req.json().catch(() => ({}))) as { folder?: string };
+  const boundedBody = await readBoundedJsonObject(req, 4096);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value as { folder?: string };
   const requestedFolder = body.folder?.trim() || env.cloudinary.uploadFolder;
   const allowedFolders = new Set(["edumax/templates/previews", "edumax/templates/files"]);
   const folder = allowedFolders.has(requestedFolder) ? requestedFolder : env.cloudinary.uploadFolder;

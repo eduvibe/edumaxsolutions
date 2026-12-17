@@ -2,14 +2,16 @@ import { platformRoleCookieName, type PlatformRole } from "@/lib/platform/sessio
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 
 const roleSchema = z.object({
   role: z.enum(["student", "teacher"]),
 });
 
 export async function POST(req: Request) {
-  const body = (await req.json().catch(() => ({}))) as unknown;
-  const parsed = roleSchema.safeParse(body);
+  const boundedBody = await readBoundedJsonObject(req, 4096);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const parsed = roleSchema.safeParse(boundedBody.value);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid role" }, { status: 400 });
   }

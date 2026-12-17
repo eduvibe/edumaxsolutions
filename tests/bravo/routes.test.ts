@@ -116,6 +116,18 @@ describe("end-to-end through the routes", () => {
     expect(status.activationKey).toBe(keys[0].activation_key);
   });
 
+  it("rejects oversized webhook requests before parsing or payment work", async () => {
+    const res = await routes.webhook(
+      new Request("https://site.test/api/webhooks/paystack", {
+        method: "POST",
+        headers: { "content-length": String(256 * 1024 + 1), "x-paystack-signature": "invalid" },
+        body: "{}",
+      })
+    );
+    expect(res.status).toBe(413);
+    expect((await res.json()).error).toBe("payload_too_large");
+  });
+
   it("the webhook route rejects a bad signature with 401 and does not touch orders", async () => {
     const created = await (
       await routes.createOrder(jsonReq("https://site.test/api/bravo/orders", { productId: VALID_PRODUCT_ID, plan: "first" }))

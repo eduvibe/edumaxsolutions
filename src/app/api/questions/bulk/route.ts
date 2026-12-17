@@ -1,9 +1,12 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { mcqCreateSchema } from "@/lib/schemas";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
+import { rejectProductionDemoWrite } from "@/app/api/_lib/demoWrites";
 import { createMcqQuestion } from "@/lib/platform/store";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 
 const bulkSchema = z.object({
   questions: z.array(mcqCreateSchema).min(1).max(200),
@@ -11,8 +14,9 @@ const bulkSchema = z.object({
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json().catch(() => ({}))) as unknown;
-    const parsed = bulkSchema.safeParse(body);
+    const boundedBody = await readBoundedJsonObject(req, 1024 * 1024);
+    if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+    const parsed = bulkSchema.safeParse(boundedBody.value);
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Invalid input", details: parsed.error.flatten() },
@@ -53,9 +57,12 @@ export async function POST(req: Request) {
       }));
 
       const { error } = await supabase.from("mcq_questions").insert(rows);
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+      if (error) return NextResponse.json({ error: publicServiceError(error, "questions.bulk") }, { status: 400 });
       return NextResponse.json({ ok: true, count: rows.length }, { status: 201 });
     }
+
+    const demoWriteError = rejectProductionDemoWrite();
+    if (demoWriteError) return demoWriteError;
 
     for (const q of parsed.data.questions) {
       await createMcqQuestion(q);

@@ -1,4 +1,6 @@
+import { publicServiceError } from "@/app/api/_lib/publicError";
 import { NextResponse } from "next/server";
+import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import crypto from "crypto";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
@@ -28,7 +30,9 @@ export async function POST(req: Request) {
   if ("error" in auth) return auth.error;
   const { supabase, user } = auth;
 
-  const body = (await req.json().catch(() => ({}))) as unknown;
+  const boundedBody = await readBoundedJsonObject(req, 16 * 1024);
+  if (!boundedBody.ok) return NextResponse.json({ error: "Invalid request body" }, { status: boundedBody.reason === "too_large" ? 413 : 400 });
+  const body = boundedBody.value;
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request", details: parsed.error.flatten() }, { status: 400 });
@@ -49,7 +53,7 @@ export async function POST(req: Request) {
     expires_at: expiresAt,
     created_by: user.id,
   });
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (error) return NextResponse.json({ error: publicServiceError(error, "admin.teacher-invites.create") }, { status: 400 });
 
   let emailSent: boolean | null = null;
   let emailError: string | null = null;

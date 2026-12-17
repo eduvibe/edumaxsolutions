@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Phone } from "lucide-react";
+import { Download, Phone } from "lucide-react";
 import { RequestDemoModal } from "@/components/RequestDemoModal";
 
 const highlights = ["Offline CBT server — no internet required on exam day", "Any browser on any device — no student installs", "Simultaneous sittings across the whole lab", "Instant, tamper-proof results and exportable reports"];
@@ -22,6 +22,9 @@ export function BravoCentralCta() {
               </RequestDemoModal>
               <Button size="lg" asChild className="bg-transparent border border-background/20 text-background font-medium hover:bg-background/5">
                 <Link href="/contact"><Phone className="h-4 w-4 mr-2" />Contact Us</Link>
+              </Button>
+              <Button size="lg" asChild className="bg-background text-foreground font-semibold hover:bg-background/90">
+                <Link href="/bravo-central/download"><Download className="h-4 w-4 mr-2" />Download for Windows</Link>
               </Button>
             </div>
             <p className="text-sm text-background/40">+234 805 940 3939 &nbsp;·&nbsp; +234 806 781 9642</p>

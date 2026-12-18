@@ -109,22 +109,56 @@ function mapCurriculumLessonRow(row: DbRow): Lesson {
   };
 }
 
+async function loadAllCurriculumPages<T>(loadPage: (from: number, to: number) => Promise<T[]>): Promise<T[]> {
+  const pageSize = 500;
+  const rows: T[] = [];
+
+  for (let from = 0; ; from += pageSize) {
+    const page = await loadPage(from, from + pageSize - 1);
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+
+  return rows;
+}
+
 async function loadCurriculumFromDb(): Promise<{ subjects: Subject[]; topics: Topic[]; lessons: Lesson[] }> {
   const supabase = getSupabaseServerClient();
-  const [subjectsRes, topicsRes, lessonsRes] = await Promise.all([
-    supabase.from("curriculum_subjects").select("id,name,slug,key_stages,is_new").order("name", { ascending: true }),
-    supabase
-      .from("curriculum_topics")
-      .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
-      .order("year_order", { ascending: true })
-      .order("name", { ascending: true }),
-    supabase.from("curriculum_lessons").select("id,topic_id,lesson_number,title,objective,metadata").order("lesson_number", { ascending: true }),
+  const [subjectRows, topicRows, lessonRows] = await Promise.all([
+    loadAllCurriculumPages(async (from, to) => {
+      const { data, error } = await supabase
+        .from("curriculum_subjects")
+        .select("id,name,slug,key_stages,is_new")
+        .order("slug", { ascending: true })
+        .range(from, to);
+      if (error) throw error;
+      return data ?? [];
+    }),
+    loadAllCurriculumPages(async (from, to) => {
+      const { data, error } = await supabase
+        .from("curriculum_topics")
+        .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
+        .order("slug", { ascending: true })
+        .range(from, to);
+      if (error) throw error;
+      return data ?? [];
+    }),
+    loadAllCurriculumPages(async (from, to) => {
+      const { data, error } = await supabase
+        .from("curriculum_lessons")
+        .select("id,topic_id,lesson_number,title,objective,metadata")
+        .order("topic_id", { ascending: true })
+        .order("lesson_number", { ascending: true })
+        .range(from, to);
+      if (error) throw error;
+      return data ?? [];
+    }),
   ]);
 
-  const subjects = (subjectsRes.data ?? []).map(mapCurriculumSubjectRow);
+  const subjects = subjectRows.map(mapCurriculumSubjectRow);
   for (const subject of subjects) subject.keyStages = (subject.keyStages ?? []).map(normalizedSectionTag);
-  const topics = (topicsRes.data ?? []).map(mapCurriculumTopicRow);
-  const lessons = (lessonsRes.data ?? []).map(mapCurriculumLessonRow);
+  const topics = topicRows.map(mapCurriculumTopicRow);
+  const lessons = lessonRows.map(mapCurriculumLessonRow);
   return { subjects, topics, lessons };
 }
 

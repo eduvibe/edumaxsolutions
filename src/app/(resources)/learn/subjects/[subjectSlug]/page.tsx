@@ -21,10 +21,6 @@ const legacySubjectSlugAliases: Record<string, string> = {
   "social-citizenship-studies": "social-and-citizenship-studies",
 };
 
-function isEditorialDraft(topic: { metadata?: Record<string, unknown> | null }) {
-  return topic.metadata?.reviewStatus === "editorial_draft_not_nerdc_verified";
-}
-
 export default async function SubjectPage({ params, searchParams }: PageProps) {
   const p = await params;
   const sp = searchParams ? await searchParams : undefined;
@@ -80,7 +76,6 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
             <div className="min-w-0">
               <h1 className="text-5xl font-extrabold tracking-tight text-black dark:text-white">{subject.name}</h1>
               <div className="mt-1 text-sm text-black/70 dark:text-white/70">{sectionLabel}</div>
-              {topics.some(isEditorialDraft) ? <div className="mt-3 inline-flex rounded-full border border-amber-700/30 bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-950">Some topic outlines are editorial drafts pending NERDC verification</div> : null}
             </div>
           </div>
 
@@ -110,7 +105,6 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                           {t.name}
                         </div>
                       </div>
-                      {isEditorialDraft(t) ? <span className="shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-950">Draft</span> : null}
                       <div className="hidden text-sm font-semibold text-black/70 dark:text-white/70 md:block">
                         {lessons} subtopics
                       </div>
@@ -139,7 +133,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
             <div className="text-sm font-semibold text-black/70 dark:text-white/70">{sectionLabel}</div>
             <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">{subject.name}</h1>
             <div className="text-sm text-black/70 dark:text-white/70">
-              Browse the topics and subtopics currently listed for this subject. Editorial drafts are marked for review.
+              Browse the topics and subtopics currently listed for this subject.
             </div>
           </div>
         </div>
@@ -219,7 +213,6 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                               <div className="truncate font-semibold tracking-tight text-black dark:text-white">{t.name}</div>
                             </div>
 
-                            {isEditorialDraft(t) ? <span className="shrink-0 rounded-full bg-amber-100 px-2 py-1 text-[11px] font-semibold text-amber-950">Draft</span> : null}
 
                             <div className="hidden items-center gap-6 text-sm text-black/70 dark:text-white/70 md:flex">
                               <div className="min-w-[72px] text-right">{t.yearGroup ?? "Year"}</div>

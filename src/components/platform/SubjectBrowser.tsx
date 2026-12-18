@@ -76,7 +76,7 @@ export function SubjectBrowser({
   initialYearGroup,
 }: {
   subjects: Subject[];
-  stats: Record<string, Record<SchoolSection, { units: number; lessons: number }>>;
+  stats: Record<string, Record<SchoolSection, { units: number; subtopics: number }>>;
   initialSection?: SchoolSection;
   yearGroups?: string[];
   initialYearGroup?: string;
@@ -158,7 +158,7 @@ export function SubjectBrowser({
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.map((s) => {
             const Icon = getIcon(s);
-            const subjectStats = stats[s.slug]?.[section] ?? { units: 0, lessons: 0 };
+            const subjectStats = stats[s.slug]?.[section] ?? { units: 0, subtopics: 0 };
             return (
               <Link
                 key={s.id}
@@ -176,8 +176,8 @@ export function SubjectBrowser({
                 <div className="mt-5 text-lg font-extrabold tracking-tight text-black dark:text-white">{s.name}</div>
 
                 <div className="mt-6 rounded-lg border border-black/10 bg-white/20 p-4 text-sm text-black backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white">
-                  <div>{subjectStats.units} curriculum topics</div>
-                  <div className="mt-1">{subjectStats.lessons > 0 ? `${subjectStats.lessons} curriculum subtopics` : "Topics coming soon"}</div>
+                  <div>{subjectStats.units} topics</div>
+                  <div className="mt-1">{subjectStats.subtopics} subtopics</div>
                 </div>
               </Link>
             );

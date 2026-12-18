@@ -52,7 +52,10 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
         (!initialYearGroup || topic.yearGroup === initialYearGroup)
       );
       const topicIds = new Set(topics.map((topic) => topic.id));
-      return { units: topics.length, lessons: allLessons.filter((lesson) => topicIds.has(lesson.topicId)).length };
+      return {
+        units: topics.length,
+        subtopics: allLessons.filter((lesson) => topicIds.has(lesson.topicId)).length,
+      };
     };
     return [subject.slug, {
       primary: sectionStats("primary"),

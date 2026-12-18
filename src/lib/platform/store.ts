@@ -166,9 +166,17 @@ export async function getCurriculumTopicBySlug(topicSlug: string): Promise<Topic
 }
 
 export async function listCurriculumTopicsBySubjectSlug(subjectSlug: string): Promise<Topic[]> {
-  const subj = await getCurriculumSubjectBySlug(subjectSlug);
-  if (!subj) return [];
-  return (await getCurriculum()).topics.filter((t) => t.subjectId === subj.id);
+  const aliases: Record<string, string> = {
+    "social-citizenship-studies": "social-and-citizenship-studies",
+  };
+  const canonicalSlug = aliases[subjectSlug] ?? subjectSlug;
+  const curriculum = await getCurriculum();
+  const subjectIds = new Set(
+    curriculum.subjects
+      .filter((subject) => (aliases[subject.slug] ?? subject.slug) === canonicalSlug)
+      .map((subject) => subject.id)
+  );
+  return curriculum.topics.filter((topic) => subjectIds.has(topic.subjectId));
 }
 
 export async function listCurriculumTopicsBySubjectAndSection(subjectSlug: string, section: "primary" | "jss" | "sss"): Promise<Topic[]> {

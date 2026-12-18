@@ -13,6 +13,14 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const sp = searchParams ? await searchParams : undefined;
   const allSubjects = await listCurriculumSubjects();
   const [allTopics, allLessons] = await Promise.all([listCurriculumTopics(), listCurriculumLessons()]);
+  const subjectAliases: Record<string, string> = {
+    "social-citizenship-studies": "social-and-citizenship-studies",
+  };
+  const canonicalSlug = (slug: string) => subjectAliases[slug] ?? slug;
+  const canonicalSubjects = allSubjects.filter((subject) =>
+    !subjectAliases[subject.slug] || !allSubjects.some((candidate) => candidate.slug === subjectAliases[subject.slug])
+  );
+  const canonicalSlugBySubjectId = new Map(allSubjects.map((subject) => [subject.id, canonicalSlug(subject.slug)]));
   const initialSection =
     sp?.section === "primary" || sp?.section === "jss" || sp?.section === "sss"
       ? sp.section
@@ -37,10 +45,10 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const requestedYearGroup = yearGroups.includes(sp?.year ?? "") ? sp?.year : legacyYearGroup;
   const initialYearGroup = yearGroups.includes(requestedYearGroup ?? "") ? requestedYearGroup : undefined;
 
-  const stats = Object.fromEntries(allSubjects.map((subject) => {
+  const stats = Object.fromEntries(canonicalSubjects.map((subject) => {
     const sectionStats = (schoolSection: "primary" | "jss" | "sss") => {
       const topics = allTopics.filter((topic) =>
-        topic.subjectId === subject.id && topic.schoolSection === schoolSection &&
+        canonicalSlugBySubjectId.get(topic.subjectId) === canonicalSlug(subject.slug) && topic.schoolSection === schoolSection &&
         (!initialYearGroup || topic.yearGroup === initialYearGroup)
       );
       const topicIds = new Set(topics.map((topic) => topic.id));
@@ -54,7 +62,7 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   }));
   return (
     <SubjectBrowser
-      subjects={allSubjects}
+      subjects={canonicalSubjects}
       stats={stats}
       initialSection={initialSection}
       yearGroups={yearGroups}

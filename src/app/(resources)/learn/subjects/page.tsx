@@ -1,5 +1,5 @@
 import { SubjectBrowser } from "@/components/platform/SubjectBrowser";
-import { getCurriculumSubjectStatsBySlugAndSection, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
+import { listCurriculumLessons, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
 
 export const metadata = {
   title: "Subjects",
@@ -12,17 +12,7 @@ type PageProps = {
 export default async function SubjectsPage({ searchParams }: PageProps) {
   const sp = searchParams ? await searchParams : undefined;
   const allSubjects = await listCurriculumSubjects();
-  const statsEntries = await Promise.all(
-    allSubjects.map(async (s) => [
-      s.slug,
-      {
-        primary: await getCurriculumSubjectStatsBySlugAndSection(s.slug, "primary"),
-        jss: await getCurriculumSubjectStatsBySlugAndSection(s.slug, "jss"),
-        sss: await getCurriculumSubjectStatsBySlugAndSection(s.slug, "sss"),
-      },
-    ])
-  );
-  const stats = Object.fromEntries(statsEntries);
+  const [allTopics, allLessons] = await Promise.all([listCurriculumTopics(), listCurriculumLessons()]);
   const initialSection =
     sp?.section === "primary" || sp?.section === "jss" || sp?.section === "sss"
       ? sp.section
@@ -47,19 +37,24 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const requestedYearGroup = yearGroups.includes(sp?.year ?? "") ? sp?.year : legacyYearGroup;
   const initialYearGroup = yearGroups.includes(requestedYearGroup ?? "") ? requestedYearGroup : undefined;
 
-  let subjects = allSubjects;
-  if (initialYearGroup) {
-    const topics = await listCurriculumTopics();
-    const allowedSubjectIds = new Set(
-      topics
-        .filter((t) => (t.schoolSection ?? null) === section && (t.yearGroup ?? null) === initialYearGroup)
-        .map((t) => t.subjectId)
-    );
-    subjects = allSubjects.filter((s) => allowedSubjectIds.has(s.id));
-  }
+  const stats = Object.fromEntries(allSubjects.map((subject) => {
+    const sectionStats = (schoolSection: "primary" | "jss" | "sss") => {
+      const topics = allTopics.filter((topic) =>
+        topic.subjectId === subject.id && topic.schoolSection === schoolSection &&
+        (!initialYearGroup || topic.yearGroup === initialYearGroup)
+      );
+      const topicIds = new Set(topics.map((topic) => topic.id));
+      return { units: topics.length, lessons: allLessons.filter((lesson) => topicIds.has(lesson.topicId)).length };
+    };
+    return [subject.slug, {
+      primary: sectionStats("primary"),
+      jss: sectionStats("jss"),
+      sss: sectionStats("sss"),
+    }];
+  }));
   return (
     <SubjectBrowser
-      subjects={subjects}
+      subjects={allSubjects}
       stats={stats}
       initialSection={initialSection}
       yearGroups={yearGroups}

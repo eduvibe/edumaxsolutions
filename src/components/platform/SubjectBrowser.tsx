@@ -103,52 +103,55 @@ export function SubjectBrowser({
   return (
     <div className="bg-[#f9f3ee] dark:bg-[#111827]">
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="learn-level" className="text-sm font-semibold text-black/80 dark:text-white/80">School level</label>
-          <select
-            id="learn-level"
-            value={section}
-            onChange={(event) => router.push(`/learn/subjects?section=${event.target.value}`)}
-            className="h-10 rounded-md border-2 border-black bg-white px-3 text-sm font-semibold text-black dark:border-white dark:bg-black dark:text-white"
-          >
-            <option value="primary">Primary</option>
-            <option value="jss">Junior Secondary (JSS)</option>
-            <option value="sss">Senior Secondary (SSS)</option>
-          </select>
-        </div>
-        {yearGroups && yearGroups.length > 0 ? (
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <label htmlFor="learn-class" className="text-sm font-semibold text-black/80 dark:text-white/80">Class</label>
-            <select
-              id="learn-class"
-              value={yearGroup}
-              onChange={(e) => {
-                const v = e.target.value;
-                setYearGroup(v);
-                if (v === "__all__") {
-                  router.push(`/learn/subjects?section=${section}`);
-                } else {
-                  router.push(`/learn/subjects?section=${section}&year=${encodeURIComponent(v)}`);
-                }
-              }}
-              className="h-10 rounded-md border-2 border-black bg-white px-3 text-sm font-semibold text-black dark:border-white dark:bg-black dark:text-white"
-            >
-              <option value="__all__">All classes</option>
-              {yearGroups.map((y) => (
-                <option key={y} value={y}>
-                  {classLabels[y] ?? y}
-                </option>
-              ))}
-            </select>
+        <section aria-label="Browse by school level and class" className="rounded-2xl border border-black/10 bg-white/55 p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:p-5">
+          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <div className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-black/55 dark:text-white/55">School level</div>
+              <div className="grid grid-cols-3 gap-2 rounded-xl bg-black/5 p-1 dark:bg-white/10" role="group" aria-label="School level">
+                {([
+                  ["primary", "Primary"],
+                  ["jss", "Junior secondary"],
+                  ["sss", "Senior secondary"],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={section === value}
+                    onClick={() => router.push(`/learn/subjects?section=${value}`)}
+                    className={`min-h-11 rounded-lg px-2 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm ${section === value ? "bg-black text-white shadow-sm dark:bg-white dark:text-black" : "text-black/70 hover:bg-white/70 dark:text-white/75 dark:hover:bg-white/10"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {yearGroups && yearGroups.length > 0 ? (
+              <div className="w-full md:w-56">
+                <label htmlFor="learn-class" className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-black/55 dark:text-white/55">Class</label>
+                <select
+                  id="learn-class"
+                  value={yearGroup}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setYearGroup(v);
+                    router.push(v === "__all__" ? `/learn/subjects?section=${section}` : `/learn/subjects?section=${section}&year=${encodeURIComponent(v)}`);
+                  }}
+                  className="h-12 w-full rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold text-black shadow-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/15 dark:border-white/15 dark:bg-[#161616] dark:text-white dark:focus:border-white"
+                >
+                  <option value="__all__">All classes</option>
+                  {yearGroups.map((y) => <option key={y} value={y}>{classLabels[y] ?? y}</option>)}
+                </select>
+              </div>
+            ) : null}
           </div>
-        ) : null}
+        </section>
 
         <div className="mt-10">
           <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">
             {sectionLabels[section]} subjects
           </h1>
           <p className="mt-2 text-sm text-black/70 dark:text-white/70">
-            This list includes optional and choose-one subjects where applicable. Choose a class to see the curriculum outlines and resources currently available for it.
+            Browse the approved subjects for this school level. Topic counts show what Learn currently has ready for {yearGroup === "__all__" ? "all listed classes" : (classLabels[yearGroup] ?? yearGroup)}; subjects with no topics are still being prepared.
           </p>
         </div>
 
@@ -174,7 +177,7 @@ export function SubjectBrowser({
 
                 <div className="mt-6 rounded-lg border border-black/10 bg-white/20 p-4 text-sm text-black backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white">
                   <div>{subjectStats.units} curriculum topics</div>
-                  <div className="mt-1">{subjectStats.lessons > 0 ? `${subjectStats.lessons} curriculum lessons` : "Resources coming soon"}</div>
+                  <div className="mt-1">{subjectStats.lessons > 0 ? `${subjectStats.lessons} curriculum subtopics` : "Topics coming soon"}</div>
                 </div>
               </Link>
             );

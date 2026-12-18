@@ -141,14 +141,14 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_180px] lg:items-center">
                   <div className="space-y-3">
                     <div className="text-2xl font-extrabold tracking-tight">
-                      New fully-sequenced curriculum plan and lesson resources for {subject.name.toLowerCase()}.
+                      Curriculum topics and learning resources for {subject.name.toLowerCase()}.
                     </div>
                     <div className="text-sm text-black/70 dark:text-white/70">
-                      Download the curriculum plan now to explore the thinking behind our curriculum design.
+                      Browse the topics currently available for this subject and class.
                     </div>
-                    <Button className="mt-2 rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
-                      Download curriculum plan
-                    </Button>
+                    <Link href="#curriculum-topics" className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-black px-4 text-sm font-medium text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
+                      Browse topics
+                    </Link>
                   </div>
                   <div className="hidden lg:flex items-center justify-end">
                     <div className="h-24 w-24 rounded-2xl bg-black/5 dark:bg-white/10" />
@@ -156,7 +156,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                 </div>
               </div>
 
-              <div className="space-y-4">
+              <div id="curriculum-topics" className="space-y-4">
                 <div className="text-2xl font-extrabold tracking-tight">Units ({topics.length})</div>
 
                 <div className="rounded-2xl border border-black/10 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
@@ -189,7 +189,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                   <div className="mt-6 space-y-3">
                     {topics.length === 0 ? (
                       <div className="rounded-xl border border-black/10 bg-white/10 p-5 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-                        No units yet.
+                        Topic outlines for this subject and class are being prepared. Check back as Learn’s curriculum coverage expands.
                       </div>
                     ) : (
                       topics.map((t, idx) => {

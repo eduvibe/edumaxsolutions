@@ -6,6 +6,7 @@ import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { contributionTypes } from "@/lib/platform/contributionTemplates";
 
 const schoolLevels = ["Primary 1","Primary 2","Primary 3","Primary 4","Primary 5","Primary 6","JSS 1","JSS 2","JSS 3","SSS 1","SSS 2","SSS 3"] as const;
 const submissionSchema = z.object({
@@ -15,6 +16,8 @@ const submissionSchema = z.object({
   schoolLevel: z.enum(schoolLevels),
   subject: z.string().trim().min(2).max(120),
   topic: z.string().trim().min(2).max(180),
+  resourceType: z.enum(contributionTypes).default("lesson_note"),
+  subtopic: z.string().trim().max(180).optional().default(""),
   learningObjectives: z.string().trim().min(10).max(4000),
   lessonNotes: z.string().trim().min(20).max(12000),
   classroomActivities: z.string().trim().max(6000).optional().default(""),
@@ -61,6 +64,8 @@ export async function POST(req: Request) {
     school_level: submission.schoolLevel,
     subject: submission.subject,
     topic: submission.topic,
+    resource_type: submission.resourceType,
+    subtopic: submission.subtopic || null,
     learning_objectives: submission.learningObjectives,
     lesson_notes: submission.lessonNotes,
     classroom_activities: submission.classroomActivities || null,

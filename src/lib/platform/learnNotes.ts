@@ -18,12 +18,10 @@ export async function getLearnNotes(topicSlug: string, lessonNumber?: number): P
     }));
   };
   const primary = await official();
-  if (lessonNumber !== undefined && primary.length) return primary;
   const published = await (lessonNumber === undefined
     ? listNotesByTopicSlug(topicSlug) : listNotesByTopicAndLesson(topicSlug, lessonNumber));
-  const covered = new Set(primary.map((n) => n.lessonNumber));
   return [...primary, ...published.filter((n) => n.content.trim() &&
-    (lessonNumber === undefined || n.lessonNumber === lessonNumber) && !covered.has(n.lessonNumber ?? null))
+    (lessonNumber === undefined || n.lessonNumber === lessonNumber))
     .map((n) => ({ id: n.id, title: n.title, content: n.content, lessonNumber: n.lessonNumber ?? null }))]
     .sort((a, b) => (a.lessonNumber ?? 0) - (b.lessonNumber ?? 0));
 }

@@ -54,6 +54,7 @@ export default async function LessonPage({ params }: Props) {
               <Link className="rounded-lg border border-black/20 px-4 py-2 dark:border-white/20" href={`/learn/topics/${topicSlug}/notes`}>Read unit notes</Link>
             </div>}
             {notes.length ? notes.map((note) => <div key={note.id} className="rounded-2xl border border-black/10 bg-white/40 p-5 dark:border-white/10 dark:bg-white/5">
+              <h3 className="mb-3 font-bold">{note.title}</h3>
               <LearnNoteContent html={note.content} text={noteText(note.content)} />
             </div>) : <p className="text-sm">Lesson notes have not been published for this subtopic yet.</p>}
           </section>

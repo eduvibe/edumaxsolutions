@@ -16,6 +16,7 @@ export default async function ContentSubmissionsPage() {
         <header className="space-y-2">
           <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">Content submissions</h1>
           <p className="max-w-3xl text-sm leading-6 text-black/70 dark:text-white/70">Private review queue. Submitted text is not published automatically; approved ideas still need EduMax editing and formatting.</p>
+          <Link href="/learn/teacher/admin/publish" className="inline-block text-sm font-semibold underline">Open resource publisher</Link>
         </header>
         <ContentSubmissionReview />
       </div>

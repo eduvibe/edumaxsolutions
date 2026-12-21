@@ -134,13 +134,13 @@ export function LearnShell({ children }: { children: React.ReactNode }) {
               <div className="space-y-3">
                 <div className="text-sm font-semibold">Legal</div>
                 <div className="space-y-2 text-sm text-black/70 dark:text-white/70">
-                  <Link className="block hover:underline" href="/terms">
+                  <Link className="block hover:underline" href="/learn/terms">
                     Terms & conditions
                   </Link>
-                  <Link className="block hover:underline" href="/privacy-policy">
+                  <Link className="block hover:underline" href="/learn/privacy">
                     Privacy policy
                   </Link>
-                  <Link className="block hover:underline" href="/cookies">
+                  <Link className="block hover:underline" href="/learn/cookies">
                     Cookie policy
                   </Link>
                 </div>

@@ -1,6 +1,6 @@
 import { TutorLoginContent } from "@/components/platform/TutorLoginContent";
 import { getLearnAdminLoginPath } from "@/lib/platform/adminLoginPath";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "EduMax Learn staff access",
@@ -17,7 +17,6 @@ export default async function AdminLoginPathPage({ params }: PageProps) {
 
   // With no valid setting, explain the configuration problem at the likely admin
   // URL namespace instead of silently selecting a login URL or returning a 404.
-  if (!configuredPath) return <TutorLoginContent staffOnly />;
-  if (path === configuredPath) return <TutorLoginContent staffOnly />;
-  notFound();
+  if (!configuredPath || path === configuredPath) return <TutorLoginContent staffOnly />;
+  redirect(configuredPath);
 }

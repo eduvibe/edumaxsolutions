@@ -1,7 +1,8 @@
 export const LEARN_ADMIN_LOGIN_PAGE_PATH = "/learn/teacher/admin/login";
 
-export function getLearnAdminLoginPath(env: Record<string, string | undefined> = process.env): string | null {
-  const raw = env.LEARN_ADMIN_LOGIN_PATH?.trim();
+export function getLearnAdminLoginPath(env?: Record<string, string | undefined>): string | null {
+  // Keep the production environment access static so Next.js can inline it into Edge middleware.
+  const raw = (env ? env.LEARN_ADMIN_LOGIN_PATH : process.env.LEARN_ADMIN_LOGIN_PATH)?.trim();
   if (!raw || raw.startsWith("//") || /[?#\\\s]/.test(raw)) return null;
 
   const segments = raw.split("/").filter(Boolean);

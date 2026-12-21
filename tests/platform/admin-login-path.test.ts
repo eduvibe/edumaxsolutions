@@ -7,6 +7,17 @@ describe("EduMax Learn admin login path", () => {
     expect(getLearnAdminLoginDiagnosticPath()).toBe(`${LEARN_ADMIN_LOGIN_PAGE_PATH}?configuration=missing`);
   });
 
+  it("reads the configured path directly from the runtime environment", () => {
+    const previous = process.env.LEARN_ADMIN_LOGIN_PATH;
+    process.env.LEARN_ADMIN_LOGIN_PATH = "/learn/admin/office";
+    try {
+      expect(getLearnAdminLoginPath()).toBe("/learn/admin/office");
+    } finally {
+      if (previous === undefined) delete process.env.LEARN_ADMIN_LOGIN_PATH;
+      else process.env.LEARN_ADMIN_LOGIN_PATH = previous;
+    }
+  });
+
   it("normalizes configured route values with or without a leading slash", () => {
     expect(getLearnAdminLoginPath({ LEARN_ADMIN_LOGIN_PATH: " /operations/learn-admin/// " })).toBe("/operations/learn-admin");
     expect(getLearnAdminLoginPath({ LEARN_ADMIN_LOGIN_PATH: "edu-learn-admin" })).toBe("/edu-learn-admin");

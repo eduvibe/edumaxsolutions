@@ -74,6 +74,12 @@ export async function learnSubject(slug: string) {
   const subjects = await learnSubjects();
   return subjects.find((s) => s.slug === canonical(slug)) ?? subjects.find((s) => s.slug === slug);
 }
+export async function learnSubjectForId(id: string) {
+  const raw = await (databaseEnabled() ? cachedSubjects() : loadSubjects());
+  const subject = raw.find((s) => s.id === id);
+  if (!subject) return undefined;
+  return raw.find((s) => s.slug === canonical(subject.slug)) ?? subject;
+}
 async function subjectIds(slug: string) {
   const subjects = await (databaseEnabled() ? cachedSubjects() : loadSubjects());
   return subjects.filter((s) => canonical(s.slug) === canonical(slug)).map((s) => s.id);
@@ -141,8 +147,14 @@ export type LearnSearchResult = {
   topics: LearnTopic[];
   subtopics: { title: string; number: number; topic: LearnTopic }[];
 };
+function catalogueQuery(input: string) {
+  return input.trim().slice(0, 80).toLowerCase()
+    .replace(/home economics/g, "home management")
+    .replace(/\b(powerpoint|power point|presentation|templates?|slides?|lesson notes?|worksheets?|online quizzes|quizzes)\b/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
 export async function searchLearn(input: string, limit = 25): Promise<LearnSearchResult> {
-  const q = input.trim().slice(0, 80);
+  const q = catalogueQuery(input);
   if (q.length < 2) return { subjects: [], topics: [], subtopics: [] };
   const subjects = await learnSubjects();
   const lower = q.toLocaleLowerCase();
@@ -179,7 +191,7 @@ export async function searchLearn(input: string, limit = 25): Promise<LearnSearc
 }
 
 export async function searchLearnNotes(input: string): Promise<{ id: string; title: string }[]> {
-  const q = input.trim().slice(0, 80);
+  const q = catalogueQuery(input);
   if (q.length < 2) return [];
   if (!databaseEnabled()) {
     const { listRecentNotes } = await import("@/lib/platform/store");

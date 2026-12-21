@@ -51,8 +51,8 @@ export function LearnShell({ children }: { children: React.ReactNode }) {
 
                 <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
                   <Link prefetch={false} href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
-                  <Link href="/learn/contribute" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
-                  <Link prefetch={false} href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
+                  <Link href="/learn/teachers" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
+                  <Link href="/learn/students" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
 
                 <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
@@ -71,6 +71,10 @@ export function LearnShell({ children }: { children: React.ReactNode }) {
                   </Button>
                 </div>
               </div>
+              <nav aria-label="Learn audiences" className="flex gap-5 pb-3 text-xs font-semibold sm:hidden">
+                <Link href="/learn/teachers">For teachers</Link>
+                <Link href="/learn/students">For students</Link>
+              </nav>
             </div>
           </div>
         </header>

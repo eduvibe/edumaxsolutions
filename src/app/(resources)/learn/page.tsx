@@ -3,7 +3,12 @@ import { searchLearn, searchLearnNotes } from "@/lib/platform/learnCatalog";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata = { title: "Resources" };
+export const metadata = {
+  title: "Lesson Notes, PowerPoint Slides and Quizzes for Nigerian Schools | EduMax Learn",
+  description: "Explore Nigerian primary, JSS and SSS curriculum topics, lesson notes, teaching slides, PowerPoint templates and online quizzes for teachers and students.",
+  keywords: ["Nigeria lesson notes", "lesson slides", "PowerPoint templates for teachers", "Nigerian curriculum", "JSS learning resources", "SSS online quizzes", "primary school lesson notes"],
+  alternates: { canonical: "https://www.edumaxsolutions.com.ng/learn" },
+};
 
 export default async function LearnPage({ searchParams }: {
   searchParams: Promise<{ q?: string }>;
@@ -12,6 +17,7 @@ export default async function LearnPage({ searchParams }: {
   const q = (params.q ?? "").trim().slice(0, 80);
   if (q) {
     const [results, notes] = await Promise.all([searchLearn(q), searchLearnNotes(q)]);
+    const wantsSlides = /\b(powerpoint|power point|slides?|templates?)\b/i.test(q);
     const groups: { title: string; items: { key: string; label: string; href: string; detail?: string | null }[] }[] = [
       { title: "Subjects", items: results.subjects.map((s) => ({ key: s.id, label: s.name, href: `/learn/subjects/${s.slug}` })) },
       { title: "Topics", items: results.topics.map((t) => ({ key: t.id, label: t.name, detail: t.yearGroup, href: `/learn/topics/${t.slug}` })) },
@@ -29,6 +35,12 @@ export default async function LearnPage({ searchParams }: {
           <Button asChild variant="outline"><Link href="/learn">Clear</Link></Button>
         </form>
         <p className="mt-3 text-sm text-black/65 dark:text-white/65">Results for <strong>{q}</strong></p>
+        {wantsSlides && results.subjects.length > 0 && <section className="mt-5 space-y-2">
+          <h2 className="font-bold">Teaching templates by subject</h2>
+          <div className="flex flex-wrap gap-2">{results.subjects.map((subject) =>
+            <Link key={subject.id} href={`/learn/templates?subject=${encodeURIComponent(subject.slug)}`}
+              className="rounded-lg border border-black/20 px-3 py-2 text-sm dark:border-white/20">{subject.name} templates</Link>)}</div>
+        </section>}
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {groups.map((group) => (
             <section key={group.title}>
@@ -55,10 +67,10 @@ export default async function LearnPage({ searchParams }: {
           <div className="space-y-6">
             <div className="text-sm font-semibold">EduMax Learn</div>
             <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white md:text-5xl">
-              Find learning resources for Nigerian schools
+              Lesson notes, slides and quizzes for Nigerian schools
             </h1>
             <p className="max-w-xl text-sm leading-relaxed text-black/70 dark:text-white/70">
-              Browse by school level, subject and class to find topics and subtopics for learning and teaching.
+              Explore curriculum topics by subject and class. Find lesson notes, PowerPoint teaching resources and online practice for primary, JSS and SSS learners.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button asChild><Link prefetch={false} href="/learn/subjects">Browse subjects</Link></Button>
@@ -73,8 +85,11 @@ export default async function LearnPage({ searchParams }: {
             </div>
           </div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-black/15 bg-neutral-200 dark:border-white/15">
-            <Image src="/media/bravo-students.jpg" alt="Students learning together in a computer classroom"
-              fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" priority unoptimized />
+            <Image src="/learn/teaching-resources.svg" alt="Illustration of a lesson slide, worksheet, quiz and open book"
+              fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-contain" priority unoptimized />
+            <span className="absolute left-[5%] top-[12%] -rotate-6 rounded-md border border-[#596ca7] bg-white px-2 py-1 text-xs font-bold text-[#344575] shadow-sm">Slide decks</span>
+            <span className="absolute right-[3%] top-[27%] rotate-6 rounded-md border border-[#a36e4b] bg-white px-2 py-1 text-xs font-bold text-[#70482e] shadow-sm">Worksheets</span>
+            <span className="absolute bottom-[5%] right-[8%] rounded-md border border-[#596ca7] bg-white px-2 py-1 text-xs font-bold text-[#344575] shadow-sm">Online quiz</span>
           </div>
         </div>
         <p className="mt-10 rounded-xl border border-black/10 bg-white/60 p-5 text-sm text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">

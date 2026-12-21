@@ -11,6 +11,13 @@ type Props = {
   searchParams: Promise<{ section?: string }>;
 };
 
+export async function generateMetadata({ params }: Pick<Props, "params">) {
+  const { subjectSlug } = await params;
+  const subject = await learnSubject(subjectSlug);
+  return { title: subject ? `${subject.name} Lesson Topics and Notes | EduMax Learn` : "Subjects | EduMax Learn",
+    description: subject ? `Browse Nigerian school ${subject.name} topics by class, with available lesson notes, objectives and online practice.` : undefined };
+}
+
 function classOrder(label: string) {
   const match = /^(Primary|JSS|SSS|Year)\s+(\d+)$/i.exec(label);
   if (!match) return 1000;

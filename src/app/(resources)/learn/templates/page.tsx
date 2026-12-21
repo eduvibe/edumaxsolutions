@@ -1,15 +1,19 @@
 import { Button } from "@/components/ui/button";
 import { getTeacherById, listTemplates } from "@/lib/platform/store";
 import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
+import { learnSubject } from "@/lib/platform/learnCatalog";
 import { Download, Eye, Presentation } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Templates",
+  title: "Editable PowerPoint Lesson Templates | EduMax Learn",
+  description: "Explore available editable PowerPoint lesson slides and teaching templates for Nigerian schools.",
 };
 
-export default async function TemplatesPage() {
-  const templates = await listTemplates();
+export default async function TemplatesPage({ searchParams }: { searchParams: Promise<{ subject?: string }> }) {
+  const { subject: slug } = await searchParams;
+  const [allTemplates, subject] = await Promise.all([listTemplates(), slug ? learnSubject(slug) : Promise.resolve(undefined)]);
+  const templates = subject ? allTemplates.filter((t) => t.subjectId === subject.id) : allTemplates;
   const slidesOnly = templates.filter((t) => (t.resourceType ?? "slides") === "slides");
 
   return (
@@ -17,7 +21,7 @@ export default async function TemplatesPage() {
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-8">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">Templates</h1>
+            <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">{subject ? `${subject.name} templates` : "PowerPoint templates"}</h1>
             <Link
               href="/learn/subjects?section=primary"
               className="text-sm font-semibold text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white"

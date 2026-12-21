@@ -8,7 +8,7 @@ const TUTOR_ROLES = new Set<PlatformRole>(["teacher", "editor", "admin"]);
 const EDITORIAL_ROLES = new Set<PlatformRole>(["editor", "admin"]);
 
 function sessionSecret(): string | null {
-  return process.env.PLATFORM_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || null;
+  return process.env.PLATFORM_SESSION_SECRET || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || null;
 }
 
 export function createPlatformRoleCookieValue(role: PlatformRole, expiresAt = Math.floor(Date.now() / 1000) + 60 * 60): string | null {

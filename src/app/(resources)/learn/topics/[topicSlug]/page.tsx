@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { getTopicResources, listCurriculumLessonsByTopicSlug, listVideosByTopicSlug } from "@/lib/platform/store";
 import { ArrowRight, Bookmark, ChevronLeft, Download, FileText, Film, HelpCircle, Monitor, Plus, Share2 } from "lucide-react";
 import Link from "next/link";
@@ -17,7 +17,7 @@ export default async function TopicPage({ params }: PageProps) {
 
   const { subject, topic, notes, questions, templates } = resources;
   const lessons = await listCurriculumLessonsByTopicSlug(topic.slug);
-  const allVideos = role === "teacher" ? await listVideosByTopicSlug(topic.slug) : [];
+  const allVideos = hasTutorAccess(role) ? await listVideosByTopicSlug(topic.slug) : [];
   const section =
     topic.schoolSection === "primary" || topic.schoolSection === "jss" || topic.schoolSection === "sss"
       ? topic.schoolSection
@@ -315,7 +315,7 @@ export default async function TopicPage({ params }: PageProps) {
             )}
           </div>
 
-          {role === "teacher" ? (
+          {hasTutorAccess(role) ? (
             <div className="mt-10 rounded-2xl border border-black/10 bg-transparent p-5 text-sm text-black/70 dark:border-white/10 dark:text-white/70">
               Teachers can upload slides/worksheets and add questions to specific lessons.
             </div>

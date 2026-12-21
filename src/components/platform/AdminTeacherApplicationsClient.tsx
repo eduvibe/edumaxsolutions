@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getSupabaseAccessToken, getSupabaseBrowserClient } from "@/lib/platform/supabaseBrowser";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-type Role = "student" | "teacher" | "admin";
+type Role = "student" | "teacher" | "editor" | "admin";
 
 type Application = {
   id: string;
@@ -53,7 +53,7 @@ export function AdminTeacherApplicationsClient() {
       }
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
       const r = (data as { role?: string } | null)?.role;
-      if (!cancelled) setMyRole(r === "admin" || r === "teacher" || r === "student" ? (r as Role) : "student");
+      if (!cancelled) setMyRole(r === "admin" || r === "editor" || r === "teacher" || r === "student" ? (r as Role) : "student");
       if (!cancelled) setLoadingRole(false);
     }
     void loadRole();

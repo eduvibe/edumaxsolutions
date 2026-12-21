@@ -109,7 +109,7 @@ export function TeacherApplicationClient() {
 
     await setRoleTeacherCookie(token);
     toast({ title: "Tutor access activated" });
-    router.push("/learn/teacher/dashboard");
+    router.push("/learn/teacher/resources");
     router.refresh();
   }
 

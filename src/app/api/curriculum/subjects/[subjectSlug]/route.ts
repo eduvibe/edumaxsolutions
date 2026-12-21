@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
-import { requireAdmin } from "@/app/api/_lib/supabaseAuth";
+import { requireEditorial } from "@/app/api/_lib/supabaseAuth";
 
 const patchSchema = z.object({
   name: z.string().min(2).max(80).optional(),
@@ -17,7 +17,7 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ subjectSlug: 
     return NextResponse.json({ error: "Not supported in demo mode" }, { status: 501 });
   }
 
-  const auth = await requireAdmin(req);
+  const auth = await requireEditorial(req);
   if ("error" in auth) return auth.error;
   const { supabase } = auth;
   const { subjectSlug } = await ctx.params;
@@ -45,7 +45,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ subjectSlug:
     return NextResponse.json({ error: "Not supported in demo mode" }, { status: 501 });
   }
 
-  const auth = await requireAdmin(req);
+  const auth = await requireEditorial(req);
   if ("error" in auth) return auth.error;
   const { supabase } = auth;
   const { subjectSlug } = await ctx.params;

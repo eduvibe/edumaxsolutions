@@ -7,7 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getSupabaseAccessToken, getSupabaseBrowserClientOrNull } from "@/lib/platform/supabaseBrowser";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-type Role = "student" | "teacher" | "admin";
+type Role = "student" | "teacher" | "editor" | "admin";
 
 type SubjectRow = { id: string; name: string; slug: string; key_stages: string[] | null; is_new: boolean | null };
 type TopicRow = {
@@ -128,7 +128,7 @@ export function AdminCurriculumClient() {
       }
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
       const r = (data as { role?: string } | null)?.role;
-      if (!cancelled) setRole(r === "admin" || r === "teacher" || r === "student" ? (r as Role) : "student");
+      if (!cancelled) setRole(r === "admin" || r === "editor" || r === "teacher" || r === "student" ? (r as Role) : "student");
       if (!cancelled) setLoadingRole(false);
     }
     void loadRole();
@@ -219,8 +219,8 @@ export function AdminCurriculumClient() {
   }, [loadLessons]);
 
   async function createSubject() {
-    if (role !== "admin") {
-      toast({ title: "Admin only", description: "Only admin can create subjects." });
+    if (role !== "admin" && role !== "editor") {
+      toast({ title: "Editorial access required", description: "Only EduMax editors and administrators can create subjects." });
       return;
     }
     const name = subjectName.trim();
@@ -250,8 +250,8 @@ export function AdminCurriculumClient() {
   }
 
   async function updateSelectedSubject() {
-    if (role !== "admin") {
-      toast({ title: "Admin only" });
+    if (role !== "admin" && role !== "editor") {
+      toast({ title: "Editorial access required", description: "Only EduMax editors and administrators can edit curriculum." });
       return;
     }
     if (!selectedSubjectSlug) return;
@@ -278,8 +278,8 @@ export function AdminCurriculumClient() {
   }
 
   async function deleteSelectedSubject() {
-    if (role !== "admin") {
-      toast({ title: "Admin only" });
+    if (role !== "admin" && role !== "editor") {
+      toast({ title: "Editorial access required", description: "Only EduMax editors and administrators can edit curriculum." });
       return;
     }
     if (!selectedSubjectSlug) return;
@@ -362,8 +362,8 @@ export function AdminCurriculumClient() {
   }
 
   async function deleteSelectedTopic() {
-    if (role !== "admin") {
-      toast({ title: "Admin only" });
+    if (role !== "admin" && role !== "editor") {
+      toast({ title: "Editorial access required", description: "Only EduMax editors and administrators can edit curriculum." });
       return;
     }
     if (!selectedTopicSlug) return;
@@ -447,8 +447,8 @@ export function AdminCurriculumClient() {
   }
 
   async function deleteLesson(lessonNumber: number) {
-    if (role !== "admin") {
-      toast({ title: "Admin only", description: "Only admin can delete lessons." });
+    if (role !== "admin" && role !== "editor") {
+      toast({ title: "Editorial access required", description: "Only EduMax editors and administrators can delete lessons." });
       return;
     }
     if (!selectedTopicSlug) return;
@@ -482,7 +482,7 @@ export function AdminCurriculumClient() {
       <div className="rounded-3xl border border-black/10 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5 space-y-4">
         <div className="text-sm font-semibold text-black/80 dark:text-white/80">Subjects</div>
 
-        {role === "admin" ? (
+        {(role === "admin" || role === "editor") ? (
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_auto]">
               <Input value={subjectName} onChange={(e) => setSubjectName(e.target.value)} placeholder="Subject name" />
@@ -517,7 +517,7 @@ export function AdminCurriculumClient() {
             </div>
           </div>
         ) : (
-          <div className="text-sm text-black/70 dark:text-white/70">Only admin can create subjects.</div>
+          <div className="text-sm text-black/70 dark:text-white/70">Only EduMax editors and administrators can create subjects.</div>
         )}
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto]">
@@ -549,10 +549,10 @@ export function AdminCurriculumClient() {
         {selectedSubject ? (
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto_auto]">
-              <Input value={subjectEditName} onChange={(e) => setSubjectEditName(e.target.value)} placeholder="Subject name" disabled={role !== "admin"} />
+              <Input value={subjectEditName} onChange={(e) => setSubjectEditName(e.target.value)} placeholder="Subject name" disabled={role !== "admin" && role !== "editor"} />
               <Button
                 type="button"
-                disabled={busy || role !== "admin" || !subjectEditName.trim()}
+                disabled={busy || role !== "admin" && role !== "editor" || !subjectEditName.trim()}
                 className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90"
                 onClick={() => void updateSelectedSubject()}
               >
@@ -561,7 +561,7 @@ export function AdminCurriculumClient() {
               <Button
                 type="button"
                 variant="secondary"
-                disabled={busy || role !== "admin"}
+                disabled={busy || role !== "admin" && role !== "editor"}
                 className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                 onClick={() => void deleteSelectedSubject()}
               >
@@ -575,7 +575,7 @@ export function AdminCurriculumClient() {
                   type="checkbox"
                   checked={subjectEditSections.primary}
                   onChange={(e) => setSubjectEditSections((s) => ({ ...s, primary: e.target.checked }))}
-                  disabled={role !== "admin"}
+                  disabled={role !== "admin" && role !== "editor"}
                 />
                 Primary
               </label>
@@ -584,7 +584,7 @@ export function AdminCurriculumClient() {
                   type="checkbox"
                   checked={subjectEditSections.jss}
                   onChange={(e) => setSubjectEditSections((s) => ({ ...s, jss: e.target.checked }))}
-                  disabled={role !== "admin"}
+                  disabled={role !== "admin" && role !== "editor"}
                 />
                 JSS
               </label>
@@ -593,7 +593,7 @@ export function AdminCurriculumClient() {
                   type="checkbox"
                   checked={subjectEditSections.sss}
                   onChange={(e) => setSubjectEditSections((s) => ({ ...s, sss: e.target.checked }))}
-                  disabled={role !== "admin"}
+                  disabled={role !== "admin" && role !== "editor"}
                 />
                 SSS
               </label>
@@ -730,7 +730,7 @@ export function AdminCurriculumClient() {
               <Button
                 type="button"
                 variant="secondary"
-                disabled={busy || role !== "admin"}
+                disabled={busy || role !== "admin" && role !== "editor"}
                 className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                 onClick={() => void deleteSelectedTopic()}
               >
@@ -802,7 +802,7 @@ export function AdminCurriculumClient() {
                       <Button
                         type="button"
                         variant="secondary"
-                        disabled={busy || role !== "admin"}
+                        disabled={busy || role !== "admin" && role !== "editor"}
                         className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                         onClick={() => void deleteLesson(l.lesson_number)}
                       >
@@ -831,7 +831,7 @@ export function AdminCurriculumClient() {
                       <Button
                         type="button"
                         variant="secondary"
-                        disabled={busy || role !== "admin"}
+                        disabled={busy || role !== "admin" && role !== "editor"}
                         className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                         onClick={() => void deleteLesson(l.lesson_number)}
                       >
@@ -877,12 +877,12 @@ export function AdminCurriculumClient() {
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            disabled={busy || role !== "admin" || (!csvFile && !csvPasted.trim())}
+            disabled={busy || role !== "admin" && role !== "editor" || (!csvFile && !csvPasted.trim())}
             className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90"
             onClick={() => {
               void (async () => {
-                if (role !== "admin") {
-                  toast({ title: "Admin only" });
+                if (role !== "admin" && role !== "editor") {
+                  toast({ title: "Editorial access required", description: "Only EduMax editors and administrators can edit curriculum." });
                   return;
                 }
                 setBusy(true);

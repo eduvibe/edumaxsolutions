@@ -1,5 +1,6 @@
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { TeacherMcqForm } from "@/components/platform/TeacherMcqForm";
-import { getPlatformRole } from "@/lib/platform/session";
+
 import { listCurriculumLessons, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ export default async function CreateQuestionPage({
 }: {
   searchParams?: Promise<{ subjectSlug?: string; topicSlug?: string; lessonNumber?: string }>;
 }) {
-  if ((await getPlatformRole()) !== "teacher") {
+  if (!hasTutorAccess(await getPlatformRole())) {
     redirect("/learn/teacher/login");
   }
 
@@ -43,8 +44,8 @@ export default async function CreateQuestionPage({
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link href="/learn/teacher/dashboard" className="hover:underline underline-offset-4">
-              Dashboard
+            <Link href="/learn/teacher/resources" className="hover:underline underline-offset-4">
+              Teacher resources
             </Link>
             <span className="text-black/40 dark:text-white/40">•</span>
             <span>Create MCQ</span>

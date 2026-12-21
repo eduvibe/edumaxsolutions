@@ -1,5 +1,5 @@
 import { getLearnAdminLoginPath } from "@/lib/platform/adminLoginPath";
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasEditorialAccess } from "@/lib/platform/session";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { AdminCurriculumClient } from "@/components/platform/AdminCurriculumClient";
@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 export default async function AdminCurriculumPage() {
-  if ((await getPlatformRole()) !== "teacher") {
+  if (!hasEditorialAccess(await getPlatformRole())) {
     redirect(getLearnAdminLoginPath());
   }
 
@@ -18,12 +18,8 @@ export default async function AdminCurriculumPage() {
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link href="/learn/teacher/dashboard" className="hover:underline underline-offset-4">
-              Dashboard
-            </Link>
-            <span className="text-black/40 dark:text-white/40">•</span>
             <Link href="/learn/teacher/admin" className="hover:underline underline-offset-4">
-              Admin
+              Editorial dashboard
             </Link>
             <span className="text-black/40 dark:text-white/40">•</span>
             <span>Curriculum</span>

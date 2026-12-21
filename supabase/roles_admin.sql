@@ -3,7 +3,7 @@ create table if not exists public.user_roles (
   role text not null default 'student',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint user_roles_role_check check (role in ('student', 'teacher', 'admin'))
+  constraint user_roles_role_check check (role in ('student', 'teacher', 'editor', 'admin'))
 );
 
 alter table public.user_roles enable row level security;
@@ -23,7 +23,7 @@ language sql
 stable
 set search_path = public
 as $$
-  select coalesce((select role in ('teacher','admin') from public.user_roles where user_id = auth.uid()), false)
+  select coalesce((select role in ('teacher','editor','admin') from public.user_roles where user_id = auth.uid()), false)
 $$;
 
 create or replace function public.is_admin()

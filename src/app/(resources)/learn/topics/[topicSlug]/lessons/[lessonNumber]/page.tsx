@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { RichTextRenderer } from "@/components/platform/RichTextRenderer";
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import type { RichTextContent } from "@/lib/platform/types";
 import { StudentActionButton } from "@/components/platform/StudentActionButton";
 import { StudentActionLink } from "@/components/platform/StudentActionLink";
@@ -194,7 +194,7 @@ export default async function LessonPage({ params }: PageProps) {
               )}
             </div>
 
-            {role === "teacher" ? (
+            {hasTutorAccess(role) ? (
               <div className="pt-8">
                 <div className="rounded-2xl border border-black/10 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
                   <div className="text-sm font-semibold text-black/80 dark:text-white/80">Tutor tools</div>

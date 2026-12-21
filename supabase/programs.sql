@@ -7,7 +7,7 @@ create table if not exists public.user_roles (
   role text not null default 'student',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint user_roles_role_check check (role in ('student', 'teacher', 'admin'))
+  constraint user_roles_role_check check (role in ('student', 'teacher', 'editor', 'admin'))
 );
 alter table public.user_roles enable row level security;
 drop policy if exists user_roles_select_self on public.user_roles;

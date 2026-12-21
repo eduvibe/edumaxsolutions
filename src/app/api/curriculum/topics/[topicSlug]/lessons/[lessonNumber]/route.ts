@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
-import { requireTutor, requireAdmin } from "@/app/api/_lib/supabaseAuth";
+import { requireTutor, requireEditorial } from "@/app/api/_lib/supabaseAuth";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 
 const patchSchema = z.object({
@@ -49,7 +49,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ topicSlug: s
     return NextResponse.json({ error: "Not supported in demo mode" }, { status: 501 });
   }
 
-  const auth = await requireAdmin(req);
+  const auth = await requireEditorial(req);
   if ("error" in auth) return auth.error;
   const { topicSlug, lessonNumber: lessonNumberRaw } = await ctx.params;
   const lessonNumber = Number.parseInt(lessonNumberRaw, 10);

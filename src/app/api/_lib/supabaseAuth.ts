@@ -34,11 +34,20 @@ export async function requireTutor(req: Request) {
 
   const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
   const role = String((roleRow as { role?: string } | null)?.role ?? "student");
-  if (role !== "teacher" && role !== "admin") {
+  if (role !== "teacher" && role !== "editor" && role !== "admin") {
     return { error: NextResponse.json({ error: "Tutor access required" }, { status: 403 }) };
   }
 
   return { supabase, user: data.user, role };
+}
+
+export async function requireEditorial(req: Request) {
+  const auth = await requireUser(req);
+  if ("error" in auth) return auth;
+  if (auth.role !== "editor" && auth.role !== "admin") {
+    return { error: NextResponse.json({ error: "EduMax editorial access required" }, { status: 403 }) };
+  }
+  return auth;
 }
 
 export async function requireAdmin(req: Request) {

@@ -51,7 +51,7 @@ export function TeacherNoteEditClient({
         if (!cancelled) setNote(data.note);
       } catch (e) {
         toast({ title: "Failed to load note", description: e instanceof Error ? e.message : "Unknown error" });
-        router.push("/learn/teacher/dashboard");
+        router.push("/learn/teacher/resources");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -91,7 +91,7 @@ export function TeacherNoteEditClient({
           variant="secondary"
           className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
         >
-          <Link href="/learn/teacher/dashboard">Back to dashboard</Link>
+          <Link href="/learn/teacher/resources">Back to dashboard</Link>
         </Button>
       </div>
 

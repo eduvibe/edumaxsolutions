@@ -9,7 +9,7 @@ export const metadata = {
 };
 
 export default async function AdminInvitesPage() {
-  if ((await getPlatformRole()) !== "teacher") {
+  if ((await getPlatformRole()) !== "admin") {
     redirect(getLearnAdminLoginPath());
   }
 
@@ -18,12 +18,8 @@ export default async function AdminInvitesPage() {
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link href="/learn/teacher/dashboard" className="hover:underline underline-offset-4">
-              Dashboard
-            </Link>
-            <span className="text-black/40 dark:text-white/40">•</span>
             <Link href="/learn/teacher/admin" className="hover:underline underline-offset-4">
-              Admin
+              Editorial dashboard
             </Link>
             <span className="text-black/40 dark:text-white/40">•</span>
             <span>Tutor invites</span>

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
-export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
+export function TutorAuthForm({ staffOnly = false }: { staffOnly?: boolean }) {
   const env = getPlatformPublicEnv();
   const router = useRouter();
   const { toast } = useToast();
@@ -21,11 +21,11 @@ export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
   const [inviteCode, setInviteCode] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function setRoleTeacherCookie(token: string) {
+  async function setRoleCookie(token: string, role: "teacher" | "editor" | "admin") {
     const res = await fetch("/api/session/role", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ role: "teacher" }),
+      body: JSON.stringify({ role }),
     });
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -52,7 +52,7 @@ export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
       // Try sign-in; if fails, try sign-up then sign-in
       const signIn = await supabase.auth.signInWithPassword({ email: e, password });
       if (signIn.error) {
-        if (adminOnly) throw new Error("Invalid administrator email or password.");
+        if (staffOnly) throw new Error("Invalid administrator email or password.");
         const signUp = await supabase.auth.signUp({ email: e, password, options: n ? { data: { full_name: n } } : undefined });
         if (signUp.error) throw new Error(signUp.error.message);
         const sess = await supabase.auth.signInWithPassword({ email: e, password });
@@ -85,21 +85,23 @@ export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
 
       const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", sessionData.session.user.id).maybeSingle();
       const dbRole = String((roleRow as { role?: string } | null)?.role ?? "student");
-      if (adminOnly ? dbRole !== "admin" : dbRole !== "teacher" && dbRole !== "admin") {
+      const validRole = staffOnly ? dbRole === "editor" || dbRole === "admin" : dbRole === "teacher";
+      if (!validRole) {
         toast({
-          title: adminOnly ? "EduMax administrator access required" : "Tutor access required",
-          description: adminOnly
-            ? "This sign-in is restricted to EduMax administrator accounts."
-            : "Enter your tutor invite code, or apply to become a tutor.",
+          title: staffOnly ? "EduMax staff access required" : "Teacher access required",
+          description: staffOnly
+            ? "This sign-in is restricted to EduMax editor and administrator accounts."
+            : "Enter your teacher invite code, or apply to become a teacher.",
         });
-        if (!adminOnly) router.push("/learn/teacher/apply");
+        if (!staffOnly) router.push("/learn/teacher/apply");
         router.refresh();
         return;
       }
 
-      await setRoleTeacherCookie(token);
+      const sessionRole = dbRole === "admin" ? "admin" : dbRole === "editor" ? "editor" : "teacher";
+      await setRoleCookie(token, sessionRole);
       toast({ title: "Signed in" });
-      router.push(adminOnly ? "/learn/teacher/admin" : "/learn/teacher/dashboard");
+      router.push(sessionRole === "teacher" ? "/learn/teacher/resources" : "/learn/teacher/admin");
       router.refresh();
     } catch (err) {
       toast({ title: "Auth failed", description: err instanceof Error ? err.message : "Unknown error" });
@@ -110,7 +112,7 @@ export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
 
   return (
     <div className="space-y-4">
-      {!adminOnly ? (
+      {!staffOnly ? (
         <div className="grid gap-2">
           <div className="text-sm font-medium text-black/80 dark:text-white/80">Full name (recommended)</div>
           <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Amina Yusuf" />
@@ -124,7 +126,7 @@ export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
         <div className="text-sm font-medium text-black/80 dark:text-white/80">Password</div>
         <Input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" type="password" />
       </div>
-      {!adminOnly ? (
+      {!staffOnly ? (
         <div className="grid gap-2">
           <div className="text-sm font-medium text-black/80 dark:text-white/80">Tutor invite code</div>
           <Input value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="Provided by EduMax" />
@@ -140,7 +142,7 @@ export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
         >
           {busy ? "Please wait..." : "Sign in"}
         </Button>
-        {!adminOnly ? (
+        {!staffOnly ? (
           <Button asChild type="button" variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
             <Link href="/learn/teacher/apply">Apply to become a tutor</Link>
           </Button>

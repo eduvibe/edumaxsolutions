@@ -19,7 +19,7 @@ export function TutorSignInButton(props: Omit<ButtonProps, "onClick">) {
         body: JSON.stringify({ role: "teacher" }),
       });
       if (!res.ok) throw new Error("Unable to sign in");
-      router.push("/learn/teacher/dashboard");
+      router.push("/learn/teacher/resources");
       router.refresh();
     } catch (e) {
       toast({

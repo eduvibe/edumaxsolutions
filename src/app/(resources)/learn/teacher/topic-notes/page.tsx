@@ -1,4 +1,4 @@
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { listCurriculumLessons, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
 import { redirect } from "next/navigation";
 import { TeacherTopicNotePicker } from "@/components/platform/TeacherTopicNotePicker";
@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 export default async function TeacherTopicNotesPage() {
-  if ((await getPlatformRole()) !== "teacher") {
+  if (!hasTutorAccess(await getPlatformRole())) {
     redirect("/learn/teacher/login");
   }
 

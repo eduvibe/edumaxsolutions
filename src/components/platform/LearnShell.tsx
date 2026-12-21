@@ -67,7 +67,7 @@ export function LearnShell({ children, adminLoginPath = "/learn/admin/login" }: 
 
                 <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
                   <Link href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
-                  <Link href="/learn/contribute" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
+                  <Link href="/learn/teacher/resources" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
                   <Link href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
 
@@ -142,8 +142,8 @@ export function LearnShell({ children, adminLoginPath = "/learn/admin/login" }: 
               <div className="space-y-3">
                 <div className="text-sm font-semibold">Teachers</div>
                 <div className="space-y-2 text-sm text-black/70 dark:text-white/70">
-                  <Link className="block hover:underline" href="/learn">
-                    Resources
+                  <Link className="block hover:underline" href="/learn/teacher/resources">
+                    Teacher resources
                   </Link>
                   <Link className="block hover:underline" href="/learn/contribute">
                     Contribute content

@@ -1,18 +1,18 @@
 import { getLearnAdminLoginPath } from "@/lib/platform/adminLoginPath";
 import { ContentSubmissionReview } from "@/components/platform/ContentSubmissionReview";
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasEditorialAccess } from "@/lib/platform/session";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 export const metadata = { title: "Content submissions" };
 
 export default async function ContentSubmissionsPage() {
-  if ((await getPlatformRole()) !== "teacher") redirect(getLearnAdminLoginPath());
+  if (!hasEditorialAccess(await getPlatformRole())) redirect(getLearnAdminLoginPath());
   return (
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-10">
         <nav aria-label="Breadcrumb" className="text-sm font-semibold text-black/70 dark:text-white/70">
-          <Link href="/learn/teacher/admin" className="hover:underline">Admin</Link><span className="px-2">/</span><span>Content submissions</span>
+          <Link href="/learn/teacher/admin" className="hover:underline">Editorial dashboard</Link><span className="px-2">/</span><span>Content submissions</span>
         </nav>
         <header className="space-y-2">
           <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">Content submissions</h1>

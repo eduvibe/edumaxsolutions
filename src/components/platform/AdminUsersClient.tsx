@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getSupabaseAccessToken, getSupabaseBrowserClientOrNull } from "@/lib/platform/supabaseBrowser";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-type Role = "student" | "teacher" | "admin";
+type Role = "student" | "teacher" | "editor" | "admin";
 
 type ListedUser = {
   id: string;
@@ -52,7 +52,7 @@ export function AdminUsersClient() {
       const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
       const r = String((roleRow as { role?: string } | null)?.role ?? "student");
       if (!active) return;
-      setMyRole(r === "admin" || r === "teacher" ? (r as Role) : "student");
+      setMyRole(r === "admin" || r === "editor" || r === "teacher" ? (r as Role) : "student");
       setLoadingRole(false);
     }
     void loadRole();
@@ -228,6 +228,7 @@ export function AdminUsersClient() {
                         <SelectContent>
                           <SelectItem value="student">student</SelectItem>
                           <SelectItem value="teacher">teacher</SelectItem>
+                          <SelectItem value="editor">editor</SelectItem>
                           <SelectItem value="admin">admin</SelectItem>
                         </SelectContent>
                       </Select>

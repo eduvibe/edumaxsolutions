@@ -20,7 +20,7 @@ type ListedUser = {
   last_sign_in_at: string | null;
   email_confirmed_at: string | null;
   banned_until: string | null;
-  role: "student" | "teacher" | "admin";
+  role: "student" | "teacher" | "editor" | "admin";
 };
 
 export async function POST(req: Request) {
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   if (ids.length) {
     const { data: roles } = await srv.from("user_roles").select("user_id,role").in("user_id", ids);
     for (const r of (roles ?? []) as Array<{ user_id?: string; role?: string }>) {
-      const role = r.role === "admin" || r.role === "teacher" ? (r.role as ListedUser["role"]) : "student";
+      const role = r.role === "admin" || r.role === "editor" || r.role === "teacher" ? (r.role as ListedUser["role"]) : "student";
       if (r.user_id) rolesById.set(r.user_id, role);
     }
   }

@@ -7,7 +7,7 @@ import { requireAdmin } from "@/app/api/_lib/supabaseAuth";
 
 const schema = z.object({
   userId: z.string().min(10),
-  role: z.enum(["student", "teacher", "admin"]),
+  role: z.enum(["student", "teacher", "editor", "admin"]),
 });
 
 export async function POST(req: Request) {

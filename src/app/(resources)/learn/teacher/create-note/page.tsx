@@ -1,4 +1,4 @@
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -7,7 +7,7 @@ export const metadata = {
 };
 
 export default async function CreateNotePage() {
-  if ((await getPlatformRole()) !== "teacher") {
+  if (!hasTutorAccess(await getPlatformRole())) {
     redirect("/learn/teacher/login");
   }
 

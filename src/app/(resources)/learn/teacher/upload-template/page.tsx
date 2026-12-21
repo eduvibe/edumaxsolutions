@@ -1,5 +1,6 @@
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { TeacherTemplateForm } from "@/components/platform/TeacherTemplateForm";
-import { getPlatformRole } from "@/lib/platform/session";
+
 import { listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
 import { redirect } from "next/navigation";
 
@@ -12,7 +13,7 @@ export default async function UploadTemplatePage({
 }: {
   searchParams?: Promise<{ type?: string }>;
 }) {
-  if ((await getPlatformRole()) !== "teacher") {
+  if (!hasTutorAccess(await getPlatformRole())) {
     redirect("/learn/teacher/login");
   }
 

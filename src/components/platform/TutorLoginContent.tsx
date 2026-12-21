@@ -3,10 +3,10 @@ import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { Lock, School, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
-export function TutorLoginContent({ adminOnly = false }: { adminOnly?: boolean }) {
+export function TutorLoginContent({ staffOnly = false }: { staffOnly?: boolean }) {
   const env = getPlatformPublicEnv();
-  const audience = adminOnly ? "EduMax administrator" : "Tutor";
-  const title = adminOnly ? "Sign in to manage EduMax Learn" : "Sign in to contribute";
+  const audience = staffOnly ? "EduMax editor and administrator" : "Teacher";
+  const title = staffOnly ? "Sign in to manage EduMax Learn" : "Sign in to contribute";
 
   return (
     <div className="min-h-[calc(100vh-64px)] bg-[#f3edf6] dark:bg-[#0b0f14]">
@@ -19,9 +19,9 @@ export function TutorLoginContent({ adminOnly = false }: { adminOnly?: boolean }
             </div>
             <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">{title}</h1>
             <p className="max-w-xl text-sm text-black/70 dark:text-white/70">
-              {adminOnly
-                ? "Sign in with an EduMax administrator account to review contributions, prepare materials, and manage platform operations."
-                : "Students can browse for free. Tutors sign in to view teacher resources, lesson plans, editable slides, and contribution forms."}
+              {staffOnly
+                ? "EduMax editors review contributions and prepare resources. Administrators also manage user access and platform operations."
+                : "Students can browse for free. Teachers sign in to view lesson resources, editable slides and contribution tools."}
             </p>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -38,7 +38,7 @@ export function TutorLoginContent({ adminOnly = false }: { adminOnly?: boolean }
                   Role-based tools
                 </div>
                 <div className="mt-2 text-sm text-black/70 dark:text-white/70">
-                  {adminOnly ? "Editorial and platform administration tools." : "Teacher resources and contribution forms."}
+                  {staffOnly ? "Editorial and platform administration tools." : "Teacher resources and contribution forms."}
                 </div>
               </div>
             </div>
@@ -52,12 +52,12 @@ export function TutorLoginContent({ adminOnly = false }: { adminOnly?: boolean }
 
           <div className="rounded-3xl border border-black/10 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5 md:p-8">
             <div className="space-y-1">
-              <div className="text-lg font-extrabold tracking-tight text-black dark:text-white">{adminOnly ? "EduMax administrator login" : "Tutor login"}</div>
-              <div className="text-sm text-black/70 dark:text-white/70">Use your {adminOnly ? "EduMax administrator" : "tutor"} account to sign in.</div>
+              <div className="text-lg font-extrabold tracking-tight text-black dark:text-white">{staffOnly ? "EduMax staff login" : "Teacher sign-in"}</div>
+              <div className="text-sm text-black/70 dark:text-white/70">Use your {staffOnly ? "EduMax editor or administrator" : "teacher"} account to sign in.</div>
             </div>
 
             <div className="mt-6 grid gap-4">
-              <TutorAuthForm adminOnly={adminOnly} />
+              <TutorAuthForm staffOnly={staffOnly} />
 
               {!env.supabaseConfigured ? (
                 <div className="rounded-xl border border-black/10 bg-white/10 p-4 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">

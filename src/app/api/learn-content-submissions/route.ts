@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/app/api/_lib/supabaseAuth";
+import { requireEditorial } from "@/app/api/_lib/supabaseAuth";
 import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { publicServiceError } from "@/app/api/_lib/publicError";
 import { getClientIp, checkRateLimit } from "@/app/api/_lib/rateLimit";
@@ -85,7 +85,7 @@ const updateSchema = z.object({
 });
 
 export async function GET(req: Request) {
-  const auth = await requireAdmin(req);
+  const auth = await requireEditorial(req);
   if ("error" in auth) return auth.error;
   const url = new URL(req.url);
   const status = url.searchParams.get("status") ?? "pending";
@@ -100,7 +100,7 @@ export async function GET(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const auth = await requireAdmin(req);
+  const auth = await requireEditorial(req);
   if ("error" in auth) return auth.error;
   const bounded = await readBoundedJsonObject(req, 8 * 1024);
   if (!bounded.ok) return NextResponse.json({ error: "Invalid request." }, { status: bounded.reason === "too_large" ? 413 : 400 });
@@ -120,7 +120,7 @@ export async function PATCH(req: Request) {
 const deleteSchema = z.object({ id: z.string().uuid() });
 
 export async function DELETE(req: Request) {
-  const auth = await requireAdmin(req);
+  const auth = await requireEditorial(req);
   if ("error" in auth) return auth.error;
   const bounded = await readBoundedJsonObject(req, 2 * 1024);
   if (!bounded.ok) return NextResponse.json({ error: "Invalid request." }, { status: bounded.reason === "too_large" ? 413 : 400 });

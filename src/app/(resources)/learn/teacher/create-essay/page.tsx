@@ -1,5 +1,6 @@
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { TeacherEssayForm } from "@/components/platform/TeacherEssayForm";
-import { getPlatformRole } from "@/lib/platform/session";
+
 import { listCurriculumLessons, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
 import { redirect } from "next/navigation";
 
@@ -12,7 +13,7 @@ export default async function CreateEssayPage({
 }: {
   searchParams?: Promise<{ subjectSlug?: string; topicSlug?: string; lessonNumber?: string }>;
 }) {
-  if ((await getPlatformRole()) !== "teacher") {
+  if (!hasTutorAccess(await getPlatformRole())) {
     redirect("/learn/teacher/login");
   }
 

@@ -126,7 +126,7 @@ export function AdminIdleLogout({ adminLoginPath = "/learn/admin/login" }: { adm
 
       const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", id).maybeSingle();
       if (disposed || userId !== id || error) return;
-      if (data?.role !== "admin") return;
+      if (data?.role !== "admin" && data?.role !== "editor") return;
 
       isAdmin = true;
       const saved = readActivity();

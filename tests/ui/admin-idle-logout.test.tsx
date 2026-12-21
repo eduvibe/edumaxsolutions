@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
-  role: "admin" as "admin" | "teacher",
+  role: "admin" as "admin" | "editor" | "teacher",
   replace: vi.fn(),
   refresh: vi.fn(),
   signOut: vi.fn(async () => ({ error: null })),
@@ -55,8 +55,8 @@ async function flushInitialSession() {
 }
 
 describe("admin idle logout", () => {
-  it("signs an idle admin out at the ten-minute limit", async () => {
-    render(<AdminIdleLogout />);
+  it("signs an idle admin out at the ten-minute limit and uses the configured login path", async () => {
+    render(<AdminIdleLogout adminLoginPath="/ops/learn-admin" />);
     await flushInitialSession();
 
     await act(async () => {
@@ -70,7 +70,21 @@ describe("admin idle logout", () => {
       await Promise.resolve();
     });
     expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
-    expect(mocks.replace).toHaveBeenCalledWith("/learn/teacher/login?reason=idle");
+    expect(mocks.replace).toHaveBeenCalledWith("/ops/learn-admin?reason=idle");
+  });
+
+  it("applies the same idle timeout to EduMax editors", async () => {
+    mocks.role = "editor";
+    render(<AdminIdleLogout adminLoginPath="/ops/learn-admin" />);
+    await flushInitialSession();
+
+    await act(async () => {
+      vi.advanceTimersByTime(ADMIN_IDLE_TIMEOUT_MS);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(mocks.replace).toHaveBeenCalledWith("/ops/learn-admin?reason=idle");
   });
 
   it("does not apply the admin idle timeout to a teacher account", async () => {

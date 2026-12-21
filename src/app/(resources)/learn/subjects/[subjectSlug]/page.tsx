@@ -1,6 +1,6 @@
 import { CreateTopicDialog } from "@/components/platform/CreateTopicDialog";
 import { Button } from "@/components/ui/button";
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import {
   getCurriculumSubjectBySlug,
   listCurriculumLessonsByTopicSlug,
@@ -298,7 +298,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                 </div>
               </div>
 
-              {role === "teacher" ? (
+              {hasTutorAccess(role) ? (
                 <div className="rounded-2xl border border-black/10 bg-transparent p-5 dark:border-white/10">
                   <div className="text-sm font-semibold tracking-tight">Teacher tools</div>
                   <div className="mt-2 text-sm text-black/70 dark:text-white/70">

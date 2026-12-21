@@ -5,5 +5,5 @@ export const metadata = {
 };
 
 export default function TeacherDashboardPage() {
-  redirect("/learn/teacher/dashboard");
+  redirect("/learn/teacher/resources");
 }

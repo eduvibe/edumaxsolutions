@@ -14,7 +14,7 @@ export function RoleToggle({ role, onRoleChange }: { role: PlatformRole; onRoleC
   async function setNextRole(next: PlatformRole) {
     if (next === "teacher") {
       if (role === "teacher") {
-        router.push("/learn/teacher/dashboard");
+        router.push("/learn/teacher/resources");
         return;
       }
       toast({

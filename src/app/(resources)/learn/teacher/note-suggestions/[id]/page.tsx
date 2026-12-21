@@ -1,4 +1,4 @@
-import { getPlatformRole } from "@/lib/platform/session";
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { redirect } from "next/navigation";
 import { NoteSuggestionReviewClient } from "@/components/platform/NoteSuggestionReviewClient";
 import Link from "next/link";
@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 export default async function NoteSuggestionReviewPage({ params }: { params: Promise<{ id: string }> }) {
-  if ((await getPlatformRole()) !== "teacher") {
+  if (!hasTutorAccess(await getPlatformRole())) {
     redirect("/learn/teacher/login");
   }
   const { id } = await params;
@@ -18,8 +18,8 @@ export default async function NoteSuggestionReviewPage({ params }: { params: Pro
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link href="/learn/teacher/dashboard" className="hover:underline underline-offset-4">
-              Dashboard
+            <Link href="/learn/teacher/resources" className="hover:underline underline-offset-4">
+              Teacher resources
             </Link>
             <span className="text-black/40 dark:text-white/40">•</span>
             <Link href="/learn/teacher/note-suggestions" className="hover:underline underline-offset-4">

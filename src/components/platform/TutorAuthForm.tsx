@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
-export function TutorAuthForm() {
+export function TutorAuthForm({ adminOnly = false }: { adminOnly?: boolean }) {
   const env = getPlatformPublicEnv();
   const router = useRouter();
   const { toast } = useToast();
@@ -52,6 +52,7 @@ export function TutorAuthForm() {
       // Try sign-in; if fails, try sign-up then sign-in
       const signIn = await supabase.auth.signInWithPassword({ email: e, password });
       if (signIn.error) {
+        if (adminOnly) throw new Error("Invalid administrator email or password.");
         const signUp = await supabase.auth.signUp({ email: e, password, options: n ? { data: { full_name: n } } : undefined });
         if (signUp.error) throw new Error(signUp.error.message);
         const sess = await supabase.auth.signInWithPassword({ email: e, password });
@@ -84,19 +85,21 @@ export function TutorAuthForm() {
 
       const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", sessionData.session.user.id).maybeSingle();
       const dbRole = String((roleRow as { role?: string } | null)?.role ?? "student");
-      if (dbRole !== "teacher" && dbRole !== "admin") {
+      if (adminOnly ? dbRole !== "admin" : dbRole !== "teacher" && dbRole !== "admin") {
         toast({
-          title: "Tutor access required",
-          description: "Enter your tutor invite code, or apply to become a tutor.",
+          title: adminOnly ? "EduMax administrator access required" : "Tutor access required",
+          description: adminOnly
+            ? "This sign-in is restricted to EduMax administrator accounts."
+            : "Enter your tutor invite code, or apply to become a tutor.",
         });
-        router.push("/learn/teacher/apply");
+        if (!adminOnly) router.push("/learn/teacher/apply");
         router.refresh();
         return;
       }
 
       await setRoleTeacherCookie(token);
       toast({ title: "Signed in" });
-      router.push("/learn/teacher/dashboard");
+      router.push(adminOnly ? "/learn/teacher/admin" : "/learn/teacher/dashboard");
       router.refresh();
     } catch (err) {
       toast({ title: "Auth failed", description: err instanceof Error ? err.message : "Unknown error" });
@@ -107,10 +110,12 @@ export function TutorAuthForm() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-2">
-        <div className="text-sm font-medium text-black/80 dark:text-white/80">Full name (recommended)</div>
-        <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Amina Yusuf" />
-      </div>
+      {!adminOnly ? (
+        <div className="grid gap-2">
+          <div className="text-sm font-medium text-black/80 dark:text-white/80">Full name (recommended)</div>
+          <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g. Amina Yusuf" />
+        </div>
+      ) : null}
       <div className="grid gap-2">
         <div className="text-sm font-medium text-black/80 dark:text-white/80">Email</div>
         <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tutor@example.com" type="email" />
@@ -119,10 +124,12 @@ export function TutorAuthForm() {
         <div className="text-sm font-medium text-black/80 dark:text-white/80">Password</div>
         <Input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" type="password" />
       </div>
-      <div className="grid gap-2">
-        <div className="text-sm font-medium text-black/80 dark:text-white/80">Tutor invite code</div>
-        <Input value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="Provided by EduMax" />
-      </div>
+      {!adminOnly ? (
+        <div className="grid gap-2">
+          <div className="text-sm font-medium text-black/80 dark:text-white/80">Tutor invite code</div>
+          <Input value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="Provided by EduMax" />
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-2">
         <Button
@@ -133,9 +140,11 @@ export function TutorAuthForm() {
         >
           {busy ? "Please wait..." : "Sign in"}
         </Button>
-        <Button asChild type="button" variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
-          <Link href="/learn/teacher/apply">Apply to become a tutor</Link>
-        </Button>
+        {!adminOnly ? (
+          <Button asChild type="button" variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
+            <Link href="/learn/teacher/apply">Apply to become a tutor</Link>
+          </Button>
+        ) : null}
       </div>
     </div>
   );

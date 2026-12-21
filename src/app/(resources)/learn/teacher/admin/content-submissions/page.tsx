@@ -1,3 +1,4 @@
+import { getLearnAdminLoginPath } from "@/lib/platform/adminLoginPath";
 import { ContentSubmissionReview } from "@/components/platform/ContentSubmissionReview";
 import { getPlatformRole } from "@/lib/platform/session";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { redirect } from "next/navigation";
 export const metadata = { title: "Content submissions" };
 
 export default async function ContentSubmissionsPage() {
-  if ((await getPlatformRole()) !== "teacher") redirect("/learn/teacher/login");
+  if ((await getPlatformRole()) !== "teacher") redirect(getLearnAdminLoginPath());
   return (
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-10">

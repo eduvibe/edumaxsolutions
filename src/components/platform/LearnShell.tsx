@@ -21,7 +21,7 @@ function getInitialTheme(): LearnTheme {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function LearnShell({ children }: { children: React.ReactNode }) {
+export function LearnShell({ children, adminLoginPath = "/learn/admin/login" }: { children: React.ReactNode; adminLoginPath?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -55,7 +55,7 @@ export function LearnShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={cn(theme === "dark" ? "dark" : "")}>
-      <AdminIdleLogout />
+      <AdminIdleLogout adminLoginPath={adminLoginPath} />
       <div className="min-h-screen bg-[#f6f2ed] text-[#0f172a] dark:bg-[#0b0f14] dark:text-zinc-100">
         <header className="sticky top-0 z-40 bg-[#f6f2ed]/85 backdrop-blur dark:bg-[#0b0f14]/85">
           <div className="border-b border-black/10 dark:border-white/10">

@@ -9,7 +9,7 @@ export { ADMIN_IDLE_TIMEOUT_MS } from "@/lib/platform/idleTimeout";
 const LAST_ACTIVITY_PREFIX = "edumax_admin_last_activity:";
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"] as const;
 
-export function AdminIdleLogout() {
+export function AdminIdleLogout({ adminLoginPath = "/learn/admin/login" }: { adminLoginPath?: string }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export function AdminIdleLogout() {
         body: JSON.stringify({ role: "student" }),
       }).catch(() => undefined);
       if (!disposed) {
-        router.replace("/learn/teacher/login?reason=idle");
+        router.replace(`${adminLoginPath}?reason=idle`);
         router.refresh();
       }
     };
@@ -160,7 +160,7 @@ export function AdminIdleLogout() {
       window.removeEventListener("storage", onStorage);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [router]);
+  }, [adminLoginPath, router]);
 
   return null;
 }

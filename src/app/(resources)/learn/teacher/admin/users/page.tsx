@@ -1,3 +1,4 @@
+import { getLearnAdminLoginPath } from "@/lib/platform/adminLoginPath";
 import { getPlatformRole } from "@/lib/platform/session";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -9,7 +10,7 @@ export const metadata = {
 
 export default async function AdminUsersPage() {
   if ((await getPlatformRole()) !== "teacher") {
-    redirect("/learn/teacher/login");
+    redirect(getLearnAdminLoginPath());
   }
 
   return (

@@ -21,7 +21,7 @@ function getInitialTheme(): LearnTheme {
   return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function LearnShell({ children, adminLoginPath = "/learn/admin/login" }: { children: React.ReactNode; adminLoginPath?: string }) {
+export function LearnShell({ children, adminLoginPath }: { children: React.ReactNode; adminLoginPath: string | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -67,7 +67,7 @@ export function LearnShell({ children, adminLoginPath = "/learn/admin/login" }: 
 
                 <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
                   <Link href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
-                  <Link href="/learn/teacher/resources" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
+                  <Link href="/learn/teacher/login" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
                   <Link href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
 
@@ -88,8 +88,8 @@ export function LearnShell({ children, adminLoginPath = "/learn/admin/login" }: 
                   </div>
 
                   <Button asChild variant="secondary" className="rounded-full border-2 border-black bg-transparent px-2 text-xs text-black sm:hidden hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
-                    <Link href="/learn/contribute">
-                      Contribute
+                    <Link href="/learn/teacher/login">
+                      Teacher sign-in
                     </Link>
                   </Button>
 
@@ -142,7 +142,7 @@ export function LearnShell({ children, adminLoginPath = "/learn/admin/login" }: 
               <div className="space-y-3">
                 <div className="text-sm font-semibold">Teachers</div>
                 <div className="space-y-2 text-sm text-black/70 dark:text-white/70">
-                  <Link className="block hover:underline" href="/learn/teacher/resources">
+                  <Link className="block hover:underline" href="/learn/teacher/login">
                     Teacher resources
                   </Link>
                   <Link className="block hover:underline" href="/learn/contribute">

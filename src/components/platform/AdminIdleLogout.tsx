@@ -2,6 +2,7 @@
 
 import { getSupabaseBrowserClientOrNull } from "@/lib/platform/supabaseBrowser";
 import { ADMIN_IDLE_TIMEOUT_MS } from "@/lib/platform/idleTimeout";
+import { getLearnAdminLoginDiagnosticPath } from "@/lib/platform/adminLoginPath";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -9,7 +10,7 @@ export { ADMIN_IDLE_TIMEOUT_MS } from "@/lib/platform/idleTimeout";
 const LAST_ACTIVITY_PREFIX = "edumax_admin_last_activity:";
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"] as const;
 
-export function AdminIdleLogout({ adminLoginPath = "/learn/admin/login" }: { adminLoginPath?: string }) {
+export function AdminIdleLogout({ adminLoginPath = null }: { adminLoginPath?: string | null }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export function AdminIdleLogout({ adminLoginPath = "/learn/admin/login" }: { adm
         body: JSON.stringify({ role: "student" }),
       }).catch(() => undefined);
       if (!disposed) {
-        router.replace(`${adminLoginPath}?reason=idle`);
+        router.replace(adminLoginPath ? `${adminLoginPath}?reason=idle` : `${getLearnAdminLoginDiagnosticPath()}&reason=idle`);
         router.refresh();
       }
     };

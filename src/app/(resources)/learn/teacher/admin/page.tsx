@@ -1,4 +1,4 @@
-import { getLearnAdminLoginPath } from "@/lib/platform/adminLoginPath";
+import { getLearnAdminLoginRedirectPath } from "@/lib/platform/adminLoginPath";
 import { getPlatformRole, hasEditorialAccess } from "@/lib/platform/session";
 import { BookOpen, ClipboardCheck, Settings2, Users, UsersRound } from "lucide-react";
 import Link from "next/link";
@@ -46,7 +46,7 @@ const workspaces = [
 export default async function AdminPage() {
   const role = await getPlatformRole();
   if (!hasEditorialAccess(role)) {
-    redirect(getLearnAdminLoginPath());
+    redirect(getLearnAdminLoginRedirectPath());
   }
   const visibleGroups = role === "admin" ? ["Editorial work", "Administrator operations"] as const : ["Editorial work"] as const;
 

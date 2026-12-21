@@ -2,11 +2,15 @@ import { getTemplateById, incrementTemplateDownloads } from "@/lib/platform/stor
 import { NextRequest, NextResponse } from "next/server";
 import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
 import { checkRateLimit, getClientIp } from "@/app/api/_lib/rateLimit";
+import { getPlatformRoleFromRequest, hasTutorAccess } from "@/lib/platform/session";
 
 export async function GET(
   _req: NextRequest,
   ctx: { params: Promise<{ templateId: string }> }
 ) {
+  if (!hasTutorAccess(getPlatformRoleFromRequest(_req))) {
+    return NextResponse.json({ error: "Teacher sign-in required to download teaching resources", signInUrl: "/learn/teacher/login" }, { status: 401 });
+  }
   const limit = checkRateLimit(`template-download:${getClientIp(_req)}`, 120, 60_000);
   if (!limit.ok) return NextResponse.json({ error: "Too many downloads" }, { status: 429 });
 

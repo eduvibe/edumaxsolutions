@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { RichTextRenderer } from "@/components/platform/RichTextRenderer";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import type { RichTextContent } from "@/lib/platform/types";
-import { StudentActionButton } from "@/components/platform/StudentActionButton";
 import { StudentActionLink } from "@/components/platform/StudentActionLink";
 import {
   getTopicResources,
@@ -100,25 +99,12 @@ export default async function LessonPage({ params }: PageProps) {
 
             <div className="flex flex-wrap gap-2">
               {role === "student" ? (
-                <>
-                  <StudentActionButton
-                    href={`/api/topics/${topic.slug}/lessons/${lessonNumber}/download`}
-                    mode="download"
-                    className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90"
-                  >
+                <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
+                  <Link href="/learn/teacher/login">
                     <Download className="mr-2 h-4 w-4" />
-                    Download lesson (.zip)
-                  </StudentActionButton>
-                  <StudentActionButton
-                    href={`/api/topics/${topic.slug}/download`}
-                    mode="download"
-                    variant="secondary"
-                    className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                  >
-                    <Download className="mr-2 h-4 w-4" />
-                    Download unit (.zip)
-                  </StudentActionButton>
-                </>
+                    Teacher downloads — sign in
+                  </Link>
+                </Button>
               ) : (
                 <>
                   <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
@@ -127,11 +113,7 @@ export default async function LessonPage({ params }: PageProps) {
                       Download lesson (.zip)
                     </Link>
                   </Button>
-                  <Button
-                    asChild
-                    variant="secondary"
-                    className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                  >
+                  <Button asChild variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
                     <Link href={`/api/topics/${topic.slug}/download`}>
                       <Download className="mr-2 h-4 w-4" />
                       Download unit (.zip)

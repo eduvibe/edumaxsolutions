@@ -3,12 +3,16 @@ import JSZip from "jszip";
 import { formatAnswerKey, formatAssessmentSheet } from "@/lib/platform/resourcePack";
 import { fetchCloudinaryAsset, isCloudinaryAssetUrl } from "@/lib/platform/cloudinaryAsset";
 import { NextRequest, NextResponse } from "next/server";
+import { getPlatformRoleFromRequest, hasTutorAccess } from "@/lib/platform/session";
 
 function safeSlug(value: string) {
   return value.replace(/[^\w-]+/g, "-").replace(/-+/g, "-").replace(/(^-|-$)/g, "").toLowerCase();
 }
 
 export async function GET(_req: NextRequest, context: { params: Promise<{ topicSlug: string }> }) {
+  if (!hasTutorAccess(getPlatformRoleFromRequest(_req))) {
+    return NextResponse.json({ error: "Teacher sign-in required to download resource packs", signInUrl: "/learn/teacher/login" }, { status: 401 });
+  }
   const { topicSlug } = await context.params;
   const resources = await getTopicResources(topicSlug);
   if (!resources) {

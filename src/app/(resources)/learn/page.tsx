@@ -59,7 +59,7 @@ export default async function LearnPage({ searchParams }: PageProps) {
                     <Link href="/learn/templates">Explore templates</Link>
                   </Button>
                   <Button asChild variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
-                    <Link href="/learn/contribute">Contribute content</Link>
+                    <Link href="/learn/teacher/login">For teachers</Link>
                   </Button>
                 </div>
 
@@ -82,43 +82,6 @@ export default async function LearnPage({ searchParams }: PageProps) {
             <div className="mt-10 rounded-xl border border-black/10 bg-white/70 p-5 text-sm text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">
               EduMax is building a focused, reviewed resource collection. The catalogue will grow as content is checked for curriculum fit, classroom use and permissions.
             </div>
-
-            <section aria-labelledby="learn-roles-heading" className="mt-10 space-y-3">
-              <h2 id="learn-roles-heading" className="text-sm font-semibold text-black/80 dark:text-white/80">
-                For EduMax Learn, your intended roles are:
-              </h2>
-              <div className="overflow-hidden rounded-xl border border-black/10 bg-white/70 dark:border-white/10 dark:bg-white/5">
-                <Table className="bg-transparent">
-                  <TableHeader className="[&_tr]:border-black/10 dark:[&_tr]:border-white/10">
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className="w-1/4">Role</TableHead>
-                      <TableHead>Experience</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody className="[&_tr]:border-black/10 dark:[&_tr]:border-white/10">
-                    <TableRow className="hover:bg-transparent">
-                      <TableCell className="font-semibold">Student</TableCell>
-                      <TableCell>Browse subjects, read notes, watch videos and take quizzes without an account.</TableCell>
-                    </TableRow>
-                    <TableRow className="hover:bg-transparent">
-                      <TableCell className="font-semibold">Teacher</TableCell>
-                      <TableCell>Sign in to view teacher resources, lesson plans, editable slides and contribution forms. No dashboard.</TableCell>
-                    </TableRow>
-                    <TableRow className="hover:bg-transparent">
-                      <TableCell className="font-semibold">EduMax editor</TableCell>
-                      <TableCell>Review contributions, prepare materials and publish resources.</TableCell>
-                    </TableRow>
-                    <TableRow className="hover:bg-transparent">
-                      <TableCell className="font-semibold">EduMax administrator</TableCell>
-                      <TableCell>Manage editorial work and platform operations.</TableCell>
-                    </TableRow>
-                  </TableBody>
-                </Table>
-              </div>
-              <p className="text-sm leading-relaxed text-black/70 dark:text-white/70">
-                Your distinction makes sense. Teachers need a dedicated learning experience. EduMax owns the editorial dashboard.
-              </p>
-            </section>
           </div>
         </section>
       </div>

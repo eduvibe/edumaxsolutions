@@ -23,26 +23,26 @@ const resources = [
   {
     href: "/learn/teacher/topic-notes",
     icon: Notebook,
-    title: "Contribute topic notes",
-    description: "Suggest improvements and share lesson notes for editorial review.",
+    title: "Suggest a note update",
+    description: "Optional: suggest improvements to lesson notes for editorial review.",
   },
   {
     href: "/learn/teacher/create-question",
     icon: Lightbulb,
-    title: "Create practice questions",
-    description: "Prepare questions and learning activities linked to curriculum topics.",
+    title: "Optional: suggest practice questions",
+    description: "Share questions and learning activities linked to curriculum topics for review."
   },
   {
     href: "/learn/teacher/upload-template?type=slides",
     icon: Upload,
-    title: "Share a teaching resource",
-    description: "Submit slides, worksheets and other editable classroom materials.",
+    title: "Optional: share a teaching resource",
+    description: "Submit slides, worksheets and other editable classroom materials for review."
   },
   {
     href: "/learn/contribute",
     icon: FileText,
-    title: "Contribution form",
-    description: "Send EduMax a lesson idea or resource contribution for review.",
+    title: "Optional: send a contribution",
+    description: "Share a lesson idea or resource with EduMax for review."
   },
 ];
 
@@ -56,7 +56,7 @@ export default async function TeacherResourcesPage() {
           <p className="text-sm font-semibold text-black/55 dark:text-white/55">For teachers</p>
           <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white md:text-5xl">Teacher resources</h1>
           <p className="text-base leading-7 text-black/70 dark:text-white/70">
-            Browse lesson resources, find editable classroom materials and contribute teaching content. EduMax reviews contributions before anything is published.
+            Access lesson plans, editable classroom materials, worksheets and quizzes. Sharing or contributing content is entirely optional.
           </p>
         </header>
 

@@ -1,4 +1,4 @@
-import { platformRoleCookieName, type PlatformRole } from "@/lib/platform/session";
+import { createPlatformRoleCookieValue, platformRoleCookieName, type PlatformRole } from "@/lib/platform/session";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin, requireEditorial, requireTutor } from "@/app/api/_lib/supabaseAuth";
@@ -27,13 +27,15 @@ export async function POST(req: Request) {
     const auth = await requireAdmin(req);
     if ("error" in auth) return auth.error;
   }
+  const cookieValue = createPlatformRoleCookieValue(role);
+  if (!cookieValue) return NextResponse.json({ error: "Platform session signing is not configured" }, { status: 503 });
   const res = NextResponse.json({ ok: true, role });
-  res.cookies.set(platformRoleCookieName, role, {
+  res.cookies.set(platformRoleCookieName, cookieValue, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: 60 * 60,
   });
   return res;
 }

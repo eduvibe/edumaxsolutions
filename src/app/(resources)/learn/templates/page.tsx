@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
+import { redirect } from "next/navigation";
 import { getTeacherById, listTemplates } from "@/lib/platform/store";
 import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
 import { Download, Eye, Presentation } from "lucide-react";
@@ -9,8 +11,9 @@ export const metadata = {
 };
 
 export default async function TemplatesPage() {
+  if (!hasTutorAccess(await getPlatformRole())) redirect("/learn/teacher/login");
   const templates = await listTemplates();
-  const slidesOnly = templates.filter((t) => (t.resourceType ?? "slides") === "slides");
+  const teachingTemplates = templates;
 
   return (
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">
@@ -30,14 +33,14 @@ export default async function TemplatesPage() {
           </p>
         </header>
 
-        {slidesOnly.length === 0 ? (
+        {teachingTemplates.length === 0 ? (
           <div className="rounded-2xl border border-black/10 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
             <div className="text-sm font-semibold text-black dark:text-white">No reviewed templates are available yet.</div>
             <p className="mt-2 text-sm text-black/70 dark:text-white/70">We are keeping this collection focused and will add resources after review.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {slidesOnly.map((t) => {
+            {teachingTemplates.map((t) => {
               const author = getTeacherById(t.uploadedBy);
               const previewUrl = safeHttpsUrl(t.previewImageUrl);
               const hasPreview = Boolean(previewUrl);

@@ -13,6 +13,7 @@ import type {
 import { curriculumLessonsByTopicSlug } from "@/lib/platform/curriculum";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
+import { cache } from "react";
 
 type PlatformStore = {
   __version?: number;
@@ -180,7 +181,15 @@ async function getCurriculum() {
 }
 
 export async function listCurriculumSubjects(): Promise<Subject[]> {
-  return (await getCurriculum()).subjects;
+  if (!isSupabaseEnabled()) return (await getCurriculum()).subjects;
+  const { data, error } = await getSupabaseServerClient().from("curriculum_subjects")
+    .select("id,name,slug,key_stages,is_new").order("slug").limit(1000);
+  if (error) throw new Error("Unable to load subjects");
+  return (data ?? []).map((row) => {
+    const subject = mapCurriculumSubjectRow(row);
+    subject.keyStages = (subject.keyStages ?? []).map(normalizedSectionTag);
+    return subject;
+  });
 }
 
 export async function listCurriculumTopics(): Promise<Topic[]> {
@@ -192,11 +201,19 @@ export async function listCurriculumLessons(): Promise<Lesson[]> {
 }
 
 export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<Subject | undefined> {
-  return (await getCurriculum()).subjects.find((s) => s.slug === subjectSlug);
+  return (await listCurriculumSubjects()).find((s) => s.slug === subjectSlug);
 }
 
+const lookupCurriculumTopic = cache(async (topicSlug: string): Promise<Topic | undefined> => {
+  if (!isSupabaseEnabled()) return (await getCurriculum()).topics.find((t) => t.slug === topicSlug);
+  const { data, error } = await getSupabaseServerClient().from("curriculum_topics")
+    .select("id,subject_id,slug,name,description,year_group,thread,metadata,school_section,lesson_count")
+    .eq("slug", topicSlug).maybeSingle();
+  if (error) throw new Error("Unable to load topic");
+  return data ? mapCurriculumTopicRow(data) : undefined;
+});
 export async function getCurriculumTopicBySlug(topicSlug: string): Promise<Topic | undefined> {
-  return (await getCurriculum()).topics.find((t) => t.slug === topicSlug);
+  return lookupCurriculumTopic(topicSlug);
 }
 
 export async function listCurriculumTopicsBySubjectSlug(subjectSlug: string): Promise<Topic[]> {
@@ -220,6 +237,13 @@ export async function listCurriculumTopicsBySubjectAndSection(subjectSlug: strin
 export async function listCurriculumLessonsByTopicSlug(topicSlug: string): Promise<Lesson[]> {
   const topic = await getCurriculumTopicBySlug(topicSlug);
   if (!topic) return [];
+  if (isSupabaseEnabled()) {
+    const { data, error } = await getSupabaseServerClient().from("curriculum_lessons")
+      .select("id,topic_id,lesson_number,title,objective,metadata")
+      .eq("topic_id", topic.id).order("lesson_number");
+    if (error) throw new Error("Unable to load subtopics");
+    return (data ?? []).map(mapCurriculumLessonRow);
+  }
   const lessons = (await getCurriculum()).lessons.filter((l) => l.topicId === topic.id);
   return [...lessons].sort((a, b) => a.lessonNumber - b.lessonNumber);
 }

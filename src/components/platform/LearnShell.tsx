@@ -3,12 +3,12 @@
 import { Logo } from "@/components/Logo";
 import { AdminIdleLogout } from "@/components/platform/AdminIdleLogout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { LearnSearch } from "@/components/platform/LearnSearch";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Moon, Search, Sun } from "lucide-react";
+import { ArrowLeft, Moon, Sun } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 type LearnTheme = "light" | "dark";
 
@@ -24,33 +24,17 @@ function getInitialTheme(): LearnTheme {
 export function LearnShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const queryFromUrl = searchParams.get("q") ?? "";
 
   const [theme, setTheme] = useState<LearnTheme>("light");
-  const [query, setQuery] = useState("");
 
   useEffect(() => {
     setTheme(getInitialTheme());
   }, []);
 
-  useEffect(() => {
-    setQuery(queryFromUrl);
-  }, [queryFromUrl]);
-
   function toggleTheme() {
     const next: LearnTheme = theme === "dark" ? "light" : "dark";
     setTheme(next);
     window.localStorage.setItem(THEME_STORAGE_KEY, next);
-  }
-
-  function submitSearch() {
-    const q = query.trim();
-    if (!q) {
-      router.push("/learn/subjects?section=primary");
-      return;
-    }
-    router.push(`/learn?q=${encodeURIComponent(q)}`);
   }
 
   return (
@@ -66,26 +50,15 @@ export function LearnShell({ children }: { children: React.ReactNode }) {
                 </Link>
 
                 <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
-                  <Link href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
+                  <Link prefetch={false} href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
                   <Link href="/learn/contribute" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
-                  <Link href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
+                  <Link prefetch={false} href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
 
                 <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
-                  <div className="hidden md:block">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-black/40 dark:text-white/40" />
-                      <Input
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") submitSearch();
-                        }}
-                        placeholder="Search"
-                        className="h-10 w-[180px] rounded-full lg:w-[280px] border-black/10 bg-white/65 pl-11 pr-4 shadow-sm placeholder:text-black/40 focus-visible:ring-0 dark:border-white/10 dark:bg-white/5 dark:placeholder:text-white/35"
-                      />
-                    </div>
-                  </div>
+                  <Suspense fallback={<div className="h-10 w-10 rounded-full bg-black/5 md:w-[180px] lg:w-[280px] dark:bg-white/10" />}>
+                    <LearnSearch />
+                  </Suspense>
 
                   <Button asChild variant="secondary" className="rounded-full border-2 border-black bg-transparent px-2 text-xs text-black sm:hidden hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
                     <Link href="/learn/contribute">

@@ -1,365 +1,96 @@
-import { CreateTopicDialog } from "@/components/platform/CreateTopicDialog";
-import { Button } from "@/components/ui/button";
-import { getPlatformRole } from "@/lib/platform/session";
-import {
-  getCurriculumSubjectBySlug,
-  listCurriculumLessonsByTopicSlug,
-  listCurriculumTopicsBySubjectAndSection,
-  listCurriculumTopicsBySubjectSlug,
-} from "@/lib/platform/store";
-import { cn } from "@/lib/utils";
-import { ArrowRight, Bookmark, ChevronLeft } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { ArrowRight, ChevronLeft } from "lucide-react";
+import { CreateTopicDialog } from "@/components/platform/CreateTopicDialog";
+import { LearnSubjectIcon } from "@/components/platform/LearnSubjectIcon";
+import { getPlatformRole } from "@/lib/platform/session";
+import { isLearnSection, learnSubject, learnSubjectTopics, sectionNames, type LearnTopic } from "@/lib/platform/learnCatalog";
+import { notFound, redirect } from "next/navigation";
 
-type PageProps = {
+type Props = {
   params: Promise<{ subjectSlug: string }>;
-  searchParams?: Promise<{ year?: string; thread?: string; section?: string }>;
+  searchParams: Promise<{ section?: string }>;
 };
 
-const legacySubjectSlugAliases: Record<string, string> = {
-  "social-citizenship-studies": "social-and-citizenship-studies",
-};
+function classOrder(label: string) {
+  const match = /^(Primary|JSS|SSS|Year)\s+(\d+)$/i.exec(label);
+  if (!match) return 1000;
+  const bases: Record<string, number> = { primary: 0, jss: 10, sss: 20, year: 30 };
+  const base = bases[match[1].toLowerCase()] ?? 100;
+  return base + Number(match[2]);
+}
 
-export default async function SubjectPage({ params, searchParams }: PageProps) {
-  const p = await params;
-  const sp = searchParams ? await searchParams : undefined;
-  const role = await getPlatformRole();
-  const section =
-    sp?.section === "primary" || sp?.section === "jss" || sp?.section === "sss"
-      ? sp.section
-      : undefined;
-  const canonicalSlug = legacySubjectSlugAliases[p.subjectSlug];
-  if (canonicalSlug) redirect(`/learn/subjects/${canonicalSlug}${section ? `?section=${section}` : ""}`);
-  const subject = await getCurriculumSubjectBySlug(p.subjectSlug);
-  if (!subject) {
-    redirect(`/learn/subjects${section ? `?section=${section}` : ""}`);
+export default async function SubjectPage({ params, searchParams }: Props) {
+  const [{ subjectSlug }, query] = await Promise.all([params, searchParams]);
+  const section = isLearnSection(query.section) ? query.section : undefined;
+  const subject = await learnSubject(subjectSlug);
+  if (!subject) notFound();
+  if (subject.slug !== subjectSlug) redirect(`/learn/subjects/${subject.slug}${section ? `?section=${section}` : ""}`);
+  const [topics, role] = await Promise.all([learnSubjectTopics(subject.slug, section), getPlatformRole()]);
+  const groups = new Map<string, LearnTopic[]>();
+  for (const topic of topics) {
+    const label = topic.yearGroup || "Other topics";
+    groups.set(label, [...(groups.get(label) ?? []), topic]);
   }
-  const allTopics = section
-    ? await listCurriculumTopicsBySubjectAndSection(subject.slug, section)
-    : await listCurriculumTopicsBySubjectSlug(subject.slug);
-
-  const years = Array.from(new Set(allTopics.map((t) => t.yearGroup).filter(Boolean))) as string[];
-  const threads = Array.from(new Set(allTopics.map((t) => t.thread).filter(Boolean))) as string[];
-  const yearFilter = sp?.year ?? "All";
-  const threadFilter = sp?.thread ?? "All";
-
-  const topics = allTopics.filter((t) => {
-    const yearOk = yearFilter === "All" ? true : t.yearGroup === yearFilter;
-    const threadOk = threadFilter === "All" ? true : t.thread === threadFilter;
-    return yearOk && threadOk;
-  });
-
-  const lessonCountEntries = await Promise.all(topics.map(async (t) => [t.slug, (await listCurriculumLessonsByTopicSlug(t.slug)).length] as const));
-  const lessonCounts = Object.fromEntries(lessonCountEntries);
-
-  const sectionLabel = section === "primary" ? "Primary" : section === "jss" ? "Junior Secondary" : section === "sss" ? "Senior Secondary" : "All sections";
-
-  if (role === "student") {
-    return (
-      <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="flex items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link
-              href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`}
-              className="inline-flex items-center gap-2 hover:underline underline-offset-4"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Change subject
-            </Link>
-          </div>
-
-          <div className="mt-8 flex items-start gap-5">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#b7c6ff] text-black">
-              <div className="text-2xl font-extrabold">{subject.name.slice(0, 1)}</div>
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-5xl font-extrabold tracking-tight text-black dark:text-white">{subject.name}</h1>
-              <div className="mt-1 text-sm text-black/70 dark:text-white/70">{sectionLabel}</div>
-            </div>
-          </div>
-
-          <div className="mt-10">
-            <div className="flex items-center gap-3 text-lg font-extrabold tracking-tight text-black dark:text-white">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-yellow-300 text-black">
-                i
-              </span>
-              Choose a topic ({topics.length})
-            </div>
-
-            <div className="mt-5 overflow-hidden rounded-2xl border border-black/10 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
-              <div className="divide-y divide-black/10 dark:divide-white/10">
-                {topics.map((t, idx) => {
-                  const lessons = lessonCounts[t.slug] ?? 0;
-                  return (
-                    <Link
-                      key={t.id}
-                      href={`/learn/topics/${t.slug}`}
-                      className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-white/10 dark:hover:bg-white/10"
-                    >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/40 text-sm font-extrabold text-black dark:bg-white/10 dark:text-white">
-                        {idx + 1}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-base font-extrabold tracking-tight text-black dark:text-white">
-                          {t.name}
-                        </div>
-                      </div>
-                      <div className="hidden text-sm font-semibold text-black/70 dark:text-white/70 md:block">
-                        {lessons} subtopics
-                      </div>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/10 text-black dark:border-white/10 dark:text-white">
-                        <ArrowRight className="h-4 w-4" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const classes = [...groups.entries()].sort(([a], [b]) => classOrder(a) - classOrder(b) || a.localeCompare(b));
 
   return (
-    <div className="bg-[#cbd7ff] dark:bg-[#1f2a44]">
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="flex items-start gap-5">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-black bg-[#cbd7ff] text-black dark:border-white dark:bg-[#1f2a44] dark:text-white">
-            <div className="text-2xl font-extrabold">{subject.name.slice(0, 1)}</div>
+    <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
+      <div className="mx-auto max-w-6xl px-4 py-8">
+        <Link prefetch={false} href={`/learn/subjects${section ? `?section=${section}` : ""}`}
+          className="inline-flex items-center gap-1 text-sm font-semibold hover:underline">
+          <ChevronLeft className="h-4 w-4" /> Change subject
+        </Link>
+        <div className="mt-7 flex items-center gap-4">
+          <div className="rounded-2xl bg-[#b7c6ff] p-4 text-black">
+            <LearnSubjectIcon slug={subject.slug} className="h-8 w-8" />
           </div>
-          <div className="min-w-0 space-y-1">
-            <div className="text-sm font-semibold text-black/70 dark:text-white/70">{sectionLabel}</div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">{subject.name}</h1>
-            <div className="text-sm text-black/70 dark:text-white/70">
-              Browse the topics and subtopics currently listed for this subject.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-transparent">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_320px]">
-            <div className="space-y-10">
-              <div className="rounded-2xl border border-black/10 bg-white/15 p-8 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_180px] lg:items-center">
-                  <div className="space-y-3">
-                    <div className="text-2xl font-extrabold tracking-tight">
-                      Curriculum topics and learning resources for {subject.name.toLowerCase()}.
-                    </div>
-                    <div className="text-sm text-black/70 dark:text-white/70">
-                      Browse the topics currently available for this subject and class.
-                    </div>
-                    <Link href="#curriculum-topics" className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-black px-4 text-sm font-medium text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
-                      Browse topics
-                    </Link>
-                  </div>
-                  <div className="hidden lg:flex items-center justify-end">
-                    <div className="h-24 w-24 rounded-2xl bg-black/5 dark:bg-white/10" />
-                  </div>
-                </div>
-              </div>
-
-              <div id="curriculum-topics" className="space-y-4">
-                <div className="text-2xl font-extrabold tracking-tight">Units ({topics.length})</div>
-
-                <div className="rounded-2xl border border-black/10 bg-white/10 p-6 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
-                  <div className="flex items-start justify-between gap-6">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-3">
-                        <div className="text-2xl font-extrabold tracking-tight">{subject.name} units</div>
-                        {subject.isNew ? (
-                          <span className="rounded-md bg-black px-2 py-1 text-xs font-semibold text-white dark:bg-white dark:text-black">
-                            New
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="text-sm text-black/70 dark:text-white/70">
-                        Brand-new teaching resources, thoughtfully crafted by teachers for classroom needs.
-                      </div>
-                    </div>
-
-                    <Link
-                      href={`/learn/subjects/${subject.slug}${section ? `?section=${section}` : ""}`}
-                      className="hidden items-center gap-2 text-sm font-semibold text-black/80 hover:underline underline-offset-4 dark:text-white/80 lg:flex"
-                    >
-                      Full {section === "primary" ? "primary" : section === "jss" ? "junior" : section === "sss" ? "senior" : ""} curriculum
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-white dark:bg-white dark:text-black">
-                        <ArrowRight className="h-4 w-4" />
-                      </span>
-                    </Link>
-                  </div>
-
-                  <div className="mt-6 space-y-3">
-                    {topics.length === 0 ? (
-                      <div className="rounded-xl border border-black/10 bg-white/10 p-5 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-                        Topic outlines for this subject and class are being prepared. Check back as Learn’s curriculum coverage expands.
-                      </div>
-                    ) : (
-                      topics.map((t, idx) => {
-                        const lessons = lessonCounts[t.slug] ?? 0;
-                        return (
-                          <div
-                            key={t.id}
-                            className="flex items-center gap-4 rounded-xl border border-black/10 bg-white/10 px-4 py-3 backdrop-blur-md dark:border-white/10 dark:bg-white/5"
-                          >
-                            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-[#b7c6ff] text-sm font-extrabold text-black dark:bg-[#1f2a44] dark:text-white">
-                              {idx + 1}
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <div className="truncate font-semibold tracking-tight text-black dark:text-white">{t.name}</div>
-                            </div>
-
-
-                            <div className="hidden items-center gap-6 text-sm text-black/70 dark:text-white/70 md:flex">
-                              <div className="min-w-[72px] text-right">{t.yearGroup ?? "Year"}</div>
-                              <div className="min-w-[84px] text-right">{lessons} subtopics</div>
-                              <button
-                                type="button"
-                                className="flex h-9 w-9 items-center justify-center rounded-md border border-black/20 text-black/70 hover:bg-black/5 hover:text-black dark:border-white/15 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
-                                aria-label="Save"
-                              >
-                                <Bookmark className="h-4 w-4" />
-                              </button>
-                            </div>
-
-                            <Button
-                              asChild
-                              variant="secondary"
-                              className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                            >
-                              <Link href={`/learn/topics/${t.slug}`}>View</Link>
-                            </Button>
-                          </div>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <aside className="space-y-10">
-              <div className="space-y-4">
-                <div className="text-sm font-semibold tracking-tight">Filters</div>
-
-                <div className="space-y-3">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-black/60 dark:text-white/60">Year</div>
-                  <div className="flex flex-wrap gap-2">
-                    {["All", ...years].map((y) => (
-                      <Link
-                        key={y}
-                        href={`/learn/subjects/${subject.slug}?${section ? `section=${encodeURIComponent(section)}&` : ""}year=${encodeURIComponent(y)}&thread=${encodeURIComponent(threadFilter)}`}
-                        className={cn(
-                          "rounded-md border-2 px-4 py-2 text-sm font-semibold",
-                          y === yearFilter
-                            ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-                            : "border-black bg-white text-black hover:bg-black/5 dark:border-white dark:bg-black dark:text-white dark:hover:bg-white/10"
-                        )}
-                      >
-                        {y}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-black/60 dark:text-white/60">Threads</div>
-                  <div className="space-y-2">
-                    {["All", ...threads].map((th) => {
-                      const active = th === threadFilter;
-                      return (
-                        <Link
-                          key={th}
-                          href={`/learn/subjects/${subject.slug}?${section ? `section=${encodeURIComponent(section)}&` : ""}year=${encodeURIComponent(yearFilter)}&thread=${encodeURIComponent(th)}`}
-                          className={cn(
-                            "flex items-center gap-3 rounded-md border-2 px-4 py-3 text-sm",
-                            active
-                              ? "border-black bg-black text-white dark:border-white dark:bg-white dark:text-black"
-                              : "border-black bg-white text-black hover:bg-black/5 dark:border-white dark:bg-black dark:text-white dark:hover:bg-white/10"
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "flex h-4 w-4 items-center justify-center rounded-full border",
-                              active ? "border-white dark:border-black" : "border-black/40 dark:border-white/40"
-                            )}
-                          >
-                            {active ? <span className={cn("h-2 w-2 rounded-full", active ? "bg-white dark:bg-black" : "")} /> : null}
-                          </span>
-                          <span className="font-semibold">{th}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {role === "teacher" ? (
-                <div className="rounded-2xl border border-black/10 bg-transparent p-5 dark:border-white/10">
-                  <div className="text-sm font-semibold tracking-tight">Teacher tools</div>
-                  <div className="mt-2 text-sm text-black/70 dark:text-white/70">
-                    Create units and add lesson slides, worksheets, quizzes and schemes.
-                  </div>
-                  <div className="mt-4 flex flex-col gap-2">
-                    <CreateTopicDialog subjectSlug={subject.slug} defaultSchoolSection={section ?? "jss"} />
-                    <Button
-                      asChild
-                      variant="secondary"
-                      className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                    >
-                      <Link href="/learn/teacher/upload-template?type=slides">Upload slides</Link>
-                    </Button>
-                    <Button
-                      asChild
-                      variant="secondary"
-                      className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                    >
-                      <Link href="/learn/teacher/upload-template?type=worksheet">Upload worksheet</Link>
-                    </Button>
-                    <Button
-                      asChild
-                      variant="secondary"
-                      className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                    >
-                      <Link href={`/learn/teacher/create-question?subjectSlug=${encodeURIComponent(subject.slug)}`}>
-                        Create quiz
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      variant="secondary"
-                      className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                    >
-                      <Link href={`/learn/teacher/create-essay?subjectSlug=${encodeURIComponent(subject.slug)}`}>
-                        Create essay
-                      </Link>
-                    </Button>
-                    <Button
-                      asChild
-                      variant="secondary"
-                      className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
-                    >
-                      <Link href={`/learn/teacher/notes/create?subjectSlug=${encodeURIComponent(subject.slug)}`}>
-                        Create note
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-black/10 bg-transparent p-5 dark:border-white/10">
-                  <div className="text-sm font-semibold tracking-tight">Student access</div>
-                  <div className="mt-2 text-sm text-black/70 dark:text-white/70">
-                    Students can access notes, quizzes and worksheets.
-                  </div>
-                </div>
-              )}
-            </aside>
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">{subject.name}</h1>
+            {section && <p className="mt-1 text-sm text-black/65 dark:text-white/65">{sectionNames[section]}</p>}
           </div>
         </div>
+        {classes.length > 0 && (
+          <nav aria-label="Jump to class" className="mt-7 flex flex-wrap gap-2">
+            {classes.map(([label], i) => <a key={label} href={`#class-${i}`}
+              className="rounded-full border border-black/15 bg-white/50 px-4 py-2 text-sm font-semibold hover:bg-white dark:border-white/15 dark:bg-white/10">
+              {label}
+            </a>)}
+          </nav>
+        )}
+        {classes.map(([label, items], i) => (
+          <section key={label} id={`class-${i}`} className="mt-9 scroll-mt-24">
+            <div className="flex items-baseline gap-3">
+              <h2 className="text-2xl font-bold">{label}</h2>
+              <span className="text-sm text-black/65 dark:text-white/65">{items.length} topics</span>
+            </div>
+            <div className="mt-3 divide-y divide-black/10 overflow-hidden rounded-xl border border-black/10 bg-white/40 dark:divide-white/10 dark:border-white/10 dark:bg-white/5">
+              {items.sort((a, b) => a.name.localeCompare(b.name)).map((topic) => (
+                <Link key={topic.id} prefetch={false} href={`/learn/topics/${topic.slug}`}
+                  className="flex items-center gap-3 px-4 py-4 hover:bg-white/60 dark:hover:bg-white/10">
+                  <span className="min-w-0 flex-1 font-semibold">{topic.name}</span>
+                  <span className="shrink-0 text-xs text-black/65 dark:text-white/65">{topic.subtopics} subtopics</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+        {classes.length === 0 && <p className="mt-8">Topics for this subject are being prepared.</p>}
+        {role === "teacher" && (
+          <aside className="mt-8 rounded-xl border border-black/10 p-4 dark:border-white/10">
+            <h2 className="mb-3 font-semibold">Teacher tools</h2>
+            <CreateTopicDialog subjectSlug={subject.slug} defaultSchoolSection={section ?? "jss"} />
+            <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold">
+              {[
+                ["Upload slides", "/learn/teacher/upload-template?type=slides"],
+                ["Upload worksheet", "/learn/teacher/upload-template?type=worksheet"],
+                ["Create quiz", `/learn/teacher/create-question?subjectSlug=${encodeURIComponent(subject.slug)}`],
+                ["Create essay", `/learn/teacher/create-essay?subjectSlug=${encodeURIComponent(subject.slug)}`],
+                ["Create note", `/learn/teacher/notes/create?subjectSlug=${encodeURIComponent(subject.slug)}`],
+              ].map(([label, href]) => <Link key={href} href={href} className="underline underline-offset-4">{label}</Link>)}
+            </div>
+          </aside>
+        )}
       </div>
     </div>
   );

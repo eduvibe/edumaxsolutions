@@ -15,7 +15,7 @@ function expectNoProtectedDetails(text: string) {
   for (const pattern of PROTECTED_PATTERNS) expect(text).not.toMatch(pattern);
 }
 
-describe("marketing page: Get Activation Key opens a modal", () => {
+describe("marketing page activation information", () => {
   it("keeps Windows and Android download actions enabled and on their separate stable routes", () => {
     const { container } = render(
       <>
@@ -27,6 +27,7 @@ describe("marketing page: Get Activation Key opens a modal", () => {
     const androidLinks = screen.getAllByRole("link", { name: "Download for Android" });
     expect(windowsLinks).toHaveLength(2);
     expect(androidLinks).toHaveLength(2);
+    expect(screen.queryAllByRole("button", { name: "Get Activation Key" })).toHaveLength(0);
     for (const link of windowsLinks) {
       expect(link.getAttribute("href")).toBe("/bravo/download");
       expect(link.getAttribute("aria-disabled")).not.toBe("true");
@@ -64,7 +65,7 @@ describe("marketing page: Get Activation Key opens a modal", () => {
     render(<BravoHero />);
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Get Activation Key" }));
+    fireEvent.click(screen.getByRole("button", { name: /How activation works/ }));
 
     const dialog = screen.getByRole("dialog");
     expect(dialog.textContent).toContain(ACTIVATION_INFO_TITLE);
@@ -81,29 +82,29 @@ describe("marketing page: Get Activation Key opens a modal", () => {
   });
 
   it("closes with the Close button", async () => {
-    render(<BravoCta />);
-    fireEvent.click(screen.getByRole("button", { name: "Get Activation Key" }));
+    render(<BravoHero />);
+    fireEvent.click(screen.getByRole("button", { name: /How activation works/ }));
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("closes with the footer 'Got it' button", async () => {
-    render(<BravoCta />);
-    fireEvent.click(screen.getByRole("button", { name: "Get Activation Key" }));
+    render(<BravoHero />);
+    fireEvent.click(screen.getByRole("button", { name: /How activation works/ }));
     fireEvent.click(screen.getByRole("button", { name: "Got it" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("closes on Escape", async () => {
-    render(<BravoCta />);
-    fireEvent.click(screen.getByRole("button", { name: "Get Activation Key" }));
+    render(<BravoHero />);
+    fireEvent.click(screen.getByRole("button", { name: /How activation works/ }));
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", code: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("closes on an outside click", async () => {
-    render(<BravoCta />);
-    fireEvent.click(screen.getByRole("button", { name: "Get Activation Key" }));
+    render(<BravoHero />);
+    fireEvent.click(screen.getByRole("button", { name: /How activation works/ }));
     expect(screen.getByRole("dialog")).toBeTruthy();
     // Radix attaches its outside-press listener on the next tick after opening.
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -115,8 +116,8 @@ describe("marketing page: Get Activation Key opens a modal", () => {
   });
 
   it("does not close when pressing inside the dialog text", async () => {
-    render(<BravoCta />);
-    fireEvent.click(screen.getByRole("button", { name: "Get Activation Key" }));
+    render(<BravoHero />);
+    fireEvent.click(screen.getByRole("button", { name: /How activation works/ }));
     const dialog = screen.getByRole("dialog");
     fireEvent.pointerDown(dialog, { pointerType: "mouse", button: 0 });
     fireEvent.mouseDown(dialog, { button: 0 });
@@ -127,7 +128,7 @@ describe("marketing page: Get Activation Key opens a modal", () => {
 
   it("can be reopened after closing", async () => {
     render(<BravoHero />);
-    const trigger = screen.getByRole("button", { name: "Get Activation Key" });
+    const trigger = screen.getByRole("button", { name: /How activation works/ });
     fireEvent.click(trigger);
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape", code: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

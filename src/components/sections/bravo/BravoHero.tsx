@@ -42,16 +42,8 @@ export function BravoHero() {
               Bravo CBT gives Nigerian students a full exam environment on their own device — timed mock exams, past questions, and original syllabus-aligned questions designed to test the same concepts, rigour, and skills. Original questions go through multiple checks for accuracy, relevance, and reliability. Instant scoring and a wrong-answer notebook work offline.
             </p>
 
-            {/* Activation action plus a paired set of platform downloads. */}
+            {/* Platform downloads */}
             <div className="flex flex-col items-center md:items-start gap-3 pt-1">
-              <ActivationInfoTrigger
-                size="lg"
-                className="bg-foreground hover:bg-foreground/85 text-background font-semibold transition-all duration-200 hover:scale-[1.02]"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Get Activation Key
-              </ActivationInfoTrigger>
-
               <div className="grid w-full max-w-[420px] grid-cols-2 gap-3">
                 <Button
                   size="lg"

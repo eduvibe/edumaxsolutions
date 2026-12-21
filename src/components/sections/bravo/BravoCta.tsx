@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Download, Smartphone } from "lucide-react";
-import { ActivationInfoTrigger } from "@/components/sections/bravo/ActivationInfoDialog";
 
 const highlights = [
   "Full mock exams with timer and auto-submit",
@@ -46,16 +45,8 @@ export function BravoCta() {
               Get your activation key, install the app, and start practising with the same exam format Nigerian students face on the actual day.
             </p>
 
-            {/* Activation action plus separate Windows and Android download routes. */}
+            {/* Separate Windows and Android download routes. */}
             <div className="flex flex-col items-start gap-3 pt-1">
-              <ActivationInfoTrigger
-                size="lg"
-                className="bg-background text-foreground hover:bg-background/90 font-semibold transition-all duration-200 hover:scale-[1.02]"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                Get Activation Key
-              </ActivationInfoTrigger>
-
               <div className="grid w-full max-w-[420px] grid-cols-2 gap-3">
                 <Button
                   size="lg"

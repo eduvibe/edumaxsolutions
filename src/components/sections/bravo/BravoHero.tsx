@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
-import { Download } from "lucide-react";
+import { Download, Smartphone } from "lucide-react";
 import { FloatingDecor } from "@/components/FloatingDecor";
 import { ParallaxWrapper } from "@/components/ParallaxWrapper";
 import { ActivationInfoTrigger } from "@/components/sections/bravo/ActivationInfoDialog";
@@ -42,8 +42,8 @@ export function BravoHero() {
               Bravo CBT gives Nigerian students a full exam environment on their own device — timed mock exams, past questions, and original syllabus-aligned questions designed to test the same concepts, rigour, and skills. Original questions go through multiple checks for accuracy, relevance, and reliability. Instant scoring and a wrong-answer notebook work offline.
             </p>
 
-            {/* CTAs — primary solid + secondary explicit-colour border */}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start pt-1">
+            {/* Activation action plus a paired set of platform downloads. */}
+            <div className="flex flex-col items-center md:items-start gap-3 pt-1">
               <ActivationInfoTrigger
                 size="lg"
                 className="bg-foreground hover:bg-foreground/85 text-background font-semibold transition-all duration-200 hover:scale-[1.02]"
@@ -52,17 +52,28 @@ export function BravoHero() {
                 Get Activation Key
               </ActivationInfoTrigger>
 
-              {/* Stable download entry point; the route 503s "coming soon" until BRAVO_DOWNLOAD_URL is set */}
-              <Button
-                size="lg"
-                asChild
-                className="bg-transparent border border-foreground/20 text-foreground font-medium hover:bg-foreground/5"
-              >
-                <Link href="/bravo/download">
-                  <Download className="h-4 w-4 mr-2" />
-                  Download App
-                </Link>
-              </Button>
+              <div className="grid w-full max-w-[420px] grid-cols-2 gap-3">
+                <Button
+                  size="lg"
+                  asChild
+                  className="w-full bg-transparent border border-foreground/20 text-foreground font-medium hover:bg-foreground/5"
+                >
+                  <Link href="/bravo/download">
+                    <Download className="h-4 w-4 mr-2 shrink-0" />
+                    <span>Download for Windows</span>
+                  </Link>
+                </Button>
+                <Button
+                  size="lg"
+                  asChild
+                  className="w-full bg-transparent border border-foreground/20 text-foreground font-medium hover:bg-foreground/5"
+                >
+                  <Link href="/bravo/android-download">
+                    <Smartphone className="h-4 w-4 mr-2 shrink-0" />
+                    <span>Download for Android</span>
+                  </Link>
+                </Button>
+              </div>
             </div>
 
             <p className="text-xs text-muted-foreground">

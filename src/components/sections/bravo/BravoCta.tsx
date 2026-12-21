@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { Download } from "lucide-react";
+import { Download, Smartphone } from "lucide-react";
 import { ActivationInfoTrigger } from "@/components/sections/bravo/ActivationInfoDialog";
 
 const highlights = [
@@ -46,8 +46,8 @@ export function BravoCta() {
               Get your activation key, install the app, and start practising with the same exam format Nigerian students face on the actual day.
             </p>
 
-            {/* CTAs — primary light bg + explicit-colour border button */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-1">
+            {/* Activation action plus separate Windows and Android download routes. */}
+            <div className="flex flex-col items-start gap-3 pt-1">
               <ActivationInfoTrigger
                 size="lg"
                 className="bg-background text-foreground hover:bg-background/90 font-semibold transition-all duration-200 hover:scale-[1.02]"
@@ -56,17 +56,28 @@ export function BravoCta() {
                 Get Activation Key
               </ActivationInfoTrigger>
 
-              {/* Stable download route; the destination is configured server-side. */}
-              <Button
-                size="lg"
-                asChild
-                className="bg-transparent border border-background/20 text-background font-medium hover:bg-background/5"
-              >
-                <Link href="/bravo/download">
-                  <Download className="h-4 w-4 mr-2" />
-                  Download App
-                </Link>
-              </Button>
+              <div className="grid w-full max-w-[420px] grid-cols-2 gap-3">
+                <Button
+                  size="lg"
+                  asChild
+                  className="w-full bg-transparent border border-background/20 text-background font-medium hover:bg-background/5"
+                >
+                  <Link href="/bravo/download">
+                    <Download className="h-4 w-4 mr-2 shrink-0" />
+                    <span>Download for Windows</span>
+                  </Link>
+                </Button>
+                <Button
+                  size="lg"
+                  asChild
+                  className="w-full bg-transparent border border-background/20 text-background font-medium hover:bg-background/5"
+                >
+                  <Link href="/bravo/android-download">
+                    <Smartphone className="h-4 w-4 mr-2 shrink-0" />
+                    <span>Download for Android</span>
+                  </Link>
+                </Button>
+              </div>
             </div>
 
             {/* Contact — plain text link, always visible on dark bg */}

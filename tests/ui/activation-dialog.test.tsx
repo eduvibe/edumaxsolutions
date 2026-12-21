@@ -16,17 +16,23 @@ function expectNoProtectedDetails(text: string) {
 }
 
 describe("marketing page: Get Activation Key opens a modal", () => {
-  it("keeps the Bravo download actions enabled and links them to the stable route", () => {
+  it("keeps Windows and Android download actions enabled and on their separate stable routes", () => {
     const { container } = render(
       <>
         <BravoHero />
         <BravoCta />
       </>
     );
-    const downloadLinks = Array.from(container.querySelectorAll('a')).filter((link) => link.textContent?.includes("Download App"));
-    expect(downloadLinks).toHaveLength(2);
-    for (const link of downloadLinks) {
+    const windowsLinks = screen.getAllByRole("link", { name: "Download for Windows" });
+    const androidLinks = screen.getAllByRole("link", { name: "Download for Android" });
+    expect(windowsLinks).toHaveLength(2);
+    expect(androidLinks).toHaveLength(2);
+    for (const link of windowsLinks) {
       expect(link.getAttribute("href")).toBe("/bravo/download");
+      expect(link.getAttribute("aria-disabled")).not.toBe("true");
+    }
+    for (const link of androidLinks) {
+      expect(link.getAttribute("href")).toBe("/bravo/android-download");
       expect(link.getAttribute("aria-disabled")).not.toBe("true");
     }
     expect(container.textContent).not.toContain("Download App — Coming Soon");

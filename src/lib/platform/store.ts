@@ -16,6 +16,7 @@ import type {
 import { curriculumLessonsByTopicSlug } from "@/lib/platform/curriculum";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
+import { parseSchemeSubtopics } from "@/lib/platform/scheme-of-work";
 
 type PlatformStore = {
   __version?: number;
@@ -211,8 +212,10 @@ export async function listSchemeOfWorkWeeksByClass(classLevel: SchemeClassLevel)
     return data ?? [];
   });
 
-  return rows.map((row) => ({
-
+  return rows.map((row) => {
+    const details = (row.details as Record<string, unknown> | null) ?? {};
+    const content = String(row.content ?? "");
+    return {
     id: String(row.id),
     classLevel: row.class_level as SchemeClassLevel,
     levelName: String(row.level_name ?? ""),
@@ -226,12 +229,14 @@ export async function listSchemeOfWorkWeeksByClass(classLevel: SchemeClassLevel)
     sourceWeekLabel: String(row.source_week_label ?? ""),
     weekNumber: typeof row.week_number === "number" ? row.week_number : null,
     topic: String(row.topic ?? ""),
-    content: String(row.content ?? ""),
+    content,
+    subtopics: parseSchemeSubtopics(content, details),
     sourcePage: typeof row.source_page === "number" ? row.source_page : null,
     subjectHeaderPage: typeof row.subject_header_page === "number" ? row.subject_header_page : null,
     termStartPage: typeof row.term_start_page === "number" ? row.term_start_page : null,
-    details: (row.details as Record<string, unknown> | null) ?? {},
-  }));
+    details,
+    };
+  });
 }
 
 export async function listSchemeOfWorkWeeks(classLevel: SchemeClassLevel, term: SchemeTerm): Promise<SchemeOfWorkWeek[]> {

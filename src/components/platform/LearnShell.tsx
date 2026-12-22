@@ -67,7 +67,6 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
 
                 <nav aria-label="Learn navigation" className="flex min-w-0 items-center gap-2 text-xs font-medium text-black/80 dark:text-white/80 md:gap-5 md:text-sm">
                   <Link href="/learn/subjects?section=primary" className="hover:underline underline-offset-4">Browse resources</Link>
-                  <Link href="/learn/scheme-of-work" className="hidden hover:underline underline-offset-4 lg:inline">Scheme of work</Link>
                   <Link href="/learn/teacher/login" className="hidden hover:underline underline-offset-4 sm:inline">For teachers</Link>
                   <Link href="/learn/subjects?section=primary" className="hidden hover:underline underline-offset-4 sm:inline">For students</Link>
                 </nav>
@@ -133,9 +132,6 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
                 <div className="space-y-2 text-sm text-black/70 dark:text-white/70">
                   <Link className="block hover:underline" href="/learn">
                     Learn online
-                  </Link>
-                  <Link className="block hover:underline" href="/learn/scheme-of-work">
-                    Scheme of work
                   </Link>
                   <Link className="block hover:underline" href="/learn/templates">
                     Templates

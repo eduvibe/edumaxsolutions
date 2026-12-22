@@ -63,17 +63,28 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
   const canonicalSlug = legacySubjectSlugAliases[p.subjectSlug];
   if (canonicalSlug) redirect(`/learn/subjects/${canonicalSlug}${section ? `?section=${section}` : ""}`);
   const subject = await getCurriculumSubjectBySlug(p.subjectSlug);
-  if (!subject) {
-    redirect(`/learn/subjects${section ? `?section=${section}` : ""}`);
-  }
-  if (section === "jss" || section === "sss" || schemeClasses.some((item) => item.value === sp?.class)) {
-    const queriedClass = schemeClasses.some((item) => item.value === sp?.class)
-      ? (sp?.class as SchemeClassLevel)
-      : undefined;
-    const classLevel = queriedClass ?? (section === "sss" ? "SS1" : "JSS1");
-    const classLabel = schemeClasses.find((item) => item.value === classLevel)?.label ?? classLevel;
+  const classIsAll = sp?.class === "all";
+  const queriedClass = schemeClasses.some((item) => item.value === sp?.class)
+    ? (sp?.class as SchemeClassLevel)
+    : undefined;
+  const subjectHasSecondaryScheme = subject?.keyStages?.some((stage) => stage === "JSS" || stage === "SSS") ?? false;
+  const showScheme = section === "jss" || section === "sss" || Boolean(queriedClass) || classIsAll || (!section && subjectHasSecondaryScheme);
+
+  if (showScheme) {
+    const classChoice: SchemeClassLevel | "all" = classIsAll
+      ? "all"
+      : queriedClass ?? (section === "sss" ? "SS1" : "JSS1");
+    const selectedSection = classChoice === "all"
+      ? section === "sss" ? "sss" : "jss"
+      : classChoice.startsWith("JSS") ? "jss" : "sss";
+    const selectedClassLevels: SchemeClassLevel[] = classChoice === "all"
+      ? selectedSection === "jss" ? ["JSS1", "JSS2", "JSS3"] : ["SS1", "SS2", "SS3"]
+      : [classChoice];
+    const classLabel = classChoice === "all"
+      ? selectedSection === "jss" ? "All JSS classes" : "All SSS classes"
+      : schemeClasses.find((item) => item.value === classChoice)?.label ?? classChoice;
     const term = schemeTerms.some((item) => item.value === sp?.term) ? (sp?.term as SchemeTerm) : "First Term";
-    const selectedSection = classLevel.startsWith("JSS") ? "jss" : "sss";
+    const selectedTermLabel = schemeTerms.find((item) => item.value === term)?.label ?? term;
     const env = getPlatformPublicEnv();
     let schemeDatabaseReady = env.platformMode === "supabase" && env.supabaseConfigured;
     let schemeDatabaseError = false;
@@ -81,38 +92,46 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
 
     if (schemeDatabaseReady) {
       try {
-        schemeWeeks = (await listSchemeOfWorkWeeksByClass(classLevel))
-          .filter((week) => week.subjectSlug === subject.slug && week.term === term);
+        const classWeeks = await Promise.all(selectedClassLevels.map((level) => listSchemeOfWorkWeeksByClass(level)));
+        schemeWeeks = classWeeks.flat().filter((week) => week.subjectSlug === p.subjectSlug && week.term === term);
       } catch {
         schemeDatabaseReady = false;
         schemeDatabaseError = true;
       }
     }
 
-    const printableWeeks = schemeWeeks.filter((week) => week.topic.trim() || week.content.trim() || schemeDetailRows(week).length);
-    const selectedTermLabel = schemeTerms.find((item) => item.value === term)?.label ?? term;
+    const subjectName = subject?.name ?? schemeWeeks[0]?.subjectName ?? p.subjectSlug.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const printableWeeks = schemeWeeks.filter((week) => week.topic.trim() || week.subtopics.length || schemeDetailRows(week).length);
+    const weekGroups = selectedClassLevels.map((level) => ({
+      level,
+      label: schemeClasses.find((item) => item.value === level)?.label ?? level,
+      weeks: printableWeeks.filter((week) => week.classLevel === level),
+    })).filter((group) => group.weeks.length > 0);
+    const subjectHref = `/learn/subjects/${p.subjectSlug}`;
 
     return (
       <div className="min-h-[65vh] bg-[#e7eefc] dark:bg-[#0b0f14]">
         <div className="mx-auto max-w-6xl space-y-8 px-4 py-10">
           <div className="flex items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link href={`/learn/subjects?section=${selectedSection}`} className="inline-flex items-center gap-2 hover:underline underline-offset-4">
+            <Link href={`/learn/subjects?section=${selectedSection}&term=${encodeURIComponent(term)}`} className="inline-flex items-center gap-2 hover:underline underline-offset-4">
               <ChevronLeft className="h-4 w-4" /> Change subject
             </Link>
           </div>
           <header className="flex items-start gap-5">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#b7c6ff] text-2xl font-extrabold text-black">{subject.name.slice(0, 1)}</div>
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#b7c6ff] text-2xl font-extrabold text-black">{subjectName.slice(0, 1)}</div>
             <div>
               <p className="text-sm text-black/65 dark:text-white/65">{classLabel}</p>
-              <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white md:text-5xl">{subject.name}</h1>
-              <p className="mt-1 text-sm text-black/70 dark:text-white/70">Scheme of Work · {selectedTermLabel}</p>
+              <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white md:text-5xl">{subjectName}</h1>
+              <p className="mt-1 text-sm text-black/70 dark:text-white/70">{selectedTermLabel} · Scheme of Work</p>
             </div>
           </header>
 
-          <form action={`/learn/subjects/${subject.slug}`} method="get" className="grid gap-4 rounded-2xl border border-black/10 bg-white/75 p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+          <form action={subjectHref} method="get" className="grid gap-4 rounded-2xl border border-black/10 bg-white/75 p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-end">
+            <input type="hidden" name="section" value={selectedSection} />
             <label className="grid gap-2 text-xs font-bold uppercase tracking-wide text-black/60 dark:text-white/60">Class
-              <select name="class" defaultValue={classLevel} className="h-12 rounded-xl border border-black/15 bg-white px-3 text-sm font-semibold text-black dark:border-white/15 dark:bg-[#161616] dark:text-white">
-                {schemeClasses.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+              <select name="class" defaultValue={classChoice} className="h-12 rounded-xl border border-black/15 bg-white px-3 text-sm font-semibold text-black dark:border-white/15 dark:bg-[#161616] dark:text-white">
+                <option value="all">All classes</option>
+                {schemeClasses.filter((item) => !section || item.value.startsWith(selectedSection === "jss" ? "JSS" : "SS")).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
             </label>
             <label className="grid gap-2 text-xs font-bold uppercase tracking-wide text-black/60 dark:text-white/60">Term
@@ -120,60 +139,73 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                 {schemeTerms.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
             </label>
-            <button type="submit" className="h-12 rounded-xl bg-black px-5 text-sm font-bold text-white hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/90">Show scheme</button>
+            <button type="submit" className="h-12 rounded-xl bg-black px-5 text-sm font-bold text-white hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/90">Show topics</button>
           </form>
 
           {!schemeDatabaseReady ? (
             <div role="status" className="rounded-2xl border border-amber-500/30 bg-amber-50 p-6 text-sm leading-6 text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
               <div className="font-bold">The replacement scheme is not available yet.</div>
               <p className="mt-1">{schemeDatabaseError
-                ? "The scheme table is missing or could not be read. Apply supabase/learn_scheme_of_work.sql, then reload this page."
-                : "The uploaded scheme has not been loaded into the connected database yet. Apply supabase/learn_scheme_of_work.sql, then reload this page."}</p>
+                ? "The scheme table is missing or could not be read. Apply the SQL scripts in supabase/learn_scheme_of_work_seed/, then reload this page."
+                : "The uploaded scheme has not been loaded into the connected database yet. Apply the SQL scripts in supabase/learn_scheme_of_work_seed/, then reload this page."}</p>
             </div>
           ) : printableWeeks.length === 0 ? (
             <div role="status" className="rounded-2xl border border-black/10 bg-white/70 p-6 text-sm leading-6 text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-              No imported scheme entries are available for {classLabel}, {selectedTermLabel}, {subject.name}.
+              No imported topics are available for {classLabel}, {selectedTermLabel}, {subjectName}.
             </div>
           ) : (
-            <section aria-label={`${classLabel} ${selectedTermLabel} ${subject.name} scheme`} className="space-y-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h2 className="text-2xl font-extrabold tracking-tight text-black dark:text-white">{classLabel} · {selectedTermLabel}</h2>
-                  <p className="mt-1 text-sm text-black/60 dark:text-white/60">{printableWeeks.length} imported weekly entries</p>
-                </div>
-                <Link href={`/learn/scheme-of-work?class=${classLevel}&term=${encodeURIComponent(term)}&subject=${encodeURIComponent(printableWeeks[0].subjectSlug)}`} className="text-sm font-semibold text-black/65 underline underline-offset-4 hover:text-black dark:text-white/65 dark:hover:text-white">View in all subjects</Link>
+            <section aria-label={`${classLabel} ${selectedTermLabel} ${subjectName} topics`} className="space-y-5">
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-tight text-black dark:text-white">Topics ({printableWeeks.length})</h2>
+                <p className="mt-1 text-sm text-black/60 dark:text-white/60">Open a topic to see its subtopics.</p>
               </div>
-              <ol className="overflow-hidden rounded-2xl border border-black/10 bg-white/70 dark:border-white/10 dark:bg-white/5">
-                {printableWeeks.map((week) => {
-                  const extraDetails = schemeDetailRows(week);
-                  return (
-                    <li key={week.id} className="border-b border-black/10 p-5 last:border-0 dark:border-white/10">
-                      <div className="flex items-start gap-4">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#b7c6ff] text-sm font-extrabold text-black">{week.weekNumber ?? week.sequenceNumber}</div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-extrabold text-black dark:text-white">{week.topic.trim() || `Schedule item ${week.sequenceNumber}`}</h3>
-                          {week.content.trim() ? <p className="mt-2 whitespace-pre-line text-sm leading-6 text-black/75 dark:text-white/75">{week.content}</p> : null}
-                          {extraDetails.length ? (
-                            <details className="mt-3">
-                              <summary className="cursor-pointer text-sm font-semibold text-black/65 underline underline-offset-4 dark:text-white/65">Additional source details</summary>
-                              <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-                                {extraDetails.map(([label, value]) => <div key={label}><dt className="text-xs font-bold uppercase text-black/50 dark:text-white/50">{label}</dt><dd className="mt-1 whitespace-pre-line text-sm text-black/75 dark:text-white/75">{value}</dd></div>)}
-                              </dl>
-                            </details>
-                          ) : null}
-                          {week.sourcePage ? <p className="mt-3 text-xs text-black/45 dark:text-white/45">Source page {week.sourcePage}</p> : null}
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+              {weekGroups.map((group) => (
+                <div key={group.level} className="space-y-3">
+                  {classChoice === "all" ? <h3 className="text-lg font-bold text-black dark:text-white">{group.label}</h3> : null}
+                  <ol className="overflow-hidden rounded-2xl border border-black/10 bg-white/70 dark:border-white/10 dark:bg-white/5">
+                    {group.weeks.map((week) => {
+                      const extraDetails = schemeDetailRows(week);
+                      return (
+                        <li key={week.id} className="border-b border-black/10 last:border-0 dark:border-white/10">
+                          <details>
+                            <summary className="flex cursor-pointer list-none items-center gap-4 px-4 py-4 transition-colors hover:bg-white/60 dark:hover:bg-white/10">
+                              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/75 text-sm font-extrabold text-black dark:bg-white/10 dark:text-white">{week.weekNumber ?? week.sequenceNumber}</span>
+                              <span className="min-w-0 flex-1 font-extrabold tracking-tight text-black dark:text-white">{week.topic.trim() || `Week ${week.sequenceNumber}`}</span>
+                              <span className="text-sm font-semibold text-black/60 dark:text-white/60">{week.subtopics.length} subtopics</span>
+                              <span aria-hidden="true" className="text-xl leading-none text-black/50 dark:text-white/50">+</span>
+                            </summary>
+                            <div className="border-t border-black/10 px-5 py-5 dark:border-white/10">
+                              {week.subtopics.length ? (
+                                <ol className="ml-6 list-decimal space-y-2 text-sm leading-6 text-black/80 dark:text-white/80">
+                                  {week.subtopics.map((subtopic, index) => <li key={`${week.id}-${index}`}>{subtopic}</li>)}
+                                </ol>
+                              ) : <p className="text-sm text-black/60 dark:text-white/60">No subtopics were listed for this week.</p>}
+                              {extraDetails.length ? (
+                                <details className="mt-5 border-t border-black/10 pt-4 dark:border-white/10">
+                                  <summary className="cursor-pointer text-sm font-semibold text-black/65 underline underline-offset-4 dark:text-white/65">Additional source breakdown</summary>
+                                  <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                                    {extraDetails.map(([label, value]) => <div key={label}><dt className="text-xs font-bold uppercase text-black/50 dark:text-white/50">{label}</dt><dd className="mt-1 whitespace-pre-line text-sm text-black/75 dark:text-white/75">{value}</dd></div>)}
+                                  </dl>
+                                </details>
+                              ) : null}
+                              {week.sourcePage ? <p className="mt-4 text-xs text-black/45 dark:text-white/45">Source page {week.sourcePage}</p> : null}
+                            </div>
+                          </details>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </div>
+              ))}
             </section>
           )}
         </div>
       </div>
     );
+  }
 
+  if (!subject) {
+    redirect(`/learn/subjects${section ? `?section=${section}` : ""}`);
   }
 
   const allTopics = section

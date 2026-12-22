@@ -58,6 +58,7 @@ export type SchemeOfWorkWeek = {
   weekNumber: number | null;
   topic: string;
   content: string;
+  subtopics: string[];
   sourcePage: number | null;
   subjectHeaderPage: number | null;
   termStartPage: number | null;

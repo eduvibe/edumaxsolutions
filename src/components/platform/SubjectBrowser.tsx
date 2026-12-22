@@ -1,6 +1,6 @@
 "use client";
 
-import type { Subject } from "@/lib/platform/types";
+import type { SchemeTerm, Subject } from "@/lib/platform/types";
 import {
   BookOpen,
   Calculator,
@@ -74,16 +74,21 @@ export function SubjectBrowser({
   initialSection,
   yearGroups,
   initialYearGroup,
+  initialTerm,
+  schemeDataAvailable,
 }: {
   subjects: Subject[];
   stats: Record<string, Record<SchoolSection, { units: number; subtopics: number }>>;
   initialSection?: SchoolSection;
   yearGroups?: string[];
   initialYearGroup?: string;
+  initialTerm?: SchemeTerm;
+  schemeDataAvailable?: boolean;
 }) {
   const router = useRouter();
   const [section, setSection] = useState<SchoolSection>(initialSection ?? "primary");
   const [yearGroup, setYearGroup] = useState(initialYearGroup ?? "__all__");
+  const [term, setTerm] = useState<SchemeTerm>(initialTerm ?? "First Term");
 
   useEffect(() => {
     if (initialSection) setSection(initialSection);
@@ -92,6 +97,25 @@ export function SubjectBrowser({
   useEffect(() => {
     setYearGroup(initialYearGroup ?? "__all__");
   }, [initialYearGroup]);
+
+  useEffect(() => {
+    setTerm(initialTerm ?? "First Term");
+  }, [initialTerm]);
+
+  const filtersForUrl = (nextSection: SchoolSection, nextYearGroup: string, nextTerm: SchemeTerm) => {
+    const query = new URLSearchParams({ section: nextSection });
+    if (nextSection !== "primary") {
+      query.set("term", nextTerm);
+      if (nextYearGroup !== "__all__") query.set("year", nextYearGroup);
+    } else if (nextYearGroup !== "__all__") {
+      query.set("year", nextYearGroup);
+    }
+    return `/learn/subjects?${query.toString()}`;
+  };
+
+  const classParam = yearGroup === "__all__"
+    ? "all"
+    : yearGroup.replace(/^JSS\s+(\d)$/i, "JSS$1").replace(/^SSS\s+(\d)$/i, "SS$1");
 
   const filtered = useMemo(() => {
     const allowed = sectionKeyStages(section);
@@ -104,7 +128,7 @@ export function SubjectBrowser({
     <div className="bg-[#f9f3ee] dark:bg-[#111827]">
       <div className="mx-auto max-w-6xl px-4 py-10">
         <section aria-label="Browse by school level and class" className="rounded-2xl border border-black/10 bg-white/55 p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:p-5">
-          <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-end">
+          <div className={`grid gap-5 md:items-end ${section === "primary" ? "md:grid-cols-[1fr_auto]" : "md:grid-cols-[1fr_auto_auto]"}`}>
             <div>
               <div className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-black/55 dark:text-white/55">School level</div>
               <div className="grid grid-cols-3 gap-2 rounded-xl bg-black/5 p-1 dark:bg-white/10" role="group" aria-label="School level">
@@ -117,7 +141,7 @@ export function SubjectBrowser({
                     key={value}
                     type="button"
                     aria-pressed={section === value}
-                    onClick={() => router.push(`/learn/subjects?section=${value}`)}
+                    onClick={() => router.push(filtersForUrl(value, "__all__", term))}
                     className={`min-h-11 rounded-lg px-2 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm ${section === value ? "bg-black text-white shadow-sm dark:bg-white dark:text-black" : "text-black/70 hover:bg-white/70 dark:text-white/75 dark:hover:bg-white/10"}`}
                   >
                     {label}
@@ -134,12 +158,32 @@ export function SubjectBrowser({
                   onChange={(e) => {
                     const v = e.target.value;
                     setYearGroup(v);
-                    router.push(v === "__all__" ? `/learn/subjects?section=${section}` : `/learn/subjects?section=${section}&year=${encodeURIComponent(v)}`);
+                    router.push(filtersForUrl(section, v, term));
                   }}
                   className="h-12 w-full rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold text-black shadow-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/15 dark:border-white/15 dark:bg-[#161616] dark:text-white dark:focus:border-white"
                 >
                   <option value="__all__">All classes</option>
                   {yearGroups.map((y) => <option key={y} value={y}>{classLabels[y] ?? y}</option>)}
+                </select>
+              </div>
+            ) : null}
+            {section !== "primary" ? (
+              <div className="w-full md:w-56">
+                <label htmlFor="learn-term" className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-black/55 dark:text-white/55">Term</label>
+                <select
+                  id="learn-term"
+                  value={term}
+                  onChange={(e) => {
+                    const value = e.target.value as SchemeTerm;
+                    setTerm(value);
+                    router.push(filtersForUrl(section, yearGroup, value));
+                  }}
+                  className="h-12 w-full rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold text-black shadow-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/15 dark:border-white/15 dark:bg-[#161616] dark:text-white dark:focus:border-white"
+                >
+                  <option value="First Term">First term</option>
+                  <option value="Second Term">Second term</option>
+                  <option value="Third Term">Third term</option>
+                  <option value="Term not specified">Term not specified</option>
                 </select>
               </div>
             ) : null}
@@ -151,7 +195,9 @@ export function SubjectBrowser({
             {sectionLabels[section]} subjects
           </h1>
           <p className="mt-2 text-sm text-black/70 dark:text-white/70">
-            Browse the approved subjects for this school level. Topic counts show what Learn currently has ready for {yearGroup === "__all__" ? "all listed classes" : (classLabels[yearGroup] ?? yearGroup)}; subjects with no topics are still being prepared.
+            {section === "primary"
+              ? "Browse primary subjects and the existing topic and lesson resources."
+              : `Browse the imported weekly scheme for ${yearGroup === "__all__" ? "all classes" : (classLabels[yearGroup] ?? yearGroup)} · ${term}. Choose a subject to view its topics and subtopics.`}
           </p>
         </div>
 
@@ -162,7 +208,9 @@ export function SubjectBrowser({
             return (
               <Link
                 key={s.id}
-                href={`/learn/subjects/${s.slug}?section=${section}${yearGroup !== "__all__" ? `&year=${encodeURIComponent(yearGroup)}` : ""}`}
+                href={section === "primary"
+                  ? `/learn/subjects/${s.slug}?section=primary${yearGroup !== "__all__" ? `&year=${encodeURIComponent(yearGroup)}` : ""}`
+                  : `/learn/subjects/${s.slug}?section=${section}&class=${classParam}&term=${encodeURIComponent(term)}`}
                 className="group rounded-xl border border-black/15 bg-white/20 p-6 backdrop-blur-md transition-colors hover:bg-white/30 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
               >
                 <div className="flex items-start justify-between">
@@ -183,9 +231,13 @@ export function SubjectBrowser({
             );
           })}
         </div>
-        {filtered.length === 0 ? (
+        {schemeDataAvailable === false && section !== "primary" ? (
+          <div role="status" className="mt-8 rounded-xl border border-amber-500/30 bg-amber-50 p-6 text-sm leading-6 text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
+            The replacement scheme is not loaded yet. Apply the SQL scripts in `supabase/learn_scheme_of_work_seed/`, then reload this page.
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-black/10 bg-white/30 p-6 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-            No subjects available for {sectionLabels[section]} yet.
+            No subjects available for {sectionLabels[section]}{section === "primary" ? "" : ` · ${term}`} yet.
           </div>
         ) : null}
       </div>

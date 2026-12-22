@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Generate an idempotent Supabase seed migration from the supplied scheme JSON.
+"""Generate a small schema script and SQL-editor-safe scheme data batches.
 
 Usage:
   python3 scripts/generate-scheme-of-work-seed.py /path/to/Complete-Scheme-of-Work-JSS-SSS.json
+
+Run the generated schema script first, then 000-clear-source.sql, then every
+001-of-NNN.sql batch in numeric order in the Supabase SQL Editor.
 """
 from __future__ import annotations
 
@@ -15,6 +18,7 @@ from pathlib import Path
 SOURCE_KEY = "complete-scheme-of-work-jss-sss-2025-12-01"
 EXPECTED_LEVELS = {"JSS1", "JSS2", "JSS3", "SS1", "SS2", "SS3"}
 TERM_ORDER = {"First Term": 1, "Second Term": 2, "Third Term": 3}
+ROWS_PER_BATCH = 200
 
 
 def slugify(value: str) -> str:
@@ -41,10 +45,7 @@ def make_row(level: dict, subject: dict, term: dict, week: dict, sequence: int) 
     term_name = term_label if term_label in TERM_ORDER else "Term not specified"
     raw_week = week.get("week", "")
     raw_week_label = str(raw_week).strip() if raw_week is not None else ""
-    try:
-        week_number = int(raw_week_label) if re.fullmatch(r"\d+", raw_week_label) else None
-    except ValueError:
-        week_number = None
+    week_number = int(raw_week_label) if re.fullmatch(r"\d+", raw_week_label) else None
 
     return {
         "class_level": class_level,
@@ -63,55 +64,14 @@ def make_row(level: dict, subject: dict, term: dict, week: dict, sequence: int) 
         "source_page": week.get("page") if isinstance(week.get("page"), int) else None,
         "subject_header_page": subject.get("header_page") if isinstance(subject.get("header_page"), int) else None,
         "term_start_page": term.get("start_page") if isinstance(term.get("start_page"), int) else None,
-        # Keep every extracted table cell and subject-specific column verbatim for UI rendering/audit.
+        # Preserve all extracted columns for subject-specific details and traceability.
         "details": week,
     }
 
 
-def main() -> None:
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: python3 scripts/generate-scheme-of-work-seed.py INPUT.json")
-
-    source_path = Path(sys.argv[1])
-    document = json.loads(source_path.read_text(encoding="utf-8"))
-    level_map = {str(level.get("level", "")).upper(): level for level in document.get("levels", [])}
-    if set(level_map) != EXPECTED_LEVELS:
-        raise SystemExit(f"Expected exactly {sorted(EXPECTED_LEVELS)}, found {sorted(level_map)}")
-
-    rows: list[dict] = []
-    duplicate_terms_skipped = 0
-    for class_level in sorted(EXPECTED_LEVELS, key=lambda value: (value[:2], int(value[-1]))):
-        level = level_map[class_level]
-        for subject in level.get("subjects", []):
-            subject_name = str(subject.get("subject") or "").strip()
-            if not subject_name or not slugify(subject_name):
-                raise SystemExit(f"Subject with empty name in {class_level}")
-
-            # The extraction includes an appended 60-row SS1 Chemistry lesson-notes
-            # section under a second First Term header. Keep the original schedule term.
-            seen_terms: set[str] = set()
-            for term in sorted(subject.get("terms", []), key=lambda item: int(item.get("start_page") or 0)):
-                term_label = str(term.get("term") or "").strip()
-                canonical_term = term_label if term_label in TERM_ORDER else "Term not specified"
-                if canonical_term in seen_terms:
-                    duplicate_terms_skipped += 1
-                    continue
-                seen_terms.add(canonical_term)
-                for sequence, week in enumerate(term.get("weeks", []), start=1):
-                    rows.append(make_row(level, subject, term, week, sequence))
-
-    if len(rows) != 4670 or duplicate_terms_skipped != 1:
-        raise SystemExit(f"Unexpected import contents: {len(rows)} rows, {duplicate_terms_skipped} duplicate term sections skipped")
-    seed_json = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
-    if "$scheme_rows$" in seed_json:
-        raise SystemExit("Input contains the SQL dollar-quote delimiter; choose a different delimiter before generating.")
-
-    sql = f"""-- Generated from {document.get('meta', {}).get('source_file', source_path.name)}.
--- Source PDF modified: {document.get('meta', {}).get('pdf_modified', 'unknown')}.
--- Re-run scripts/generate-scheme-of-work-seed.py to regenerate this data block.
--- Duplicate source term sections are collapsed by keeping the earliest start page.
--- This is a dedicated scheme table; it does not delete teacher notes or other curriculum records.
-
+def schema_sql(source_file: str, modified: str) -> str:
+    return f"""-- Generated from {source_file} (source PDF modified: {modified}).
+-- Schema/setup only. Load the data using supabase/learn_scheme_of_work_seed/ in order.
 begin;
 
 create table if not exists public.curriculum_scheme_weeks (
@@ -149,8 +109,17 @@ create policy curriculum_scheme_weeks_public_read
 grant select on public.curriculum_scheme_weeks to anon, authenticated;
 grant all on public.curriculum_scheme_weeks to service_role;
 
--- Re-running the file replaces only this source's imported scheme records.
-delete from public.curriculum_scheme_weeks where source_key = '{SOURCE_KEY}';
+commit;
+"""
+
+
+def data_batch_sql(rows: list[dict], batch_number: int, batch_count: int, first_row: int) -> str:
+    seed_json = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+    if "$scheme_rows$" in seed_json:
+        raise SystemExit("Input contains the SQL dollar-quote delimiter; choose a different delimiter before generating.")
+    return f"""-- Scheme of Work seed batch {batch_number:03d}/{batch_count:03d}; rows {first_row}-{first_row + len(rows) - 1}.
+-- Run after 000-clear-source.sql, and run every batch in numeric order.
+begin;
 
 insert into public.curriculum_scheme_weeks (
   source_key, class_level, level_name, school_section, class_order, term, term_order,
@@ -186,9 +155,80 @@ on conflict (source_key, class_level, term, subject_slug, sequence_no) do update
 
 commit;
 """
-    output = Path("supabase/learn_scheme_of_work.sql")
-    output.write_text(sql, encoding="utf-8")
-    print(f"Wrote {len(rows)} schedule rows from {len(EXPECTED_LEVELS)} classes to {output} ({output.stat().st_size:,} bytes); skipped {duplicate_terms_skipped} duplicate term section.")
+
+
+def main() -> None:
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: python3 scripts/generate-scheme-of-work-seed.py INPUT.json")
+
+    source_path = Path(sys.argv[1])
+    document = json.loads(source_path.read_text(encoding="utf-8"))
+    level_map = {str(level.get("level", "")).upper(): level for level in document.get("levels", [])}
+    if set(level_map) != EXPECTED_LEVELS:
+        raise SystemExit(f"Expected exactly {sorted(EXPECTED_LEVELS)}, found {sorted(level_map)}")
+
+    rows: list[dict] = []
+    duplicate_terms_skipped = 0
+    for class_level in sorted(EXPECTED_LEVELS, key=lambda value: (value[:2], int(value[-1]))):
+        level = level_map[class_level]
+        for subject in level.get("subjects", []):
+            subject_name = str(subject.get("subject") or "").strip()
+            if not subject_name or not slugify(subject_name):
+                raise SystemExit(f"Subject with empty name in {class_level}")
+
+            # The extraction includes an appended 60-row SS1 Chemistry notes section
+            # under a second First Term heading. Keep the earliest schedule term.
+            seen_terms: set[str] = set()
+            for term in sorted(subject.get("terms", []), key=lambda item: int(item.get("start_page") or 0)):
+                term_label = str(term.get("term") or "").strip()
+                canonical_term = term_label if term_label in TERM_ORDER else "Term not specified"
+                if canonical_term in seen_terms:
+                    duplicate_terms_skipped += 1
+                    continue
+                seen_terms.add(canonical_term)
+                for sequence, week in enumerate(term.get("weeks", []), start=1):
+                    rows.append(make_row(level, subject, term, week, sequence))
+
+    if len(rows) != 4670 or duplicate_terms_skipped != 1:
+        raise SystemExit(f"Unexpected import contents: {len(rows)} rows, {duplicate_terms_skipped} duplicate term sections skipped")
+
+    keys = [(row["class_level"], row["term"], row["subject_slug"], row["sequence_no"]) for row in rows]
+    if len(keys) != len(set(keys)):
+        raise SystemExit("The normalized data contains duplicate upsert keys.")
+
+    batches = [rows[index:index + ROWS_PER_BATCH] for index in range(0, len(rows), ROWS_PER_BATCH)]
+    seed_dir = Path("supabase/learn_scheme_of_work_seed")
+    seed_dir.mkdir(parents=True, exist_ok=True)
+    for old_file in seed_dir.glob("[0-9][0-9][0-9]-*.sql"):
+        old_file.unlink()
+
+    schema_path = Path("supabase/learn_scheme_of_work.sql")
+    schema_path.write_text(
+        schema_sql(
+            str(document.get("meta", {}).get("source_file", source_path.name)),
+            str(document.get("meta", {}).get("pdf_modified", "unknown")),
+        ),
+        encoding="utf-8",
+    )
+
+    clear_sql = f"""-- Run once before loading all numbered seed batches.
+begin;
+delete from public.curriculum_scheme_weeks where source_key = '{SOURCE_KEY}';
+commit;
+"""
+    (seed_dir / "000-clear-source.sql").write_text(clear_sql, encoding="utf-8")
+
+    for index, batch in enumerate(batches, start=1):
+        output = seed_dir / f"{index:03d}-of-{len(batches):03d}.sql"
+        output.write_text(data_batch_sql(batch, index, len(batches), (index - 1) * ROWS_PER_BATCH + 1), encoding="utf-8")
+
+    total_bytes = sum(path.stat().st_size for path in seed_dir.glob("*.sql"))
+    largest_batch = max(path.stat().st_size for path in seed_dir.glob("[0-9][0-9][0-9]-of-*.sql"))
+    print(
+        f"Wrote schema plus {len(rows)} rows in {len(batches)} batches; "
+        f"skipped {duplicate_terms_skipped} duplicate term section. "
+        f"Seed directory: {seed_dir} ({total_bytes:,} bytes total; largest batch {largest_batch:,} bytes)."
+    )
 
 
 if __name__ == "__main__":

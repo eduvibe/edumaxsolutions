@@ -194,19 +194,25 @@ export async function listCurriculumLessons(): Promise<Lesson[]> {
   return (await getCurriculum()).lessons;
 }
 
-export async function listSchemeOfWorkWeeks(classLevel: SchemeClassLevel, term: SchemeTerm): Promise<SchemeOfWorkWeek[]> {
+export async function listSchemeOfWorkWeeksByClass(classLevel: SchemeClassLevel): Promise<SchemeOfWorkWeek[]> {
   if (!isSupabaseEnabled()) return [];
 
-  const { data, error } = await getSupabaseServerClient()
-    .from("curriculum_scheme_weeks")
-    .select("id,class_level,level_name,school_section,class_order,term,term_order,subject_name,subject_slug,sequence_no,source_week_label,week_number,topic,content,source_page,subject_header_page,term_start_page,details")
-    .eq("class_level", classLevel)
-    .eq("term", term)
-    .order("subject_name", { ascending: true })
-    .order("sequence_no", { ascending: true });
-  if (error) throw error;
+  const supabase = getSupabaseServerClient();
+  const rows = await loadAllCurriculumPages(async (from, to) => {
+    const { data, error } = await supabase
+      .from("curriculum_scheme_weeks")
+      .select("id,class_level,level_name,school_section,class_order,term,term_order,subject_name,subject_slug,sequence_no,source_week_label,week_number,topic,content,source_page,subject_header_page,term_start_page,details")
+      .eq("class_level", classLevel)
+      .order("term_order", { ascending: true })
+      .order("subject_name", { ascending: true })
+      .order("sequence_no", { ascending: true })
+      .range(from, to);
+    if (error) throw error;
+    return data ?? [];
+  });
 
-  return (data ?? []).map((row) => ({
+  return rows.map((row) => ({
+
     id: String(row.id),
     classLevel: row.class_level as SchemeClassLevel,
     levelName: String(row.level_name ?? ""),
@@ -226,6 +232,10 @@ export async function listSchemeOfWorkWeeks(classLevel: SchemeClassLevel, term: 
     termStartPage: typeof row.term_start_page === "number" ? row.term_start_page : null,
     details: (row.details as Record<string, unknown> | null) ?? {},
   }));
+}
+
+export async function listSchemeOfWorkWeeks(classLevel: SchemeClassLevel, term: SchemeTerm): Promise<SchemeOfWorkWeek[]> {
+  return (await listSchemeOfWorkWeeksByClass(classLevel)).filter((week) => week.term === term);
 }
 
 export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<Subject | undefined> {

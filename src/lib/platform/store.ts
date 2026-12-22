@@ -5,6 +5,9 @@ import type {
   McqQuestion,
   Note,
   PresentationTemplate,
+  SchemeClassLevel,
+  SchemeOfWorkWeek,
+  SchemeTerm,
   Subject,
   TeacherPublicProfile,
   Topic,
@@ -189,6 +192,40 @@ export async function listCurriculumTopics(): Promise<Topic[]> {
 
 export async function listCurriculumLessons(): Promise<Lesson[]> {
   return (await getCurriculum()).lessons;
+}
+
+export async function listSchemeOfWorkWeeks(classLevel: SchemeClassLevel, term: SchemeTerm): Promise<SchemeOfWorkWeek[]> {
+  if (!isSupabaseEnabled()) return [];
+
+  const { data, error } = await getSupabaseServerClient()
+    .from("curriculum_scheme_weeks")
+    .select("id,class_level,level_name,school_section,class_order,term,term_order,subject_name,subject_slug,sequence_no,source_week_label,week_number,topic,content,source_page,subject_header_page,term_start_page,details")
+    .eq("class_level", classLevel)
+    .eq("term", term)
+    .order("subject_name", { ascending: true })
+    .order("sequence_no", { ascending: true });
+  if (error) throw error;
+
+  return (data ?? []).map((row) => ({
+    id: String(row.id),
+    classLevel: row.class_level as SchemeClassLevel,
+    levelName: String(row.level_name ?? ""),
+    schoolSection: row.school_section as "jss" | "sss",
+    classOrder: Number(row.class_order ?? 0),
+    term: row.term as SchemeTerm,
+    termOrder: Number(row.term_order ?? 0),
+    subjectName: String(row.subject_name ?? ""),
+    subjectSlug: String(row.subject_slug ?? ""),
+    sequenceNumber: Number(row.sequence_no ?? 0),
+    sourceWeekLabel: String(row.source_week_label ?? ""),
+    weekNumber: typeof row.week_number === "number" ? row.week_number : null,
+    topic: String(row.topic ?? ""),
+    content: String(row.content ?? ""),
+    sourcePage: typeof row.source_page === "number" ? row.source_page : null,
+    subjectHeaderPage: typeof row.subject_header_page === "number" ? row.subject_header_page : null,
+    termStartPage: typeof row.term_start_page === "number" ? row.term_start_page : null,
+    details: (row.details as Record<string, unknown> | null) ?? {},
+  }));
 }
 
 export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<Subject | undefined> {

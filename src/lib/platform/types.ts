@@ -40,6 +40,30 @@ export type Lesson = {
   metadata?: Record<string, unknown> | null;
 };
 
+export type SchemeClassLevel = "JSS1" | "JSS2" | "JSS3" | "SS1" | "SS2" | "SS3";
+export type SchemeTerm = "First Term" | "Second Term" | "Third Term" | "Term not specified";
+
+export type SchemeOfWorkWeek = {
+  id: Id;
+  classLevel: SchemeClassLevel;
+  levelName: string;
+  schoolSection: "jss" | "sss";
+  classOrder: number;
+  term: SchemeTerm;
+  termOrder: number;
+  subjectName: string;
+  subjectSlug: string;
+  sequenceNumber: number;
+  sourceWeekLabel: string;
+  weekNumber: number | null;
+  topic: string;
+  content: string;
+  sourcePage: number | null;
+  subjectHeaderPage: number | null;
+  termStartPage: number | null;
+  details: Record<string, unknown>;
+};
+
 export type Note = {
   id: Id;
   title: string;

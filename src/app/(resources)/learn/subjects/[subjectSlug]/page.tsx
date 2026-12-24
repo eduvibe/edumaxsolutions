@@ -92,7 +92,14 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
             total: result.total,
           };
         }));
-      } catch {
+      } catch (error) {
+        console.error("[learn-scheme] Failed to load the selected scheme rows", {
+          subjectSlug: schemeSubjectSlug,
+          classLevels: selectedClassLevels,
+          term,
+          page,
+          error: error instanceof Error ? error.message : String(error),
+        });
         schemeDatabaseReady = false;
         schemeDatabaseError = true;
       }
@@ -108,7 +115,13 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
       : displaySchemeSubjectName(schemeSubjectSlug, schemeSubjectSlug.replace(/[-_]+/g, " ")));
     const [catalogSubjects, importedSubjects] = await Promise.all([
       listCurriculumSubjects(),
-      listSchemeSubjects(selectedSection).catch(() => null),
+      listSchemeSubjects(selectedSection).catch((error) => {
+        console.error("[learn-scheme] Failed to load the imported subject picker", {
+          section: selectedSection,
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return null;
+      }),
     ]);
     const subjectOptions = importedSubjects === null
       ? catalogSubjects

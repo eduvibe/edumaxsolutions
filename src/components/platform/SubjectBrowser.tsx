@@ -222,7 +222,7 @@ export function SubjectBrowser({
         ) : null}
         {schemeDataAvailable === false && section !== "primary" ? (
           <div role="status" className="mt-8 rounded-xl border border-amber-500/30 bg-amber-50 p-6 text-sm leading-6 text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
-            The scheme table or its source rows are not available. Apply `supabase/learn_scheme_of_work.sql`, `supabase/curriculum_query_indexes.sql`, and the numbered files under `supabase/learn_scheme_of_work_seed/`, then reload.
+            The live scheme catalog is not connected for this deployment. The authored Digital Technologies first-term lessons remain available as a local preview; other imported schemes appear when the curriculum database is connected.
           </div>
         ) : filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-black/10 bg-white/30 p-6 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">

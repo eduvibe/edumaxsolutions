@@ -1,5 +1,6 @@
 import { CreateTopicDialog } from "@/components/platform/CreateTopicDialog";
 import { SchemeSubjectBrowser } from "@/components/platform/SchemeSubjectBrowser";
+import { DigitalTechnologiesTermBrowser } from "@/components/platform/DigitalTechnologiesTermBrowser";
 import { Button } from "@/components/ui/button";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import {
@@ -95,6 +96,10 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
         schemeDatabaseReady = false;
         schemeDatabaseError = true;
       }
+    }
+
+    if (schemeSubjectSlug === "digital-technologies" && !weekGroups.some((group) => group.weeks.length > 0)) {
+      return <DigitalTechnologiesTermBrowser classChoice={classChoice} term={term} />;
     }
 
     const importedSubjectName = weekGroups[0]?.weeks[0]?.subjectName;

@@ -52,12 +52,12 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
 
   const term = terms.includes(sp?.term as SchemeTerm) ? sp?.term as SchemeTerm : "First Term";
   const env = getPlatformPublicEnv();
-  const schemeDataAvailable = env.platformMode === "supabase" && env.supabaseConfigured;
   const [catalogSubjects, jssSchemeSubjects, sssSchemeSubjects] = await Promise.all([
     listCurriculumSubjects(),
     listSchemeSubjects("jss").catch(() => null),
     listSchemeSubjects("sss").catch(() => null),
   ]);
+  const schemeDataAvailable = env.platformMode === "supabase" && env.supabaseConfigured && jssSchemeSubjects !== null && sssSchemeSubjects !== null;
   const subjectAliases: Record<string, string> = {
     "social-citizenship-studies": "social-and-citizenship-studies",
   };
@@ -74,7 +74,9 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
     { imported: sssSchemeSubjects, stages: ["SSS", "KS4"] },
   ] as const;
   for (const { imported, stages } of sectionCatalogs) {
-    const sectionSubjects: Array<(typeof canonicalCatalog)[number] & { availableClassLevels?: string[] }> = imported ?? canonicalCatalog.filter((subject) => stages.some((stage) => (subject.keyStages ?? []).includes(stage)));
+    const sectionSubjects: Array<(typeof canonicalCatalog)[number] & { availableClassLevels?: string[] }> = imported?.length
+      ? imported
+      : canonicalCatalog.filter((subject) => stages.some((stage) => (subject.keyStages ?? []).includes(stage)));
     for (const schemeSubject of sectionSubjects) {
       const catalogSubject = catalogBySlug.get(schemeSubject.slug) ?? schemeSubject;
       const existing = subjectsBySlug.get(schemeSubject.slug);
@@ -86,6 +88,15 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
           }
         : { ...catalogSubject, availableClassLevels: schemeSubject.availableClassLevels });
     }
+  }
+  if (!subjectsBySlug.has("digital-technologies")) {
+    subjectsBySlug.set("digital-technologies", {
+      id: "local-digital-technologies",
+      name: "Digital Technologies",
+      slug: "digital-technologies",
+      keyStages: ["SSS", "KS4"],
+      availableClassLevels: ["SS1", "SS2", "SS3"],
+    });
   }
   const subjects = [...subjectsBySlug.values()];
 

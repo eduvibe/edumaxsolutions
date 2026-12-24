@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { DigitalLessonExperience } from "@/components/platform/DigitalLessonExperience";
-import { getDigitalTechnologyLesson } from "@/lib/platform/digital-technologies-ss-term1";
+import { digitalTechnologiesSSTerm1, getDigitalTechnologyLesson } from "@/lib/platform/digital-technologies-ss-term1";
 import { getSchemeWeekDetailsById, listSchemeOfWorkWeekPage } from "@/lib/platform/store";
 import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
 import type { SchemeWeekSummary } from "@/lib/platform/types";
@@ -29,6 +29,25 @@ type PageProps = { params: Promise<{ weekId: string }> };
 
 export default async function SchemeTopicPage({ params }: PageProps) {
   const { weekId } = await params;
+  const localLessonMatch = weekId.match(/^digital-technologies-(SS[123])-week-(\d+)$/i);
+  if (localLessonMatch) {
+    const classLevel = localLessonMatch[1].toUpperCase() as "SS1" | "SS2" | "SS3";
+    const lessonWeek = Number(localLessonMatch[2]);
+    const authoredLesson = getDigitalTechnologyLesson(classLevel, lessonWeek, "First Term");
+    if (!authoredLesson) notFound();
+    const classLessons = digitalTechnologiesSSTerm1.filter((item) => item.classLevel === classLevel).sort((a, b) => a.week - b.week);
+    const position = classLessons.findIndex((item) => item.week === lessonWeek);
+    const previousLesson = classLessons[position - 1];
+    const nextLesson = classLessons[position + 1];
+    return (
+      <DigitalLessonExperience
+        lesson={authoredLesson}
+        backHref={`/learn/subjects/digital-technologies?section=sss&class=${classLevel}&term=${encodeURIComponent("First Term")}`}
+        previousHref={previousLesson ? `/learn/scheme/digital-technologies-${classLevel}-week-${previousLesson.week}` : undefined}
+        nextHref={nextLesson ? `/learn/scheme/digital-technologies-${classLevel}-week-${nextLesson.week}` : undefined}
+      />
+    );
+  }
   if (!/^[0-9a-f-]{36}$/i.test(weekId)) notFound();
   const [week, role] = await Promise.all([getSchemeWeekDetailsById(weekId), getPlatformRole()]);
   if (!week) notFound();

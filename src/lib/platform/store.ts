@@ -20,6 +20,7 @@ import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { parseSchemeSubtopics } from "@/lib/platform/scheme-of-work";
 import { canonicalizeSchemeSubject, schemeSubjectSlugCandidates } from "@/lib/platform/scheme-subjects";
+import { isOptionalSupabaseRelationMissing, readOptionalSupabaseRelation } from "@/lib/platform/optional-supabase-relation";
 
 type PlatformStore = {
   __version?: number;
@@ -1405,23 +1406,26 @@ export function getTeacherById(teacherId: string): TeacherPublicProfile | undefi
 }
 
 export async function listNotesByTopicSlug(topicSlug: string): Promise<Note[]> {
+  if (isSupabaseEnabled() && isOptionalSupabaseRelationMissing("notes")) return [];
   const topic = isSupabaseEnabled() ? await getCurriculumTopicBySlug(topicSlug) : getTopicBySlug(topicSlug);
   if (!topic) return [];
   if (!isSupabaseEnabled()) {
     return getGlobalStore().notes.filter((n) => n.topicId === topic.id && n.published);
   }
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("notes")
-    .select("*")
-    .eq("topic_slug", topic.slug)
-    .eq("published", true)
-    .order("date_created", { ascending: false });
-  if (error || !data) return [];
-  return data.map((row) => mapNoteRowToNote(row, topic.subjectId, topic.id));
+  return readOptionalSupabaseRelation("notes", async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("notes")
+      .select("*")
+      .eq("topic_slug", topic.slug)
+      .eq("published", true)
+      .order("date_created", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row) => mapNoteRowToNote(row, topic.subjectId, topic.id));
+  }, []);
 }
 
 export async function listRecentNotes(limit: number): Promise<Note[]> {
+  if (isSupabaseEnabled() && isOptionalSupabaseRelationMissing("notes")) return [];
   if (!isSupabaseEnabled()) {
     const published = getGlobalStore().notes.filter((n) => n.published);
     const sorted = [...published].sort(
@@ -1429,46 +1433,52 @@ export async function listRecentNotes(limit: number): Promise<Note[]> {
     );
     return sorted.slice(0, Math.max(0, limit));
   }
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("notes")
-    .select("*")
-    .eq("published", true)
-    .order("date_created", { ascending: false })
-    .limit(Math.max(0, limit));
-  if (error || !data) return [];
-  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
-  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
-  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
-  return data
-    .map((row) => {
-      const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
-      const topic = bySlug.get(topicSlug);
-      if (!topic) return null;
-      return mapNoteRowToNote(row, topic.subjectId, topic.id);
-    })
-    .filter((n): n is Note => Boolean(n));
+  return readOptionalSupabaseRelation("notes", async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("notes")
+      .select("*")
+      .eq("published", true)
+      .order("date_created", { ascending: false })
+      .limit(Math.max(0, limit));
+    if (error) throw error;
+    const rows = data ?? [];
+    const topicSlugs = rows.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+    const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+    const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
+    return rows
+      .map((row) => {
+        const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
+        const topic = bySlug.get(topicSlug);
+        if (!topic) return null;
+        return mapNoteRowToNote(row, topic.subjectId, topic.id);
+      })
+      .filter((n): n is Note => Boolean(n));
+  }, []);
 }
 
 export async function listAllNotes(): Promise<Note[]> {
   if (!isSupabaseEnabled()) return getGlobalStore().notes;
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.from("notes").select("*").order("date_created", { ascending: false });
-  if (error || !data) return [];
-  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
-  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
-  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
-  return data
-    .map((row) => {
-      const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
-      const topic = bySlug.get(topicSlug);
-      if (!topic) return null;
-      return mapNoteRowToNote(row, topic.subjectId, topic.id);
-    })
-    .filter((n): n is Note => Boolean(n));
+  if (isOptionalSupabaseRelationMissing("notes")) return [];
+  return readOptionalSupabaseRelation("notes", async () => {
+    const { data, error } = await getSupabaseServerClient().from("notes").select("*").order("date_created", { ascending: false });
+    if (error) throw error;
+    const rows = data ?? [];
+    const topicSlugs = rows.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+    const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+    const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
+    return rows
+      .map((row) => {
+        const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
+        const topic = bySlug.get(topicSlug);
+        if (!topic) return null;
+        return mapNoteRowToNote(row, topic.subjectId, topic.id);
+      })
+      .filter((n): n is Note => Boolean(n));
+  }, []);
 }
 
 export async function listNotesByTopicAndLesson(topicSlug: string, lessonNumber: number): Promise<Note[]> {
+  if (isSupabaseEnabled() && isOptionalSupabaseRelationMissing("notes")) return [];
   const topic = isSupabaseEnabled() ? await getCurriculumTopicBySlug(topicSlug) : getTopicBySlug(topicSlug);
   if (!topic) return [];
   if (!isSupabaseEnabled()) {
@@ -1476,30 +1486,35 @@ export async function listNotesByTopicAndLesson(topicSlug: string, lessonNumber:
       (n) => n.topicId === topic.id && n.published && (n.lessonNumber ?? null) === lessonNumber
     );
   }
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("notes")
-    .select("*")
-    .eq("topic_slug", topic.slug)
-    .eq("lesson_number", lessonNumber)
-    .eq("published", true)
-    .order("date_created", { ascending: false });
-  if (error || !data) return [];
-  return data.map((row) => mapNoteRowToNote(row, topic.subjectId, topic.id));
+  return readOptionalSupabaseRelation("notes", async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("notes")
+      .select("*")
+      .eq("topic_slug", topic.slug)
+      .eq("lesson_number", lessonNumber)
+      .eq("published", true)
+      .order("date_created", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row) => mapNoteRowToNote(row, topic.subjectId, topic.id));
+  }, []);
 }
 
 export async function getNoteById(noteId: string): Promise<Note | undefined> {
   if (!isSupabaseEnabled()) {
     return getGlobalStore().notes.find((n) => n.id === noteId && n.published);
   }
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("notes")
-    .select("*")
-    .eq("id", noteId)
-    .eq("published", true)
-    .maybeSingle();
-  if (error || !data) return undefined;
+  if (isOptionalSupabaseRelationMissing("notes")) return undefined;
+  const data = await readOptionalSupabaseRelation("notes", async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("notes")
+      .select("*")
+      .eq("id", noteId)
+      .eq("published", true)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  }, null);
+  if (!data) return undefined;
   const topicSlug = String(data.topic_slug ?? data.topicSlug ?? "");
   const topic = await getCurriculumTopicBySlug(topicSlug);
   if (!topic) return undefined;
@@ -1560,34 +1575,38 @@ export async function createNote(input: {
 }
 
 export async function listQuestionsByTopicSlug(topicSlug: string): Promise<McqQuestion[]> {
+  if (isSupabaseEnabled() && isOptionalSupabaseRelationMissing("mcq_questions")) return [];
   const topic = isSupabaseEnabled() ? await getCurriculumTopicBySlug(topicSlug) : getTopicBySlug(topicSlug);
   if (!topic) return [];
   if (!isSupabaseEnabled()) return getGlobalStore().questions.filter((q) => q.topicId === topic.id);
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("mcq_questions")
-    .select("*")
-    .eq("topic_slug", topic.slug)
-    .order("date_created", { ascending: false });
-  if (error || !data) return [];
-  return data.map((row) => mapMcqRowToQuestion(row, topic.subjectId, topic.id));
+  return readOptionalSupabaseRelation("mcq_questions", async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("mcq_questions")
+      .select("*")
+      .eq("topic_slug", topic.slug)
+      .order("date_created", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row) => mapMcqRowToQuestion(row, topic.subjectId, topic.id));
+  }, []);
 }
 
 export async function listQuestionsByTopicAndLesson(topicSlug: string, lessonNumber: number): Promise<McqQuestion[]> {
+  if (isSupabaseEnabled() && isOptionalSupabaseRelationMissing("mcq_questions")) return [];
   const topic = isSupabaseEnabled() ? await getCurriculumTopicBySlug(topicSlug) : getTopicBySlug(topicSlug);
   if (!topic) return [];
   if (!isSupabaseEnabled()) {
     return getGlobalStore().questions.filter((q) => q.topicId === topic.id && (q.lessonNumber ?? null) === lessonNumber);
   }
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("mcq_questions")
-    .select("*")
-    .eq("topic_slug", topic.slug)
-    .eq("lesson_number", lessonNumber)
-    .order("date_created", { ascending: false });
-  if (error || !data) return [];
-  return data.map((row) => mapMcqRowToQuestion(row, topic.subjectId, topic.id));
+  return readOptionalSupabaseRelation("mcq_questions", async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("mcq_questions")
+      .select("*")
+      .eq("topic_slug", topic.slug)
+      .eq("lesson_number", lessonNumber)
+      .order("date_created", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row) => mapMcqRowToQuestion(row, topic.subjectId, topic.id));
+  }, []);
 }
 
 export async function listVideosByTopicAndLesson(topicSlug: string, lessonNumber: number): Promise<LessonVideo[]> {
@@ -1625,20 +1644,23 @@ export async function listVideosByTopicSlug(topicSlug: string): Promise<LessonVi
 
 export async function listAllQuestions(): Promise<McqQuestion[]> {
   if (!isSupabaseEnabled()) return getGlobalStore().questions;
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.from("mcq_questions").select("*").order("date_created", { ascending: false });
-  if (error || !data) return [];
-  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
-  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
-  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
-  return data
-    .map((row) => {
-      const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
-      const topic = bySlug.get(topicSlug);
-      if (!topic) return null;
-      return mapMcqRowToQuestion(row, topic.subjectId, topic.id);
-    })
-    .filter((q): q is McqQuestion => Boolean(q));
+  if (isOptionalSupabaseRelationMissing("mcq_questions")) return [];
+  return readOptionalSupabaseRelation("mcq_questions", async () => {
+    const { data, error } = await getSupabaseServerClient().from("mcq_questions").select("*").order("date_created", { ascending: false });
+    if (error) throw error;
+    const rows = data ?? [];
+    const topicSlugs = rows.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+    const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+    const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
+    return rows
+      .map((row) => {
+        const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
+        const topic = bySlug.get(topicSlug);
+        if (!topic) return null;
+        return mapMcqRowToQuestion(row, topic.subjectId, topic.id);
+      })
+      .filter((q): q is McqQuestion => Boolean(q));
+  }, []);
 }
 
 export async function createMcqQuestion(input: Omit<McqQuestion, "id" | "subjectId" | "topicId" | "authorId" | "dateCreated"> & {
@@ -1687,9 +1709,13 @@ export async function createMcqQuestion(input: Omit<McqQuestion, "id" | "subject
 
 export async function getQuestionById(questionId: string): Promise<McqQuestion | null> {
   if (isSupabaseEnabled()) {
-    const supabase = getSupabaseServerClient();
-    const { data, error } = await supabase.from("mcq_questions").select("*").eq("id", questionId).single();
-    if (error || !data) return null;
+    if (isOptionalSupabaseRelationMissing("mcq_questions")) return null;
+    const data = await readOptionalSupabaseRelation("mcq_questions", async () => {
+      const { data, error } = await getSupabaseServerClient().from("mcq_questions").select("*").eq("id", questionId).maybeSingle();
+      if (error) throw error;
+      return data;
+    }, null);
+    if (!data) return null;
     const topicSlug = String(pick(data as DbRow, ["topic_slug", "topicSlug"]) ?? "");
     const topic = await getCurriculumTopicBySlug(topicSlug);
     if (!topic) return null;
@@ -1745,31 +1771,40 @@ export async function getRandomQuestions(topicSlug: string, limit: number, lesso
 }
 
 export async function listEssaysByTopicSlug(topicSlug: string): Promise<EssayQuestion[]> {
+  if (isSupabaseEnabled() && isOptionalSupabaseRelationMissing("essay_questions")) return [];
   const topic = isSupabaseEnabled() ? await getCurriculumTopicBySlug(topicSlug) : getTopicBySlug(topicSlug);
   if (!topic) return [];
   if (!isSupabaseEnabled()) return getGlobalStore().essays.filter((e) => e.topicId === topic.id);
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.from("essay_questions").select("*").eq("topic_slug", topic.slug).order("date_created", { ascending: false });
-  if (error || !data) return [];
-  return data.map((row) => mapEssayRowToEssay(row, topic.subjectId, topic.id));
+  return readOptionalSupabaseRelation("essay_questions", async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("essay_questions")
+      .select("*")
+      .eq("topic_slug", topic.slug)
+      .order("date_created", { ascending: false });
+    if (error) throw error;
+    return (data ?? []).map((row) => mapEssayRowToEssay(row, topic.subjectId, topic.id));
+  }, []);
 }
 
 export async function listAllEssays(): Promise<EssayQuestion[]> {
   if (!isSupabaseEnabled()) return getGlobalStore().essays;
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.from("essay_questions").select("*").order("date_created", { ascending: false });
-  if (error || !data) return [];
-  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
-  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
-  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
-  return data
-    .map((row) => {
-      const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
-      const topic = bySlug.get(topicSlug);
-      if (!topic) return null;
-      return mapEssayRowToEssay(row, topic.subjectId, topic.id);
-    })
-    .filter((e): e is EssayQuestion => Boolean(e));
+  if (isOptionalSupabaseRelationMissing("essay_questions")) return [];
+  return readOptionalSupabaseRelation("essay_questions", async () => {
+    const { data, error } = await getSupabaseServerClient().from("essay_questions").select("*").order("date_created", { ascending: false });
+    if (error) throw error;
+    const rows = data ?? [];
+    const topicSlugs = rows.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+    const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+    const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
+    return rows
+      .map((row) => {
+        const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
+        const topic = bySlug.get(topicSlug);
+        if (!topic) return null;
+        return mapEssayRowToEssay(row, topic.subjectId, topic.id);
+      })
+      .filter((e): e is EssayQuestion => Boolean(e));
+  }, []);
 }
 
 export async function createEssayQuestion(input: {
@@ -1806,7 +1841,7 @@ export async function createEssayQuestion(input: {
 const TEMPLATE_SELECT = "id,title,description,subject_category,resource_type,lesson_number,file_url,preview_image_url,uploaded_by,date_uploaded,downloads";
 
 const cachedTemplateList = unstable_cache(
-  async () => {
+  async () => readOptionalSupabaseRelation("templates", async () => {
     const { data, error } = await getSupabaseServerClient()
       .from("templates")
       .select(TEMPLATE_SELECT)
@@ -1815,13 +1850,13 @@ const cachedTemplateList = unstable_cache(
       .limit(50);
     if (error) throw error;
     return (data ?? []).map((row) => mapTemplateRowToTemplate(row as DbRow));
-  },
+  }, []),
   ["browse-templates-v1"],
   { revalidate: 900, tags: ["templates"] },
 );
 
 const cachedTemplateById = unstable_cache(
-  async (templateId: string) => {
+  async (templateId: string) => readOptionalSupabaseRelation("templates", async () => {
     const { data, error } = await getSupabaseServerClient()
       .from("templates")
       .select(TEMPLATE_SELECT)
@@ -1830,7 +1865,7 @@ const cachedTemplateById = unstable_cache(
       .maybeSingle();
     if (error) throw error;
     return data ? mapTemplateRowToTemplate(data as DbRow) : null;
-  },
+  }, null),
   ["template-by-id-v1"],
   { revalidate: 900, tags: ["templates"] },
 );
@@ -1929,18 +1964,22 @@ export async function getTopicResources(topicSlug: string): Promise<TopicResourc
       }),
     };
   }
-  const [notes, questions, essays] = await Promise.all([
+  const [notes, questions, essays, templates] = await Promise.all([
     listNotesByTopicSlug(topic.slug),
     listQuestionsByTopicSlug(topic.slug),
     listEssaysByTopicSlug(topic.slug),
+    isOptionalSupabaseRelationMissing("templates")
+      ? Promise.resolve([])
+      : readOptionalSupabaseRelation("templates", async () => {
+          const { data, error } = await getSupabaseServerClient()
+            .from("templates")
+            .select("*")
+            .eq("topic_slug", topic.slug)
+            .order("date_uploaded", { ascending: false });
+          if (error) throw error;
+          return (data ?? []).map(mapTemplateRowToTemplate);
+        }, []),
   ]);
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("templates")
-    .select("*")
-    .eq("topic_slug", topic.slug)
-    .order("date_uploaded", { ascending: false });
-  const templates = error || !data ? [] : data.map(mapTemplateRowToTemplate);
   return { topic, subject, notes, questions, essays, templates };
 }
 

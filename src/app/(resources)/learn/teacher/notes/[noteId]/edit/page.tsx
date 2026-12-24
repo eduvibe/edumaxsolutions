@@ -1,7 +1,8 @@
+import type { Lesson, Topic } from "@/lib/platform/types";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { TeacherNoteEditClient } from "@/components/platform/TeacherNoteEditClient";
 
-import { listCurriculumLessons, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
+import { listCurriculumSubjects } from "@/lib/platform/store";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -16,8 +17,8 @@ export default async function EditNotePage({ params }: { params: Promise<{ noteI
 
   const { noteId } = await params;
   const subjects = await listCurriculumSubjects();
-  const topics = await listCurriculumTopics();
-  const lessons = await listCurriculumLessons();
+  const topics: Topic[] = [];
+  const lessons: Lesson[] = [];
 
   return (
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">

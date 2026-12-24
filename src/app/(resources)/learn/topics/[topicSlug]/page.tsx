@@ -129,12 +129,14 @@ export default async function TopicPage({ params }: PageProps) {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
-              <Link href={`/api/topics/${topic.slug}/download`}>
-                <Download className="mr-2 h-4 w-4" />
-                Download (.zip)
-              </Link>
-            </Button>
+            {hasTutorAccess(role) ? (
+              <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
+                <Link href={`/api/topics/${topic.slug}/download`}>
+                  <Download className="mr-2 h-4 w-4" />
+                  Download unit (.zip)
+                </Link>
+              </Button>
+            ) : null}
             <Button
               variant="secondary"
               className="rounded-md border-2 border-black bg-white text-black hover:bg-black/5 dark:border-white dark:bg-black dark:text-white dark:hover:bg-white/10"

@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
-import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
+import { revalidateTag } from "next/cache";
+import { listCurriculumLessonsByTopicSlug } from "@/lib/platform/store";
 
 const upsertSchema = z.object({
   lessons: z
@@ -26,17 +27,15 @@ export async function GET(req: Request, ctx: { params: Promise<{ topicSlug: stri
   }
 
   const { topicSlug } = await ctx.params;
-  const supabase = getSupabaseServerClient();
-  const { data: topic } = await supabase.from("curriculum_topics").select("id").eq("slug", topicSlug).maybeSingle();
-  if (!topic) return NextResponse.json({ lessons: [] }, { status: 200 });
-
-  const { data, error } = await supabase
-    .from("curriculum_lessons")
-    .select("id,topic_id,lesson_number,title,objective,metadata")
-    .eq("topic_id", topic.id)
-    .order("lesson_number", { ascending: true });
-  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons") }, { status: 400 });
-  return NextResponse.json({ lessons: data ?? [] }, { status: 200 });
+  try {
+    const lessons = await listCurriculumLessonsByTopicSlug(topicSlug);
+    return NextResponse.json({ lessons }, {
+      status: 200,
+      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
+    });
+  } catch (error) {
+    return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons") }, { status: 400 });
+  }
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ topicSlug: string }> }) {
@@ -69,6 +68,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ topicSlug: str
 
   const { error } = await supabase.from("curriculum_lessons").upsert(rows, { onConflict: "topic_id,lesson_number" });
   if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics.[topicSlug].lessons") }, { status: 400 });
+  revalidateTag("curriculum-lessons");
   return NextResponse.json({ ok: true }, { status: 200 });
 }
 

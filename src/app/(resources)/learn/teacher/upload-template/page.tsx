@@ -1,7 +1,8 @@
+import type { Topic } from "@/lib/platform/types";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { TeacherTemplateForm } from "@/components/platform/TeacherTemplateForm";
 
-import { listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
+import { listCurriculumSubjects } from "@/lib/platform/store";
 import { redirect } from "next/navigation";
 
 export const metadata = {
@@ -19,10 +20,10 @@ export default async function UploadTemplatePage({
 
   const sp = searchParams ? await searchParams : undefined;
   const subjects = await listCurriculumSubjects();
-  const topics = await listCurriculumTopics();
+  const topics: Topic[] = [];
   const type = sp?.type;
   const initialResourceType =
-    type === "worksheet" || type === "scheme" || type === "slides" ? type : undefined;
+    type === "worksheet" || type === "slides" ? type : undefined;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">

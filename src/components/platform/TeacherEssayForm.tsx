@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { essayCreateSchema } from "@/lib/schemas";
 import type { Lesson, Subject, Topic } from "@/lib/platform/types";
 import { useToast } from "@/hooks/use-toast";
+import { useCurriculumOptions } from "@/hooks/use-curriculum-options";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseAccessToken } from "@/lib/platform/supabaseBrowser";
@@ -18,8 +19,8 @@ type FormValues = z.infer<typeof essayCreateSchema>;
 
 export function TeacherEssayForm({
   subjects,
-  topics,
-  lessons,
+  topics: initialTopics,
+  lessons: initialLessons,
   initialValues,
 }: {
   subjects: Subject[];
@@ -45,6 +46,7 @@ export function TeacherEssayForm({
 
   const selectedSubjectSlug = form.watch("subjectSlug");
   const selectedTopicSlug = form.watch("topicSlug");
+  const { topics, lessons, lessonsLoading } = useCurriculumOptions(selectedSubjectSlug, selectedTopicSlug, initialTopics, initialLessons);
   const topicOptions = useMemo(() => {
     const subject = subjects.find((s) => s.slug === selectedSubjectSlug);
     if (!subject) return [];
@@ -63,12 +65,12 @@ export function TeacherEssayForm({
   }, [lessons, selectedTopic]);
 
   useEffect(() => {
-    if (!selectedTopicSlug) return;
+    if (!selectedTopicSlug || lessonsLoading) return;
     const current = form.getValues("lessonNumber");
     if (current === null) return;
     if (typeof current === "number" && lessonOptions.some((l) => l.number === current)) return;
     form.setValue("lessonNumber", null);
-  }, [form, lessonOptions, selectedTopicSlug]);
+  }, [form, lessonOptions, lessonsLoading, selectedTopicSlug]);
 
   function topicLabel(t: Topic) {
     const sec = (t.schoolSection ?? "").toUpperCase();

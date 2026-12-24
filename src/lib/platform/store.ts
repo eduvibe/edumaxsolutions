@@ -8,12 +8,14 @@ import type {
   SchemeClassLevel,
   SchemeOfWorkWeek,
   SchemeTerm,
+  SchemeWeekSummary,
   Subject,
   TeacherPublicProfile,
   Topic,
   TopicResources,
 } from "@/lib/platform/types";
 import { curriculumLessonsByTopicSlug } from "@/lib/platform/curriculum";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { parseSchemeSubtopics } from "@/lib/platform/scheme-of-work";
@@ -45,23 +47,6 @@ function isSupabaseEnabled() {
 }
 
 type DbRow = Record<string, unknown>;
-
-type CurriculumCache = {
-  loadedAt: number;
-  subjects: Subject[];
-  topics: Topic[];
-  lessons: Lesson[];
-};
-
-function getCurriculumCache(): CurriculumCache | null {
-  const g = globalThis as unknown as { __edumax_curriculum_cache?: CurriculumCache };
-  return g.__edumax_curriculum_cache ?? null;
-}
-
-function setCurriculumCache(cache: CurriculumCache) {
-  const g = globalThis as unknown as { __edumax_curriculum_cache?: CurriculumCache };
-  g.__edumax_curriculum_cache = cache;
-}
 
 function mapCurriculumSubjectRow(row: DbRow): Subject {
   return {
@@ -113,109 +98,209 @@ function mapCurriculumLessonRow(row: DbRow): Lesson {
   };
 }
 
-async function loadAllCurriculumPages<T>(loadPage: (from: number, to: number) => Promise<T[]>): Promise<T[]> {
-  const pageSize = 500;
-  const rows: T[] = [];
+const cachedCurriculumSubjects = unstable_cache(
+  async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_subjects")
+      .select("id,name,slug,key_stages,is_new")
+      .order("slug", { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((row) => {
+      const subject = mapCurriculumSubjectRow(row as DbRow);
+      subject.keyStages = (subject.keyStages ?? []).map(normalizedSectionTag);
+      return subject;
+    });
+  },
+  ["curriculum-subjects-v1"],
+  { revalidate: 86_400, tags: ["curriculum-subjects"] },
+);
 
-  for (let from = 0; ; from += pageSize) {
-    const page = await loadPage(from, from + pageSize - 1);
-    rows.push(...page);
-    if (page.length < pageSize) break;
-  }
+const cachedCurriculumTopics = unstable_cache(
+  async (subjectId: string | null, section: string | null, yearGroup: string | null) => {
+    let query = getSupabaseServerClient()
+      .from("curriculum_topics")
+      .select("id,subject_id,name,slug,year_group,year_order,thread,school_section,lesson_count")
+      .order("year_order", { ascending: true })
+      .order("name", { ascending: true });
+    if (subjectId) query = query.eq("subject_id", subjectId);
+    if (section) query = query.eq("school_section", section);
+    if (yearGroup) query = query.eq("year_group", yearGroup);
+    const { data, error } = await query.limit(500);
+    if (error) throw error;
+    return (data ?? []).map((row) => mapCurriculumTopicRow(row as DbRow));
+  },
+  ["curriculum-topics-scoped-v1"],
+  { revalidate: 86_400, tags: ["curriculum-topics"] },
+);
 
-  return rows;
-}
+const cachedCurriculumTopicBySlug = unstable_cache(
+  async (slug: string) => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_topics")
+      .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? mapCurriculumTopicRow(data as DbRow) : null;
+  },
+  ["curriculum-topic-by-slug-v1"],
+  { revalidate: 86_400, tags: ["curriculum-topics"] },
+);
 
-async function loadCurriculumFromDb(): Promise<{ subjects: Subject[]; topics: Topic[]; lessons: Lesson[] }> {
-  const supabase = getSupabaseServerClient();
-  const [subjectRows, topicRows, lessonRows] = await Promise.all([
-    loadAllCurriculumPages(async (from, to) => {
-      const { data, error } = await supabase
-        .from("curriculum_subjects")
-        .select("id,name,slug,key_stages,is_new")
-        .order("slug", { ascending: true })
-        .range(from, to);
-      if (error) throw error;
-      return data ?? [];
-    }),
-    loadAllCurriculumPages(async (from, to) => {
-      const { data, error } = await supabase
-        .from("curriculum_topics")
-        .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
-        .order("slug", { ascending: true })
-        .range(from, to);
-      if (error) throw error;
-      return data ?? [];
-    }),
-    loadAllCurriculumPages(async (from, to) => {
-      const { data, error } = await supabase
-        .from("curriculum_lessons")
-        .select("id,topic_id,lesson_number,title,objective,metadata")
-        .order("topic_id", { ascending: true })
-        .order("lesson_number", { ascending: true })
-        .range(from, to);
-      if (error) throw error;
-      return data ?? [];
-    }),
-  ]);
+const cachedCurriculumLessons = unstable_cache(
+  async (topicId: string) => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_lessons")
+      .select("id,topic_id,lesson_number,title")
+      .eq("topic_id", topicId)
+      .order("lesson_number", { ascending: true })
+      .limit(100);
+    if (error) throw error;
+    return (data ?? []).map((row) => mapCurriculumLessonRow(row as DbRow));
+  },
+  ["curriculum-lessons-by-topic-v1"],
+  { revalidate: 86_400, tags: ["curriculum-lessons"] },
+);
 
-  const subjects = subjectRows.map(mapCurriculumSubjectRow);
-  for (const subject of subjects) subject.keyStages = (subject.keyStages ?? []).map(normalizedSectionTag);
-  const topics = topicRows.map(mapCurriculumTopicRow);
-  const lessons = lessonRows.map(mapCurriculumLessonRow);
-  return { subjects, topics, lessons };
-}
+const cachedCurriculumLessonDetail = unstable_cache(
+  async (topicId: string, lessonNumber: number) => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_lessons")
+      .select("id,topic_id,lesson_number,title,objective,metadata")
+      .eq("topic_id", topicId)
+      .eq("lesson_number", lessonNumber)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? mapCurriculumLessonRow(data as DbRow) : null;
+  },
+  ["curriculum-lesson-detail-v1"],
+  { revalidate: 86_400, tags: ["curriculum-lessons"] },
+);
 
-async function getCurriculum() {
+
+const cachedCurriculumTopicsBySlugs = unstable_cache(
+  async (slugs: string[]) => {
+    const uniqueSlugs = Array.from(new Set(slugs)).slice(0, 500);
+    if (!uniqueSlugs.length) return [];
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_topics")
+      .select("id,subject_id,name,slug,year_group,year_order,thread,school_section,lesson_count")
+      .in("slug", uniqueSlugs);
+    if (error) throw error;
+    return (data ?? []).map((row) => mapCurriculumTopicRow(row as DbRow));
+  },
+  ["curriculum-topics-by-slugs-v1"],
+  { revalidate: 86_400, tags: ["curriculum-topics"] },
+);
+
+async function listCurriculumTopicsBySlugs(slugs: string[]): Promise<Topic[]> {
   if (!isSupabaseEnabled()) {
-    const store = getGlobalStore();
-    return { subjects: store.subjects, topics: store.topics, lessons: store.lessons };
+    const wanted = new Set(slugs);
+    return getGlobalStore().topics.filter((topic) => wanted.has(topic.slug));
   }
-
-  const cached = getCurriculumCache();
-  const ttlMs = 30_000;
-  if (cached && Date.now() - cached.loadedAt < ttlMs) {
-    return { subjects: cached.subjects, topics: cached.topics, lessons: cached.lessons };
-  }
-
-  const loaded = await loadCurriculumFromDb();
-  setCurriculumCache({ loadedAt: Date.now(), ...loaded });
-  return loaded;
+  return cachedCurriculumTopicsBySlugs(slugs);
 }
+
+const cachedCurriculumTopicSearch = unstable_cache(
+  async (search: string) => {
+    const term = search.replace(/[\\%_,()]/g, " ").trim();
+    if (!term) return [];
+    const supabase = getSupabaseServerClient();
+    const selection = "id,subject_id,name,slug,year_group,year_order,thread,school_section,lesson_count";
+    const [byName, bySlug] = await Promise.all([
+      supabase.from("curriculum_topics").select(selection).ilike("name", `%${term}%`).order("name", { ascending: true }).limit(20),
+      supabase.from("curriculum_topics").select(selection).ilike("slug", `%${term.toLowerCase().replace(/\\s+/g, "-")}%`).order("slug", { ascending: true }).limit(20),
+    ]);
+    if (byName.error) throw byName.error;
+    if (bySlug.error) throw bySlug.error;
+    const rows = new Map<string, DbRow>();
+    for (const row of [...(byName.data ?? []), ...(bySlug.data ?? [])]) rows.set(String(row.id), row as DbRow);
+    return Array.from(rows.values()).slice(0, 20).map(mapCurriculumTopicRow);
+  },
+  ["curriculum-topic-search-v1"],
+  { revalidate: 300, tags: ["curriculum-topics"] },
+);
 
 export async function listCurriculumSubjects(): Promise<Subject[]> {
-  return (await getCurriculum()).subjects;
+  if (!isSupabaseEnabled()) return getGlobalStore().subjects;
+  return cachedCurriculumSubjects();
 }
 
-export async function listCurriculumTopics(): Promise<Topic[]> {
-  return (await getCurriculum()).topics;
-}
-
-export async function listCurriculumLessons(): Promise<Lesson[]> {
-  return (await getCurriculum()).lessons;
-}
-
-export async function listSchemeOfWorkWeeksByClass(classLevel: SchemeClassLevel): Promise<SchemeOfWorkWeek[]> {
-  if (!isSupabaseEnabled()) return [];
-
-  const supabase = getSupabaseServerClient();
-  const rows = await loadAllCurriculumPages(async (from, to) => {
-    const { data, error } = await supabase
-      .from("curriculum_scheme_weeks")
-      .select("id,class_level,level_name,school_section,class_order,term,term_order,subject_name,subject_slug,sequence_no,source_week_label,week_number,topic,content,source_page,subject_header_page,term_start_page,details")
-      .eq("class_level", classLevel)
-      .order("term_order", { ascending: true })
-      .order("subject_name", { ascending: true })
-      .order("sequence_no", { ascending: true })
-      .range(from, to);
+const cachedCurriculumTopicCount = unstable_cache(
+  async (subjectId: string) => {
+    const { count, error } = await getSupabaseServerClient()
+      .from("curriculum_topics")
+      .select("id", { count: "exact", head: true })
+      .eq("subject_id", subjectId);
     if (error) throw error;
-    return data ?? [];
-  });
+    return count ?? 0;
+  },
+  ["curriculum-topic-count-v1"],
+  { revalidate: 86_400, tags: ["curriculum-topics"] },
+);
 
-  return rows.map((row) => {
-    const details = (row.details as Record<string, unknown> | null) ?? {};
-    const content = String(row.content ?? "");
-    return {
+export async function getCurriculumTopicCountBySubjectSlug(subjectSlug: string): Promise<number> {
+  const aliases: Record<string, string> = { "social-citizenship-studies": "social-and-citizenship-studies" };
+  const canonicalSlug = aliases[subjectSlug] ?? subjectSlug;
+  if (!isSupabaseEnabled()) {
+    const subjectIds = new Set(getGlobalStore().subjects.filter((subject) => (aliases[subject.slug] ?? subject.slug) === canonicalSlug).map((subject) => subject.id));
+    return getGlobalStore().topics.filter((topic) => subjectIds.has(topic.subjectId)).length;
+  }
+  const subjectId = (await listCurriculumSubjects()).find((subject) => subject.slug === canonicalSlug)?.id;
+  return subjectId ? cachedCurriculumTopicCount(subjectId) : 0;
+}
+
+export async function listCurriculumTopics(filter?: {
+  subjectSlug?: string;
+  schoolSection?: "primary" | "jss" | "sss";
+  yearGroup?: string;
+}): Promise<Topic[]> {
+  if (!isSupabaseEnabled()) {
+    let topics = getGlobalStore().topics;
+    if (filter?.subjectSlug) {
+      const subject = getGlobalStore().subjects.find((item) => item.slug === filter.subjectSlug);
+      topics = topics.filter((topic) => topic.subjectId === subject?.id);
+    }
+    if (filter?.schoolSection) topics = topics.filter((topic) => topic.schoolSection === filter.schoolSection);
+    if (filter?.yearGroup) topics = topics.filter((topic) => topic.yearGroup === filter.yearGroup);
+    return topics;
+  }
+  // An unfiltered topic read caused large paginated egress bursts.
+  if (!filter?.subjectSlug && !filter?.schoolSection && !filter?.yearGroup) return [];
+  const subject = filter?.subjectSlug
+    ? (await listCurriculumSubjects()).find((item) => item.slug === filter.subjectSlug)
+    : undefined;
+  if (filter?.subjectSlug && !subject) return [];
+  return cachedCurriculumTopics(subject?.id ?? null, filter?.schoolSection ?? null, filter?.yearGroup ?? null);
+}
+
+export async function searchCurriculumTopics(query: string): Promise<Topic[]> {
+  const term = query.trim().slice(0, 80);
+  if (!term) return [];
+  if (!isSupabaseEnabled()) {
+    const lower = term.toLowerCase();
+    return getGlobalStore().topics.filter((topic) => topic.name.toLowerCase().includes(lower) || topic.slug.toLowerCase().includes(lower)).slice(0, 20);
+  }
+  return cachedCurriculumTopicSearch(term);
+}
+
+export async function listCurriculumLessons(filter?: { topicSlug?: string }): Promise<Lesson[]> {
+  if (!isSupabaseEnabled()) {
+    const lessons = getGlobalStore().lessons;
+    if (!filter?.topicSlug) return lessons;
+    const topic = getGlobalStore().topics.find((item) => item.slug === filter.topicSlug);
+    return lessons.filter((lesson) => lesson.topicId === topic?.id);
+  }
+  if (!filter?.topicSlug) return [];
+  return listCurriculumLessonsByTopicSlug(filter.topicSlug);
+}
+
+const SCHEME_WEEK_PAGE_SIZE = 10;
+
+function mapSchemeWeekRow(row: DbRow): SchemeOfWorkWeek {
+  const details = (row.details as Record<string, unknown> | null) ?? {};
+  const content = String(row.content ?? "");
+  return {
     id: String(row.id),
     classLevel: row.class_level as SchemeClassLevel,
     levelName: String(row.level_name ?? ""),
@@ -235,52 +320,154 @@ export async function listSchemeOfWorkWeeksByClass(classLevel: SchemeClassLevel)
     subjectHeaderPage: typeof row.subject_header_page === "number" ? row.subject_header_page : null,
     termStartPage: typeof row.term_start_page === "number" ? row.term_start_page : null,
     details,
-    };
-  });
+  };
 }
 
-export async function listSchemeOfWorkWeeks(classLevel: SchemeClassLevel, term: SchemeTerm): Promise<SchemeOfWorkWeek[]> {
-  return (await listSchemeOfWorkWeeksByClass(classLevel)).filter((week) => week.term === term);
+const cachedOfficialTopicNote = unstable_cache(
+  async (topicSlug: string, lessonNumber: number) => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("topic_notes")
+      .select("content")
+      .eq("topic_slug", topicSlug)
+      .eq("lesson_number", lessonNumber)
+      .maybeSingle();
+    if (error) {
+      if (error.code === "PGRST205" || error.code === "42P01") return null;
+      throw error;
+    }
+    return typeof data?.content === "string" && data.content.trim() ? data.content : null;
+  },
+  ["official-topic-note-v1"],
+  { revalidate: 3_600, tags: ["topic-notes"] },
+);
+
+export async function getOfficialTopicNoteContent(topicSlug: string, lessonNumber: number): Promise<string | null> {
+  if (!isSupabaseEnabled()) return null;
+  return cachedOfficialTopicNote(topicSlug, lessonNumber);
+}
+
+const cachedSchemeWeekPage = unstable_cache(
+  async (classLevel: SchemeClassLevel, term: SchemeTerm, subjectSlug: string, page: number) => {
+    const from = page * SCHEME_WEEK_PAGE_SIZE;
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_scheme_weeks")
+      .select("id,class_level,level_name,school_section,class_order,term,term_order,subject_name,subject_slug,sequence_no,source_week_label,week_number,topic,source_page")
+      .eq("class_level", classLevel)
+      .eq("term", term)
+      .eq("subject_slug", subjectSlug)
+      .order("sequence_no", { ascending: true })
+      .range(from, from + SCHEME_WEEK_PAGE_SIZE - 1);
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      id: String(row.id),
+      classLevel: row.class_level as SchemeClassLevel,
+      levelName: String(row.level_name ?? ""),
+      schoolSection: row.school_section as "jss" | "sss",
+      classOrder: Number(row.class_order ?? 0),
+      term: row.term as SchemeTerm,
+      termOrder: Number(row.term_order ?? 0),
+      subjectName: String(row.subject_name ?? ""),
+      subjectSlug: String(row.subject_slug ?? ""),
+      sequenceNumber: Number(row.sequence_no ?? 0),
+      sourceWeekLabel: String(row.source_week_label ?? ""),
+      weekNumber: typeof row.week_number === "number" ? row.week_number : null,
+      topic: String(row.topic ?? ""),
+      sourcePage: typeof row.source_page === "number" ? row.source_page : null,
+    } satisfies SchemeWeekSummary));
+  },
+  ["scheme-week-page-v1"],
+  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+);
+
+const cachedSchemeWeekCount = unstable_cache(
+  async (classLevel: SchemeClassLevel, term: SchemeTerm, subjectSlug: string) => {
+    const { count, error } = await getSupabaseServerClient()
+      .from("curriculum_scheme_weeks")
+      .select("id", { count: "exact", head: true })
+      .eq("class_level", classLevel)
+      .eq("term", term)
+      .eq("subject_slug", subjectSlug);
+    if (error) throw error;
+    return count ?? 0;
+  },
+  ["scheme-week-count-v1"],
+  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+);
+
+const cachedSchemeWeekDetailById = unstable_cache(
+  async (weekId: string) => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_scheme_weeks")
+      .select("id,class_level,level_name,school_section,class_order,term,term_order,subject_name,subject_slug,sequence_no,source_week_label,week_number,topic,content,source_page,subject_header_page,term_start_page,details")
+      .eq("id", weekId)
+      .maybeSingle();
+    if (error) throw error;
+    return data ? mapSchemeWeekRow(data as DbRow) : null;
+  },
+  ["scheme-week-details-v1"],
+  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+);
+
+export async function listSchemeOfWorkWeekPage(
+  classLevel: SchemeClassLevel,
+  term: SchemeTerm,
+  subjectSlug: string,
+  requestedPage = 0,
+): Promise<{ weeks: SchemeWeekSummary[]; total: number }> {
+  if (!isSupabaseEnabled()) return { weeks: [], total: 0 };
+  const requested = Number.isSafeInteger(requestedPage) ? Math.min(Math.max(requestedPage, 0), 100_000) : 0;
+  const total = await cachedSchemeWeekCount(classLevel, term, subjectSlug);
+  const lastPage = Math.max(0, Math.ceil(total / SCHEME_WEEK_PAGE_SIZE) - 1);
+  const page = Math.min(requested, lastPage);
+  const weeks = await cachedSchemeWeekPage(classLevel, term, subjectSlug, page);
+  return { weeks, total };
+}
+
+export async function getSchemeWeekDetailsById(weekId: string): Promise<SchemeOfWorkWeek | null> {
+  if (!isSupabaseEnabled()) return null;
+  return cachedSchemeWeekDetailById(weekId);
 }
 
 export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<Subject | undefined> {
-  return (await getCurriculum()).subjects.find((s) => s.slug === subjectSlug);
+  return (await listCurriculumSubjects()).find((subject) => subject.slug === subjectSlug);
 }
 
 export async function getCurriculumTopicBySlug(topicSlug: string): Promise<Topic | undefined> {
-  return (await getCurriculum()).topics.find((t) => t.slug === topicSlug);
+  if (!isSupabaseEnabled()) return getGlobalStore().topics.find((topic) => topic.slug === topicSlug);
+  return (await cachedCurriculumTopicBySlug(topicSlug)) ?? undefined;
 }
 
 export async function listCurriculumTopicsBySubjectSlug(subjectSlug: string): Promise<Topic[]> {
-  const aliases: Record<string, string> = {
-    "social-citizenship-studies": "social-and-citizenship-studies",
-  };
-  const canonicalSlug = aliases[subjectSlug] ?? subjectSlug;
-  const curriculum = await getCurriculum();
-  const subjectIds = new Set(
-    curriculum.subjects
-      .filter((subject) => (aliases[subject.slug] ?? subject.slug) === canonicalSlug)
-      .map((subject) => subject.id)
-  );
-  return curriculum.topics.filter((topic) => subjectIds.has(topic.subjectId));
+  const aliases: Record<string, string> = { "social-citizenship-studies": "social-and-citizenship-studies" };
+  return listCurriculumTopics({ subjectSlug: aliases[subjectSlug] ?? subjectSlug });
 }
 
 export async function listCurriculumTopicsBySubjectAndSection(subjectSlug: string, section: "primary" | "jss" | "sss"): Promise<Topic[]> {
-  return (await listCurriculumTopicsBySubjectSlug(subjectSlug)).filter((t) => (t.schoolSection ?? null) === section);
+  const aliases: Record<string, string> = { "social-citizenship-studies": "social-and-citizenship-studies" };
+  const canonicalSlug = aliases[subjectSlug] ?? subjectSlug;
+  if (!isSupabaseEnabled()) return listCurriculumTopics({ subjectSlug: canonicalSlug, schoolSection: section });
+  const subjectId = (await listCurriculumSubjects()).find((subject) => subject.slug === canonicalSlug)?.id;
+  if (!subjectId) return [];
+  return cachedCurriculumTopics(subjectId, section, null);
 }
 
 export async function listCurriculumLessonsByTopicSlug(topicSlug: string): Promise<Lesson[]> {
+  if (!isSupabaseEnabled()) return listCurriculumLessons({ topicSlug });
   const topic = await getCurriculumTopicBySlug(topicSlug);
-  if (!topic) return [];
-  const lessons = (await getCurriculum()).lessons.filter((l) => l.topicId === topic.id);
-  return [...lessons].sort((a, b) => a.lessonNumber - b.lessonNumber);
+  return topic ? cachedCurriculumLessons(topic.id) : [];
+}
+
+export async function getCurriculumLessonByTopicAndNumber(topicSlug: string, lessonNumber: number): Promise<Lesson | undefined> {
+  if (!isSupabaseEnabled()) {
+    return (await listCurriculumLessons({ topicSlug })).find((lesson) => lesson.lessonNumber === lessonNumber);
+  }
+  const topic = await getCurriculumTopicBySlug(topicSlug);
+  return topic ? (await cachedCurriculumLessonDetail(topic.id, lessonNumber)) ?? undefined : undefined;
 }
 
 export async function getCurriculumSubjectStatsBySlugAndSection(subjectSlug: string, section: "primary" | "jss" | "sss"): Promise<{ units: number; lessons: number }> {
   const topics = await listCurriculumTopicsBySubjectAndSection(subjectSlug, section);
-  const topicIds = new Set(topics.map((t) => t.id));
-  const lessons = (await getCurriculum()).lessons.filter((l) => topicIds.has(l.topicId)).length;
-  return { units: topics.length, lessons };
+  return { units: topics.length, lessons: topics.reduce((sum, topic) => sum + (topic.lessonCount ?? 0), 0) };
 }
 
 function pick(row: DbRow, keys: string[]) {
@@ -1147,8 +1334,9 @@ export async function listRecentNotes(limit: number): Promise<Note[]> {
     .order("date_created", { ascending: false })
     .limit(Math.max(0, limit));
   if (error || !data) return [];
-  const topics = await listCurriculumTopics();
-  const bySlug = new Map(topics.map((t) => [t.slug, t]));
+  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
   return data
     .map((row) => {
       const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
@@ -1164,8 +1352,9 @@ export async function listAllNotes(): Promise<Note[]> {
   const supabase = getSupabaseServerClient();
   const { data, error } = await supabase.from("notes").select("*").order("date_created", { ascending: false });
   if (error || !data) return [];
-  const topics = await listCurriculumTopics();
-  const bySlug = new Map(topics.map((t) => [t.slug, t]));
+  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
   return data
     .map((row) => {
       const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
@@ -1336,8 +1525,9 @@ export async function listAllQuestions(): Promise<McqQuestion[]> {
   const supabase = getSupabaseServerClient();
   const { data, error } = await supabase.from("mcq_questions").select("*").order("date_created", { ascending: false });
   if (error || !data) return [];
-  const topics = await listCurriculumTopics();
-  const bySlug = new Map(topics.map((t) => [t.slug, t]));
+  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
   return data
     .map((row) => {
       const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
@@ -1466,8 +1656,9 @@ export async function listAllEssays(): Promise<EssayQuestion[]> {
   const supabase = getSupabaseServerClient();
   const { data, error } = await supabase.from("essay_questions").select("*").order("date_created", { ascending: false });
   if (error || !data) return [];
-  const topics = await listCurriculumTopics();
-  const bySlug = new Map(topics.map((t) => [t.slug, t]));
+  const topicSlugs = data.map((row) => String(row.topic_slug ?? row.topicSlug ?? ""));
+  const topics = await listCurriculumTopicsBySlugs(topicSlugs);
+  const bySlug = new Map(topics.map((topic) => [topic.slug, topic]));
   return data
     .map((row) => {
       const topicSlug = String(row.topic_slug ?? row.topicSlug ?? "");
@@ -1509,20 +1700,54 @@ export async function createEssayQuestion(input: {
   return essay;
 }
 
+const TEMPLATE_SELECT = "id,title,description,subject_category,resource_type,lesson_number,file_url,preview_image_url,uploaded_by,date_uploaded,downloads";
+
+const cachedTemplateList = unstable_cache(
+  async () => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("templates")
+      .select(TEMPLATE_SELECT)
+      .neq("resource_type", "scheme")
+      .order("date_uploaded", { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    return (data ?? []).map((row) => mapTemplateRowToTemplate(row as DbRow));
+  },
+  ["browse-templates-v1"],
+  { revalidate: 900, tags: ["templates"] },
+);
+
+const cachedTemplateById = unstable_cache(
+  async (templateId: string) => {
+    const { data, error } = await getSupabaseServerClient()
+      .from("templates")
+      .select(TEMPLATE_SELECT)
+      .eq("id", templateId)
+      .neq("resource_type", "scheme")
+      .maybeSingle();
+    if (error) throw error;
+    return data ? mapTemplateRowToTemplate(data as DbRow) : null;
+  },
+  ["template-by-id-v1"],
+  { revalidate: 900, tags: ["templates"] },
+);
+
 export async function listTemplates(): Promise<PresentationTemplate[]> {
-  if (!isSupabaseEnabled()) return getGlobalStore().templates;
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.from("templates").select("*").order("date_uploaded", { ascending: false });
-  if (error || !data) return [];
-  return data.map(mapTemplateRowToTemplate);
+  if (!isSupabaseEnabled()) return getGlobalStore().templates.filter((template) => template.resourceType !== "scheme").slice(0, 50);
+  try {
+    return await cachedTemplateList();
+  } catch {
+    return [];
+  }
 }
 
 export async function getTemplateById(templateId: string): Promise<PresentationTemplate | undefined> {
-  if (!isSupabaseEnabled()) return getGlobalStore().templates.find((t) => t.id === templateId);
-  const supabase = getSupabaseServerClient();
-  const { data, error } = await supabase.from("templates").select("*").eq("id", templateId).maybeSingle();
-  if (error || !data) return undefined;
-  return mapTemplateRowToTemplate(data);
+  if (!isSupabaseEnabled()) return getGlobalStore().templates.find((template) => template.id === templateId && template.resourceType !== "scheme");
+  try {
+    return (await cachedTemplateById(templateId)) ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function incrementTemplateDownloads(templateId: string): Promise<PresentationTemplate | undefined> {
@@ -1537,6 +1762,7 @@ export async function incrementTemplateDownloads(templateId: string): Promise<Pr
   const supabase = getSupabaseServerClient();
   const { error } = await supabase.rpc("increment_template_downloads", { template_id: templateId });
   if (error) return undefined;
+  revalidateTag("templates");
   return await getTemplateById(templateId);
 }
 

@@ -1,5 +1,6 @@
+import type { Lesson, Topic } from "@/lib/platform/types";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
-import { listCurriculumLessons, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
+import { listCurriculumSubjects } from "@/lib/platform/store";
 import { redirect } from "next/navigation";
 import { TeacherTopicNotePicker } from "@/components/platform/TeacherTopicNotePicker";
 
@@ -13,8 +14,8 @@ export default async function TeacherTopicNotesPage() {
   }
 
   const subjects = await listCurriculumSubjects();
-  const topics = await listCurriculumTopics();
-  const lessons = await listCurriculumLessons();
+  const topics: Topic[] = [];
+  const lessons: Lesson[] = [];
 
   return (
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">

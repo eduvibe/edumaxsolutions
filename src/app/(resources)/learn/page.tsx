@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  listCurriculumTopics,
+  searchCurriculumTopics,
   listRecentNotes,
   listCurriculumSubjects,
-  listCurriculumTopicsBySubjectSlug,
+  getCurriculumTopicCountBySubjectSlug,
 } from "@/lib/platform/store";
 import Link from "next/link";
 
@@ -22,14 +22,14 @@ export default async function LearnPage({ searchParams }: PageProps) {
   const q = sp?.q?.trim() ?? "";
   const qLower = q.toLowerCase();
 
-  const topicCountEntries = await Promise.all(subjects.map(async (s) => [s.slug, (await listCurriculumTopicsBySubjectSlug(s.slug)).length]));
+  const topicCountEntries = await Promise.all(subjects.map(async (subject) => [subject.slug, await getCurriculumTopicCountBySubjectSlug(subject.slug)]));
   const topicCounts = Object.fromEntries(topicCountEntries);
 
   const matchingSubjects = q
     ? subjects.filter((s) => s.name.toLowerCase().includes(qLower) || s.slug.toLowerCase().includes(qLower))
     : [];
   const matchingTopics = q
-    ? (await listCurriculumTopics()).filter((t) => t.name.toLowerCase().includes(qLower) || t.slug.toLowerCase().includes(qLower))
+    ? await searchCurriculumTopics(q)
     : [];
   const recent = q ? await listRecentNotes(50) : [];
   const matchingNotes = q

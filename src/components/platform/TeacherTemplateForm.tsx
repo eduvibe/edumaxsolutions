@@ -15,12 +15,13 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { getSupabaseAccessToken } from "@/lib/platform/supabaseBrowser";
+import { useCurriculumOptions } from "@/hooks/use-curriculum-options";
 
 type FormValues = z.infer<typeof templateUploadSchema>;
 
 export function TeacherTemplateForm({
   subjects,
-  topics,
+  topics: initialTopics,
   initialResourceType,
 }: {
   subjects: Subject[];
@@ -48,6 +49,10 @@ export function TeacherTemplateForm({
       previewImageUrl: "",
     },
   });
+
+  const selectedSubjectSlug = form.watch("subjectSlug") ?? "";
+  const selectedTopicSlug = form.watch("topicSlug") ?? "";
+  const { topics } = useCurriculumOptions(selectedSubjectSlug, selectedTopicSlug, initialTopics, []);
 
   async function onSubmit(values: FormValues) {
     setSubmitting(true);
@@ -210,7 +215,6 @@ export function TeacherTemplateForm({
                   <SelectContent>
                     <SelectItem value="slides">Lesson slides</SelectItem>
                     <SelectItem value="worksheet">Worksheet</SelectItem>
-                    <SelectItem value="scheme">Scheme</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />

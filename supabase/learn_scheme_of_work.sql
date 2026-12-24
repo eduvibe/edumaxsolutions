@@ -30,6 +30,9 @@ create table if not exists public.curriculum_scheme_weeks (
 create index if not exists curriculum_scheme_weeks_class_term_subject_idx
   on public.curriculum_scheme_weeks (class_level, term, subject_name, sequence_no);
 
+create index if not exists curriculum_scheme_weeks_scoped_page_idx
+  on public.curriculum_scheme_weeks (class_level, term, subject_slug, sequence_no);
+
 alter table public.curriculum_scheme_weeks enable row level security;
 drop policy if exists curriculum_scheme_weeks_public_read on public.curriculum_scheme_weeks;
 create policy curriculum_scheme_weeks_public_read

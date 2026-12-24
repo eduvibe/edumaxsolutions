@@ -6,6 +6,7 @@ import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
 import { rejectProductionDemoWrite } from "@/app/api/_lib/demoWrites";
 import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
+import { revalidateTag } from "next/cache";
 
 export async function POST(req: Request) {
   try {
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
         .select("id")
         .single();
       if (error) return NextResponse.json({ error: publicServiceError(error, "templates.upload") }, { status: 400 });
+      revalidateTag("templates");
       return NextResponse.json({ template: { id: data.id } }, { status: 201 });
     }
 

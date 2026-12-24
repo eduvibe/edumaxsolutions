@@ -1,7 +1,8 @@
+import type { Lesson, Topic } from "@/lib/platform/types";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { TeacherEssayForm } from "@/components/platform/TeacherEssayForm";
 
-import { listCurriculumLessons, listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
+import { getCurriculumTopicBySlug, listCurriculumSubjects } from "@/lib/platform/store";
 import { redirect } from "next/navigation";
 
 export const metadata = {
@@ -19,23 +20,18 @@ export default async function CreateEssayPage({
 
   const sp = searchParams ? await searchParams : undefined;
   const subjects = await listCurriculumSubjects();
-  const topics = await listCurriculumTopics();
-  const lessons = await listCurriculumLessons();
+  const topics: Topic[] = [];
+  const lessons: Lesson[] = [];
   const subjectSlug = sp?.subjectSlug && subjects.some((s) => s.slug === sp.subjectSlug) ? sp.subjectSlug : undefined;
-  const topicSlug = sp?.topicSlug && topics.some((t) => t.slug === sp.topicSlug) ? sp.topicSlug : undefined;
-  const derivedSubjectSlug = topicSlug
-    ? (() => {
-        const t = topics.find((x) => x.slug === topicSlug);
-        if (!t) return undefined;
-        const s = subjects.find((x) => x.id === t.subjectId);
-        return s?.slug;
-      })()
-    : undefined;
+  const requestedTopicSlug = sp?.topicSlug && /^[a-z0-9-]{2,120}$/i.test(sp.topicSlug) ? sp.topicSlug : undefined;
+  const topic = requestedTopicSlug ? await getCurriculumTopicBySlug(requestedTopicSlug) : undefined;
+  const topicSlug = topic?.slug;
+  const derivedSubjectSlug = topic ? subjects.find((subject) => subject.id === topic.subjectId)?.slug : undefined;
   const lessonNumberParsed = sp?.lessonNumber ? Number.parseInt(sp.lessonNumber, 10) : NaN;
   const lessonNumber = Number.isFinite(lessonNumberParsed) && lessonNumberParsed > 0 ? lessonNumberParsed : undefined;
   const initialValues =
     subjectSlug || topicSlug || lessonNumber
-      ? { subjectSlug: subjectSlug ?? derivedSubjectSlug ?? subjects[0]?.slug ?? "", topicSlug: topicSlug ?? "", lessonNumber: lessonNumber ?? null }
+      ? { subjectSlug: derivedSubjectSlug ?? subjectSlug ?? subjects[0]?.slug ?? "", topicSlug: topicSlug ?? "", lessonNumber: lessonNumber ?? null }
       : undefined;
 
   return (

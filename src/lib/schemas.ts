@@ -103,7 +103,7 @@ export const templateUploadSchema = z.object({
   subjectSlug: z.string().min(1).max(120),
   topicSlug: z.string().max(120).optional().or(z.literal("")),
   lessonNumber: z.coerce.number().int().min(1).optional(),
-  resourceType: z.enum(["slides", "worksheet", "scheme"]).default("slides"),
+  resourceType: z.enum(["slides", "worksheet"]).default("slides"),
   description: z.string().min(10).max(5000),
   fileUrl: secureHttpsUrlSchema.optional().or(z.literal("")),
   previewImageUrl: secureHttpsUrlSchema.optional().or(z.literal("")),

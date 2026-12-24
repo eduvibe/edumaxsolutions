@@ -43,6 +43,23 @@ export type Lesson = {
 export type SchemeClassLevel = "JSS1" | "JSS2" | "JSS3" | "SS1" | "SS2" | "SS3";
 export type SchemeTerm = "First Term" | "Second Term" | "Third Term" | "Term not specified";
 
+export type SchemeWeekSummary = {
+  id: Id;
+  classLevel: SchemeClassLevel;
+  levelName: string;
+  schoolSection: "jss" | "sss";
+  classOrder: number;
+  term: SchemeTerm;
+  termOrder: number;
+  subjectName: string;
+  subjectSlug: string;
+  sequenceNumber: number;
+  sourceWeekLabel: string;
+  weekNumber: number | null;
+  topic: string;
+  sourcePage: number | null;
+};
+
 export type SchemeOfWorkWeek = {
   id: Id;
   classLevel: SchemeClassLevel;

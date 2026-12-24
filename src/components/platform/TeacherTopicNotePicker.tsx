@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { useCurriculumOptions } from "@/hooks/use-curriculum-options";
 
 export function TeacherTopicNotePicker({ subjects, topics, lessons }: { subjects: Subject[]; topics: Topic[]; lessons: Lesson[] }) {
   const router = useRouter();
@@ -12,18 +13,19 @@ export function TeacherTopicNotePicker({ subjects, topics, lessons }: { subjects
   const [topicSlug, setTopicSlug] = useState("");
   const [lessonNumber, setLessonNumber] = useState<number | null>(null);
 
+  const { topics: loadedTopics, lessons: loadedLessons } = useCurriculumOptions(subjectSlug, topicSlug, topics, lessons);
   const selectedSubjectId = useMemo(() => subjects.find((s) => s.slug === subjectSlug)?.id ?? null, [subjects, subjectSlug]);
-  const topicOptions = useMemo(() => topics.filter((t) => t.subjectId === selectedSubjectId), [topics, selectedSubjectId]);
-  const selectedTopic = useMemo(() => topics.find((t) => t.slug === topicSlug) ?? null, [topics, topicSlug]);
+  const topicOptions = useMemo(() => loadedTopics.filter((t) => t.subjectId === selectedSubjectId), [loadedTopics, selectedSubjectId]);
+  const selectedTopic = useMemo(() => loadedTopics.find((t) => t.slug === topicSlug) ?? null, [loadedTopics, topicSlug]);
 
   const lessonOptions = useMemo(() => {
     if (!selectedTopic) return [];
-    const defs = lessons
+    const defs = loadedLessons
       .filter((l) => l.topicId === selectedTopic.id)
       .slice()
       .sort((a, b) => a.lessonNumber - b.lessonNumber);
     return defs.map((d) => ({ number: d.lessonNumber, title: d.title }));
-  }, [lessons, selectedTopic]);
+  }, [loadedLessons, selectedTopic]);
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

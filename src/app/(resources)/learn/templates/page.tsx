@@ -1,6 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
-import { redirect } from "next/navigation";
 import { getTeacherById, listTemplates } from "@/lib/platform/store";
 import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
 import { Download, Eye, Presentation } from "lucide-react";
@@ -11,9 +9,8 @@ export const metadata = {
 };
 
 export default async function TemplatesPage() {
-  if (!hasTutorAccess(await getPlatformRole())) redirect("/learn/teacher/login");
   const templates = await listTemplates();
-  const teachingTemplates = templates;
+  const teachingTemplates = templates.filter((template) => template.resourceType !== "scheme");
 
   return (
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">
@@ -25,7 +22,7 @@ export default async function TemplatesPage() {
               href="/learn/subjects?section=primary"
               className="text-sm font-semibold text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white"
             >
-              Browse resources
+              For students
             </Link>
           </div>
           <p className="max-w-2xl text-sm text-black/70 dark:text-white/70">

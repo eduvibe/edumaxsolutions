@@ -1,11 +1,7 @@
 import { listTemplates } from "@/lib/platform/store";
 import { NextResponse } from "next/server";
-import { getPlatformRoleFromRequest, hasTutorAccess } from "@/lib/platform/session";
 
-export async function GET(request: Request) {
-  if (!hasTutorAccess(getPlatformRoleFromRequest(request))) {
-    return NextResponse.json({ error: "Teacher sign-in required to access teaching resources", signInUrl: "/learn/teacher/login" }, { status: 401 });
-  }
+export async function GET() {
   const templates = await listTemplates();
-  return NextResponse.json({ templates });
+  return NextResponse.json({ templates }, { headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" } });
 }

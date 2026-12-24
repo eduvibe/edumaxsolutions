@@ -15,7 +15,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
 type SchoolSection = "primary" | "jss" | "sss";
@@ -72,7 +71,6 @@ export function SubjectBrowser({
   subjects,
   stats,
   initialSection,
-  yearGroups,
   initialYearGroup,
   initialTerm,
   schemeDataAvailable,
@@ -80,12 +78,10 @@ export function SubjectBrowser({
   subjects: Subject[];
   stats: Record<string, Record<SchoolSection, { units: number; subtopics: number }>>;
   initialSection?: SchoolSection;
-  yearGroups?: string[];
   initialYearGroup?: string;
   initialTerm?: SchemeTerm;
   schemeDataAvailable?: boolean;
 }) {
-  const router = useRouter();
   const [section, setSection] = useState<SchoolSection>(initialSection ?? "primary");
   const [yearGroup, setYearGroup] = useState(initialYearGroup ?? "__all__");
   const [term, setTerm] = useState<SchemeTerm>(initialTerm ?? "First Term");
@@ -123,6 +119,11 @@ export function SubjectBrowser({
       .filter((s) => allowed.some((k) => (s.keyStages ?? []).includes(k)))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [section, subjects]);
+  const classOptions = section === "primary"
+    ? ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6"]
+    : section === "jss"
+      ? ["JSS 1", "JSS 2", "JSS 3"]
+      : ["SSS 1", "SSS 2", "SSS 3"];
 
   return (
     <div className="bg-[#f9f3ee] dark:bg-[#111827]">
@@ -141,7 +142,11 @@ export function SubjectBrowser({
                     key={value}
                     type="button"
                     aria-pressed={section === value}
-                    onClick={() => router.push(filtersForUrl(value, "__all__", term))}
+                    onClick={() => {
+                      setSection(value);
+                      setYearGroup("__all__");
+                      window.history.replaceState(null, "", filtersForUrl(value, "__all__", term));
+                    }}
                     className={`min-h-11 rounded-lg px-2 py-2 text-xs font-bold transition-colors sm:px-4 sm:text-sm ${section === value ? "bg-black text-white shadow-sm dark:bg-white dark:text-black" : "text-black/70 hover:bg-white/70 dark:text-white/75 dark:hover:bg-white/10"}`}
                   >
                     {label}
@@ -149,7 +154,7 @@ export function SubjectBrowser({
                 ))}
               </div>
             </div>
-            {yearGroups && yearGroups.length > 0 ? (
+            {classOptions.length > 0 ? (
               <div className="w-full md:w-56">
                 <label htmlFor="learn-class" className="mb-2 block text-xs font-bold uppercase tracking-[0.12em] text-black/55 dark:text-white/55">Class</label>
                 <select
@@ -158,12 +163,12 @@ export function SubjectBrowser({
                   onChange={(e) => {
                     const v = e.target.value;
                     setYearGroup(v);
-                    router.push(filtersForUrl(section, v, term));
+                    window.history.replaceState(null, "", filtersForUrl(section, v, term));
                   }}
                   className="h-12 w-full rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold text-black shadow-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/15 dark:border-white/15 dark:bg-[#161616] dark:text-white dark:focus:border-white"
                 >
                   <option value="__all__">All classes</option>
-                  {yearGroups.map((y) => <option key={y} value={y}>{classLabels[y] ?? y}</option>)}
+                  {classOptions.map((y) => <option key={y} value={y}>{classLabels[y] ?? y}</option>)}
                 </select>
               </div>
             ) : null}
@@ -176,7 +181,7 @@ export function SubjectBrowser({
                   onChange={(e) => {
                     const value = e.target.value as SchemeTerm;
                     setTerm(value);
-                    router.push(filtersForUrl(section, yearGroup, value));
+                    window.history.replaceState(null, "", filtersForUrl(section, yearGroup, value));
                   }}
                   className="h-12 w-full rounded-xl border border-black/15 bg-white px-4 text-sm font-semibold text-black shadow-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black/15 dark:border-white/15 dark:bg-[#161616] dark:text-white dark:focus:border-white"
                 >
@@ -204,7 +209,7 @@ export function SubjectBrowser({
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {filtered.map((s) => {
             const Icon = getIcon(s);
-            const subjectStats = stats[s.slug]?.[section] ?? { units: 0, subtopics: 0 };
+            const subjectStats = stats[s.slug]?.[section];
             return (
               <Link
                 key={s.id}
@@ -223,17 +228,19 @@ export function SubjectBrowser({
                 </div>
                 <div className="mt-5 text-lg font-extrabold tracking-tight text-black dark:text-white">{s.name}</div>
 
-                <div className="mt-6 rounded-lg border border-black/10 bg-white/20 p-4 text-sm text-black backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white">
-                  <div>{subjectStats.units} topics</div>
-                  <div className="mt-1">{subjectStats.subtopics} subtopics</div>
-                </div>
+                {section === "primary" && subjectStats ? (
+                  <div className="mt-6 rounded-lg border border-black/10 bg-white/20 p-4 text-sm text-black backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white">
+                    <div>{subjectStats.units} topics</div>
+                    <div className="mt-1">{subjectStats.subtopics} subtopics</div>
+                  </div>
+                ) : null}
               </Link>
             );
           })}
         </div>
         {schemeDataAvailable === false && section !== "primary" ? (
           <div role="status" className="mt-8 rounded-xl border border-amber-500/30 bg-amber-50 p-6 text-sm leading-6 text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
-            The replacement scheme is not loaded yet. Apply the SQL scripts in `supabase/learn_scheme_of_work_seed/`, then reload this page.
+            The scheme table or its source rows are not available. Apply `supabase/learn_scheme_of_work.sql`, `supabase/curriculum_query_indexes.sql`, and the numbered files under `supabase/learn_scheme_of_work_seed/`, then reload.
           </div>
         ) : filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-black/10 bg-white/30 p-6 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">

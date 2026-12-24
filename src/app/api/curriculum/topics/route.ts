@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { readBoundedJsonObject } from "@/app/api/_lib/boundedRequestBody";
 import { z } from "zod";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
-import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { requireTutor } from "@/app/api/_lib/supabaseAuth";
+import { revalidateTag } from "next/cache";
+import { listCurriculumTopics } from "@/lib/platform/store";
 
 const createSchema = z.object({
   subjectSlug: z.string().min(2).max(80),
@@ -34,24 +35,29 @@ export async function GET(req: Request) {
     return NextResponse.json({ topics: [] }, { status: 200 });
   }
   const url = new URL(req.url);
-  const subjectSlug = url.searchParams.get("subjectSlug");
-
-  const supabase = getSupabaseServerClient();
-  let q = supabase
-    .from("curriculum_topics")
-    .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
-    .order("year_order", { ascending: true })
-    .order("name", { ascending: true });
-
-  if (subjectSlug) {
-    const { data: subj } = await supabase.from("curriculum_subjects").select("id").eq("slug", subjectSlug).maybeSingle();
-    if (!subj) return NextResponse.json({ topics: [] }, { status: 200 });
-    q = q.eq("subject_id", subj.id);
+  const subjectSlug = url.searchParams.get("subjectSlug") ?? undefined;
+  const section = url.searchParams.get("schoolSection");
+  const yearGroup = url.searchParams.get("yearGroup") ?? undefined;
+  if (section && !["primary", "jss", "sss"].includes(section)) {
+    return NextResponse.json({ error: "Invalid school section" }, { status: 400 });
+  }
+  if (!subjectSlug && !section && !yearGroup) {
+    return NextResponse.json({ topics: [] }, { status: 200 });
   }
 
-  const { data, error } = await q;
-  if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics") }, { status: 400 });
-  return NextResponse.json({ topics: data ?? [] }, { status: 200 });
+  try {
+    const topics = await listCurriculumTopics({
+      subjectSlug,
+      schoolSection: section as "primary" | "jss" | "sss" | null ?? undefined,
+      yearGroup,
+    });
+    return NextResponse.json({ topics }, {
+      status: 200,
+      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
+    });
+  } catch (error) {
+    return NextResponse.json({ error: publicServiceError(error, "curriculum.topics") }, { status: 400 });
+  }
 }
 
 export async function POST(req: Request) {
@@ -91,5 +97,6 @@ export async function POST(req: Request) {
     .select("id")
     .single();
   if (error) return NextResponse.json({ error: publicServiceError(error, "curriculum.topics") }, { status: 400 });
+  revalidateTag("curriculum-topics");
   return NextResponse.json({ ok: true, id: data.id }, { status: 201 });
 }

@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { mcqCreateSchema } from "@/lib/schemas";
 import type { Lesson, Subject, Topic } from "@/lib/platform/types";
 import { useToast } from "@/hooks/use-toast";
+import { useCurriculumOptions } from "@/hooks/use-curriculum-options";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseAccessToken } from "@/lib/platform/supabaseBrowser";
@@ -46,8 +47,8 @@ type BulkMcqDraft = {
 
 export function TeacherMcqForm({
   subjects,
-  topics,
-  lessons,
+  topics: initialTopics,
+  lessons: initialLessons,
   mode = "create",
   questionId,
   initialValues,
@@ -103,6 +104,13 @@ export function TeacherMcqForm({
 
   const selectedSubjectSlug = form.watch("subjectSlug");
   const selectedTopicSlug = form.watch("topicSlug");
+  const { topics, lessons, lessonsLoading } = useCurriculumOptions(
+    selectedSubjectSlug,
+    selectedTopicSlug,
+    initialTopics,
+    initialLessons,
+    mode === "edit" ? undefined : section,
+  );
 
   useEffect(() => {
     if (!initialValues?.topicSlug) return;
@@ -178,12 +186,12 @@ export function TeacherMcqForm({
   }, [lessons, selectedTopic]);
 
   useEffect(() => {
-    if (!selectedTopicSlug) return;
+    if (!selectedTopicSlug || lessonsLoading) return;
     const current = form.getValues("lessonNumber");
     if (current === null) return;
     if (typeof current === "number" && lessonOptions.some((l) => l.number === current)) return;
     form.setValue("lessonNumber", null);
-  }, [form, lessonOptions, selectedTopicSlug]);
+  }, [form, lessonOptions, lessonsLoading, selectedTopicSlug]);
 
   function topicLabel(t: Topic) {
     const sec = (t.schoolSection ?? "").toUpperCase();

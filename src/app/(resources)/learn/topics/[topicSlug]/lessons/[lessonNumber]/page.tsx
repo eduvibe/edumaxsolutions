@@ -6,13 +6,12 @@ import { StudentActionLink } from "@/components/platform/StudentActionLink";
 import {
   getTopicResources,
   getTeacherById,
-  listCurriculumLessonsByTopicSlug,
+  getCurriculumLessonByTopicAndNumber,
+  getOfficialTopicNoteContent,
   listQuestionsByTopicAndLesson,
   listVideosByTopicAndLesson,
 } from "@/lib/platform/store";
 import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
-import { getPlatformPublicEnv } from "@/lib/platform/env";
-import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { ChevronLeft, Download, FileText, HelpCircle, PlayCircle, Plus, Video } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -33,8 +32,7 @@ export default async function LessonPage({ params }: PageProps) {
   if (!resources) notFound();
 
   const { subject, topic } = resources;
-  const lessons = await listCurriculumLessonsByTopicSlug(topic.slug);
-  const lesson = lessons.find((l) => l.lessonNumber === lessonNumber);
+  const lesson = await getCurriculumLessonByTopicAndNumber(topic.slug, lessonNumber);
   if (!lesson) notFound();
 
   const [questions, videos] = await Promise.all([
@@ -43,17 +41,10 @@ export default async function LessonPage({ params }: PageProps) {
   ]);
 
   let officialNoteHtml = "";
-  const env = getPlatformPublicEnv();
-  if (env.platformMode === "supabase" && env.supabaseConfigured) {
-    const supabase = getSupabaseServerClient();
-    const { data } = await supabase
-      .from("topic_notes")
-      .select("content")
-      .eq("topic_slug", topic.slug)
-      .eq("lesson_number", lessonNumber)
-      .maybeSingle();
-    const row = data as { content?: string } | null;
-    officialNoteHtml = row?.content ?? "";
+  try {
+    officialNoteHtml = (await getOfficialTopicNoteContent(topic.slug, lessonNumber)) ?? "";
+  } catch {
+    // Notes are optional content; keep the lesson page available if this table is unavailable.
   }
 
   return (
@@ -124,7 +115,16 @@ export default async function LessonPage({ params }: PageProps) {
             </div>
 
             <div className="space-y-4 pt-6">
-              <div id="notes" className="text-xl font-extrabold tracking-tight text-black dark:text-white">Notes</div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div id="notes" className="text-xl font-extrabold tracking-tight text-black dark:text-white">Notes</div>
+                {officialNoteHtml.trim().length > 0 ? (
+                  <Button asChild variant="secondary" className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10">
+                    <Link href={`/api/topics/${topic.slug}/lessons/${lessonNumber}/note`}>
+                      <Download className="mr-2 h-4 w-4" /> Download note
+                    </Link>
+                  </Button>
+                ) : null}
+              </div>
               {officialNoteHtml.trim().length === 0 ? (
                 <div className="rounded-2xl border border-black/10 bg-white/10 p-6 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">
                   No official note for this lesson yet.

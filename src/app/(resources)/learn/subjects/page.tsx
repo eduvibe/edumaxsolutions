@@ -1,5 +1,6 @@
 import { SubjectBrowser } from "@/components/platform/SubjectBrowser";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
+import { nigerianSchemeSubjects } from "@/lib/platform/nigerian-scheme-subjects";
 import { listCurriculumSubjects, listCurriculumSubjectTopicStats, listSchemeSubjects } from "@/lib/platform/store";
 import type { SchemeTerm } from "@/lib/platform/types";
 
@@ -74,11 +75,12 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
     { imported: sssSchemeSubjects, stages: ["SSS", "KS4"] },
   ] as const;
   for (const { imported, stages } of sectionCatalogs) {
-    const sectionSubjects: Array<(typeof canonicalCatalog)[number] & { availableClassLevels?: string[] }> = imported?.length
-      ? imported
-      : canonicalCatalog.filter((subject) => stages.some((stage) => (subject.keyStages ?? []).includes(stage)));
+    const usingLiveCatalog = Boolean(imported?.length);
+    const sectionSubjects: Array<(typeof canonicalCatalog)[number] & { availableClassLevels?: string[] }> = usingLiveCatalog
+      ? imported!
+      : nigerianSchemeSubjects.filter((subject) => stages.some((stage) => subject.keyStages.includes(stage)));
     for (const schemeSubject of sectionSubjects) {
-      const catalogSubject = catalogBySlug.get(schemeSubject.slug) ?? schemeSubject;
+      const catalogSubject = usingLiveCatalog ? catalogBySlug.get(schemeSubject.slug) ?? schemeSubject : schemeSubject;
       const existing = subjectsBySlug.get(schemeSubject.slug);
       subjectsBySlug.set(schemeSubject.slug, existing
         ? {
@@ -88,15 +90,6 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
           }
         : { ...catalogSubject, availableClassLevels: schemeSubject.availableClassLevels });
     }
-  }
-  if (!subjectsBySlug.has("digital-technologies")) {
-    subjectsBySlug.set("digital-technologies", {
-      id: "local-digital-technologies",
-      name: "Digital Technologies",
-      slug: "digital-technologies",
-      keyStages: ["SSS", "KS4"],
-      availableClassLevels: ["SS1", "SS2", "SS3"],
-    });
   }
   const subjects = [...subjectsBySlug.values()];
 

@@ -219,8 +219,8 @@ export function SchemeSubjectBrowser({
 
         {!databaseReady || error ? (
           <div role="status" className="rounded-2xl border border-amber-500/30 bg-amber-50 p-6 text-sm leading-6 text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
-            <div className="font-bold">The scheme is not available right now.</div>
-            <p className="mt-1">Check that the scheme table, indexes, and imported rows are available in Supabase, then try again.</p>
+            <div className="font-bold">Live topics are unavailable for this selection.</div>
+            <p className="mt-1">This deployment could not load the imported scheme content. The subject remains in the Nigerian catalog; try again later or check the live curriculum connection.</p>
             <button type="button" onClick={() => void loadSelection(subjectSlug, classChoice, section, term, page)} className="mt-3 font-semibold underline underline-offset-4">Retry</button>
           </div>
         ) : loading ? (

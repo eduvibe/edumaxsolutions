@@ -1,6 +1,6 @@
 import { SubjectBrowser } from "@/components/platform/SubjectBrowser";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
-import { listCurriculumSubjects, listCurriculumTopics } from "@/lib/platform/store";
+import { listCurriculumSubjects, listCurriculumTopics, listSchemeSubjects } from "@/lib/platform/store";
 import type { SchemeTerm } from "@/lib/platform/types";
 
 export const metadata = {
@@ -56,13 +56,20 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const term = terms.includes(sp?.term as SchemeTerm) ? sp?.term as SchemeTerm : "First Term";
   const env = getPlatformPublicEnv();
   const schemeDataAvailable = env.platformMode === "supabase" && env.supabaseConfigured;
-  const catalogSubjects = await listCurriculumSubjects();
+  const [catalogSubjects, importedSubjects] = await Promise.all([
+    listCurriculumSubjects(),
+    listSchemeSubjects(section, term).catch(() => []),
+  ]);
   const subjectAliases: Record<string, string> = {
     "social-citizenship-studies": "social-and-citizenship-studies",
   };
-  const subjects = catalogSubjects.filter((subject) =>
+  const canonicalCatalog = catalogSubjects.filter((subject) =>
     !subjectAliases[subject.slug] || !catalogSubjects.some((candidate) => candidate.slug === subjectAliases[subject.slug])
   );
+  // The imported scheme is its own source of truth; canonical Learn subjects may
+  // not yet have matching topic records or identical class-stage metadata.
+  const catalogBySlug = new Map(canonicalCatalog.map((subject) => [subject.slug, subject]));
+  const subjects = importedSubjects.map((schemeSubject) => catalogBySlug.get(schemeSubject.slug) ?? schemeSubject);
 
   return (
     <SubjectBrowser

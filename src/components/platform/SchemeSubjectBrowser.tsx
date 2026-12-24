@@ -100,7 +100,7 @@ export function SchemeSubjectBrowser({
           subjectSlug: nextSubject,
           page: String(nextPage),
         });
-        const response = await fetch(`/api/curriculum/scheme-weeks?${query.toString()}`);
+        const response = await fetch(`/api/curriculum/scheme-weeks?${query.toString()}`, { signal: AbortSignal.timeout(15_000) });
         const payload = (await response.json()) as { weeks?: SchemeWeekSummary[]; total?: number; error?: string };
         if (!response.ok) throw new Error(payload.error ?? "Unable to load topics");
         return {
@@ -210,7 +210,7 @@ export function SchemeSubjectBrowser({
           <section aria-label={`${classLabel} ${term} ${selectedSubject?.name ?? subjectName} topics`} className="space-y-5">
             <div>
               <h2 className="text-2xl font-extrabold tracking-tight text-black dark:text-white">Topics ({totalWeeks})</h2>
-              <p className="mt-1 text-sm text-black/60 dark:text-white/60">Open a topic to load its subtopics.</p>
+              <p className="mt-1 text-sm text-black/60 dark:text-white/60">Open a topic to view its imported content and teacher options.</p>
             </div>
             <SchemeWeekList groups={groups} />
             <nav aria-label="Scheme topic pages" className="flex items-center justify-between gap-4 border-t border-black/10 pt-4 dark:border-white/10">

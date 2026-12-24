@@ -432,6 +432,43 @@ export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<S
   return (await listCurriculumSubjects()).find((subject) => subject.slug === subjectSlug);
 }
 
+const cachedSchemeSubjects = unstable_cache(
+  async (section: "jss" | "sss", term: SchemeTerm) => {
+    const classLevels: SchemeClassLevel[] = section === "jss" ? ["JSS1", "JSS2", "JSS3"] : ["SS1", "SS2", "SS3"];
+    const results = await Promise.all(classLevels.map((classLevel) =>
+      getSupabaseServerClient()
+        .from("curriculum_scheme_weeks")
+        .select("subject_name,subject_slug")
+        .eq("class_level", classLevel)
+        .eq("term", term)
+        .order("subject_name", { ascending: true })
+        .limit(1000)
+    ));
+    const failure = results.find((result) => result.error);
+    if (failure?.error) throw failure.error;
+    const subjects = new Map<string, Subject>();
+    for (const result of results) for (const row of result.data ?? []) {
+      const slug = String(row.subject_slug ?? "").trim();
+      const name = String(row.subject_name ?? "").trim();
+      if (!slug || !name || subjects.has(slug)) continue;
+      subjects.set(slug, {
+        id: `scheme-${slug}`,
+        name,
+        slug,
+        keyStages: [section === "jss" ? "JSS" : "SSS"],
+      });
+    }
+    return [...subjects.values()].sort((a, b) => a.name.localeCompare(b.name));
+  },
+  ["scheme-subjects-v1"],
+  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+);
+
+export async function listSchemeSubjects(section: "jss" | "sss", term: SchemeTerm): Promise<Subject[]> {
+  if (!isSupabaseEnabled()) return [];
+  return cachedSchemeSubjects(section, term);
+}
+
 export async function getCurriculumTopicBySlug(topicSlug: string): Promise<Topic | undefined> {
   if (!isSupabaseEnabled()) return getGlobalStore().topics.find((topic) => topic.slug === topicSlug);
   return (await cachedCurriculumTopicBySlug(topicSlug)) ?? undefined;

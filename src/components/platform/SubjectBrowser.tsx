@@ -1,19 +1,7 @@
 "use client";
 
 import type { SchemeTerm, Subject } from "@/lib/platform/types";
-import {
-  BookOpen,
-  Calculator,
-  Dna,
-  FlaskConical,
-  Globe2,
-  Landmark,
-  Map,
-  Monitor,
-  Orbit,
-  Palette,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -41,31 +29,6 @@ const classLabels: Record<string, string> = {
   "JSS 1": "JSS 1", "JSS 2": "JSS 2", "JSS 3": "JSS 3",
   "SSS 1": "SSS 1", "SSS 2": "SSS 2", "SSS 3": "SSS 3",
 };
-
-function getIcon(subject: Subject): LucideIcon {
-  switch (subject.slug) {
-    case "mathematics":
-      return Calculator;
-    case "physics":
-      return Orbit;
-    case "chemistry":
-      return FlaskConical;
-    case "biology":
-      return Dna;
-    case "english":
-      return BookOpen;
-    case "art-and-design":
-      return Palette;
-    case "computing":
-      return Monitor;
-    case "geography":
-      return Map;
-    case "history":
-      return Landmark;
-    default:
-      return Globe2;
-  }
-}
 
 export function SubjectBrowser({
   subjects,
@@ -206,38 +169,28 @@ export function SubjectBrowser({
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-8 divide-y divide-black/10 overflow-hidden rounded-xl border border-black/10 bg-white/70 dark:divide-white/10 dark:border-white/10 dark:bg-white/5">
           {filtered.map((s) => {
-            const Icon = getIcon(s);
             const subjectStats = stats[s.slug]?.[section];
             return (
-              <Link
-                key={s.id}
-                href={section === "primary"
-                  ? `/learn/subjects/${s.slug}?section=primary${yearGroup !== "__all__" ? `&year=${encodeURIComponent(yearGroup)}` : ""}`
-                  : `/learn/subjects/${s.slug}?section=${section}&class=${classParam}&term=${encodeURIComponent(term)}`}
-                className="group rounded-xl border border-black/15 bg-white/20 p-6 backdrop-blur-md transition-colors hover:bg-white/30 dark:border-white/15 dark:bg-white/5 dark:hover:bg-white/10"
-              >
-                <div className="flex items-start justify-between">
-                  <Icon className="h-10 w-10 text-black/80 dark:text-white/80" />
-                  {s.isNew ? (
-                    <span className="rounded-md bg-black px-2 py-1 text-xs font-semibold text-white dark:bg-white dark:text-black">
-                      New
-                    </span>
+              <li key={s.id}>
+                <Link
+                  href={section === "primary"
+                    ? `/learn/subjects/${s.slug}?section=primary${yearGroup !== "__all__" ? `&year=${encodeURIComponent(yearGroup)}` : ""}`
+                    : `/learn/subjects/${s.slug}?section=${section}&class=${classParam}&term=${encodeURIComponent(term)}`}
+                  className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-black/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black dark:hover:bg-white/[0.06] dark:focus-visible:ring-white sm:px-6"
+                >
+                  <span className="min-w-0 flex-1 font-semibold text-black dark:text-white">{s.name}</span>
+                  {s.isNew ? <span className="rounded bg-black px-2 py-1 text-xs font-semibold text-white dark:bg-white dark:text-black">New</span> : null}
+                  {section === "primary" && subjectStats ? (
+                    <span className="hidden text-sm text-black/60 dark:text-white/60 sm:inline">{subjectStats.units} topics · {subjectStats.subtopics} subtopics</span>
                   ) : null}
-                </div>
-                <div className="mt-5 text-lg font-extrabold tracking-tight text-black dark:text-white">{s.name}</div>
-
-                {section === "primary" && subjectStats ? (
-                  <div className="mt-6 rounded-lg border border-black/10 bg-white/20 p-4 text-sm text-black backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white">
-                    <div>{subjectStats.units} topics</div>
-                    <div className="mt-1">{subjectStats.subtopics} subtopics</div>
-                  </div>
-                ) : null}
-              </Link>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-black/45 transition-transform group-hover:translate-x-0.5 dark:text-white/45" />
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ul>
         {schemeDataAvailable === false && section !== "primary" ? (
           <div role="status" className="mt-8 rounded-xl border border-amber-500/30 bg-amber-50 p-6 text-sm leading-6 text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
             The scheme table or its source rows are not available. Apply `supabase/learn_scheme_of_work.sql`, `supabase/curriculum_query_indexes.sql`, and the numbered files under `supabase/learn_scheme_of_work_seed/`, then reload.

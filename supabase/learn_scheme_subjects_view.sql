@@ -41,7 +41,8 @@ grant select on public.curriculum_subject_topic_stats to anon, authenticated, se
 
 commit;
 
--- Verification: Catering Craft should return 39 SS1 First Term rows, among others.
+-- Focused verification only: the source has 13 SS1 First Term rows for this slug.
+-- Use supabase/learn_scheme_import_audit.sql to summarize every imported subject.
 select
   class_level,
   term,

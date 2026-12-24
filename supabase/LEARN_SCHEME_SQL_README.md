@@ -10,4 +10,4 @@ Apply `learn_scheme_subjects_view.sql` once in the Supabase SQL Editor after the
 
 Do not rerun the 24 batches, and do not run `000-clear-source.sql` for this fix. Those batches were the data import; the new view is only a small query optimization.
 
-Expected verification includes an `SS1` / `First Term` row for `catering-and-craft-practice` with 39 topic rows, and `SS3` / `First Term` with 13 rows.
+The repository seed and the Supabase screenshot both show 13 `SS1` / `First Term` rows for `catering-and-craft-practice` (39 across SS1 First, Second and Third Terms). `SS3` / `First Term` has 13 rows. The final verification in the view script is intentionally filtered to the two Catering source slugs; it is not a full import report.

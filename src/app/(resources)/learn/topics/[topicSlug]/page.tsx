@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { getTopicResources, listCurriculumLessonsByTopicSlug, listVideosByTopicSlug } from "@/lib/platform/store";
-import { ArrowRight, Bookmark, ChevronLeft, Download, FileText, Film, HelpCircle, Monitor, Plus, Share2 } from "lucide-react";
+import { ArrowRight, Bookmark, Download, FileText, Film, HelpCircle, Monitor, Plus, Share2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -27,22 +27,12 @@ export default async function TopicPage({ params }: PageProps) {
     return (
       <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link
-              href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(section)}`}
-              className="inline-flex items-center gap-2 hover:underline underline-offset-4"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Change topic
-            </Link>
-            <span className="text-black/40 dark:text-white/40">•</span>
-            <Link
-              href={`/learn/subjects?section=${encodeURIComponent(section)}`}
-              className="hover:underline underline-offset-4 text-black/70 dark:text-white/70"
-            >
-              Change subject
-            </Link>
-          </div>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+            <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+            <Link href={`/learn/subjects?section=${encodeURIComponent(section)}`} className="hover:underline">Browse subjects</Link><span aria-hidden="true">›</span>
+            <Link href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(section)}`} className="hover:underline">{subject.name}</Link><span aria-hidden="true">›</span>
+            <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{topic.name}</span>
+          </nav>
 
           <div className="mt-8 flex items-start gap-5">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#b7c6ff] text-black">

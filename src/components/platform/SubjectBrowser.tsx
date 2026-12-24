@@ -1,7 +1,7 @@
 "use client";
 
 import type { SchemeTerm, Subject } from "@/lib/platform/types";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Atom, BookOpen, Calculator, FlaskConical, Globe, Landmark, Languages, Leaf, Monitor, Palette, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -9,14 +9,30 @@ type SchoolSection = "primary" | "jss" | "sss";
 
 const sectionLabels: Record<SchoolSection, string> = {
   primary: "Primary",
-  jss: "JSS",
-  sss: "SSS",
+  jss: "Junior secondary",
+  sss: "Senior secondary",
 };
 
 function sectionKeyStages(section: SchoolSection): string[] {
   if (section === "primary") return ["Primary", "KS1", "KS2"];
   if (section === "jss") return ["JSS", "KS3"];
   return ["SSS", "KS4"];
+}
+
+function iconForSubject(name: string) {
+  const value = name.toLowerCase();
+  if (value.includes("math")) return Calculator;
+  if (["biology", "chemistry", "physics", "science"].some((term) => value.includes(term))) return FlaskConical;
+  if (["computer", "digital", "technology", "hardware"].some((term) => value.includes(term))) return Monitor;
+  if (["history", "government", "citizenship"].some((term) => value.includes(term))) return Landmark;
+  if (["geography"].some((term) => value.includes(term))) return Globe;
+  if (["art", "design", "creative", "visual"].some((term) => value.includes(term))) return Palette;
+  if (["agricultural", "horticulture", "livestock"].some((term) => value.includes(term))) return Leaf;
+  if (["food", "nutrition", "catering"].some((term) => value.includes(term))) return Utensils;
+  if (["french", "english", "language", "literature"].some((term) => value.includes(term))) return Languages;
+  if (["religious", "islamic", "christian"].some((term) => value.includes(term))) return BookOpen;
+  if (["atom"].some((term) => value.includes(term))) return Atom;
+  return BookOpen;
 }
 
 const classLabels: Record<string, string> = {
@@ -194,15 +210,20 @@ export function SubjectBrowser({
           </div>
         </section>
 
-        <div className="mt-10">
-          <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white">
-            {sectionLabels[section]} subjects
-          </h1>
-          <p className="mt-2 text-sm text-black/70 dark:text-white/70">
-            {section === "primary"
-              ? "Browse primary subjects and the existing topic and lesson resources."
-              : `Browse the imported weekly scheme for ${yearGroup === "__all__" ? "all classes" : (classLabels[yearGroup] ?? yearGroup)} · ${term}. Choose a subject to view its topics and subtopics.`}
-          </p>
+        <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span><span aria-current="page">{sectionLabels[section]}</span>
+        </nav>
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-bold text-indigo-700 dark:text-indigo-300">Choose a subject</p>
+            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-4xl">{sectionLabels[section]}</h1>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+              {section === "primary"
+                ? "Explore subjects, topics and lesson resources by class."
+                : `Choose a subject${yearGroup === "__all__" ? "" : ` for ${classLabels[yearGroup] ?? yearGroup}`} · ${term}. You can move from each topic into its lesson outline.`}
+            </p>
+          </div>
+          <span className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 shadow-sm dark:bg-white/10 dark:text-slate-300">{filtered.length} subjects</span>
         </div>
 
         {schemeCatalogRefreshFailed && section !== "primary" ? (
@@ -211,28 +232,31 @@ export function SubjectBrowser({
           </div>
         ) : null}
 
-        <ul className="mt-8 divide-y divide-black/10 overflow-hidden rounded-xl border border-black/10 bg-white/70 dark:divide-white/10 dark:border-white/10 dark:bg-white/5">
-          {filtered.map((s) => {
-            const subjectStats = stats[s.slug]?.[section];
-            return (
-              <li key={s.id}>
-                <Link
-                  href={section === "primary"
-                    ? `/learn/subjects/${s.slug}?section=primary${yearGroup !== "__all__" ? `&year=${encodeURIComponent(yearGroup)}` : ""}`
-                    : `/learn/subjects/${s.slug}?section=${section}&class=${classParam}&term=${encodeURIComponent(term)}`}
-                  className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors hover:bg-black/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black dark:hover:bg-white/[0.06] dark:focus-visible:ring-white sm:px-6"
-                >
-                  <span className="min-w-0 flex-1 font-semibold text-black dark:text-white">{s.name}</span>
-                  {s.isNew ? <span className="rounded bg-black px-2 py-1 text-xs font-semibold text-white dark:bg-white dark:text-black">New</span> : null}
-                  {section === "primary" && subjectStats ? (
-                    <span className="hidden text-sm text-black/60 dark:text-white/60 sm:inline">{subjectStats.units} topics · {subjectStats.subtopics} subtopics</span>
-                  ) : null}
-                  <ArrowRight className="h-4 w-4 shrink-0 text-black/45 transition-transform group-hover:translate-x-0.5 dark:text-white/45" />
+        {filtered.length > 0 ? (
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {filtered.map((subject) => {
+              const Icon = iconForSubject(subject.name);
+              const subjectStats = stats[subject.slug]?.[section];
+              const destination = section === "primary"
+                ? `/learn/subjects/${subject.slug}?section=primary${yearGroup !== "__all__" ? `&year=${encodeURIComponent(yearGroup)}` : ""}`
+                : `/learn/subjects/${subject.slug}?section=${section}&class=${classParam}&term=${encodeURIComponent(term)}`;
+              const available = subject.availableClassLevels?.map((level) => classLabels[level] ?? level) ?? [];
+              return (
+                <Link key={subject.id} href={destination} className="group flex min-h-48 flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:hover:border-indigo-300/50">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f1edff] text-indigo-900 dark:bg-white/10 dark:text-indigo-200"><Icon className="h-6 w-6" aria-hidden="true" /></span>
+                    {subject.isNew ? <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 dark:bg-indigo-400/15 dark:text-indigo-200">New</span> : null}
+                  </div>
+                  <h2 className="mt-5 text-lg font-bold leading-6 text-slate-950 dark:text-white">{subject.name}</h2>
+                  <div className="mt-2 min-h-5 text-xs text-slate-500 dark:text-slate-400">
+                    {section === "primary" && subjectStats ? `${subjectStats.units} topics · ${subjectStats.subtopics} lessons` : available.length ? available.join(" · ") : "Curriculum topics"}
+                  </div>
+                  <div className="mt-auto flex items-center justify-between pt-5 text-sm font-semibold text-indigo-800 dark:text-indigo-200"><span>View topics</span><ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></div>
                 </Link>
-              </li>
-            );
-          })}
-        </ul>
+              );
+            })}
+          </div>
+        ) : null}
         {schemeDataAvailable === false && section !== "primary" ? (
           <div role="status" className="mt-8 rounded-xl border border-amber-500/30 bg-amber-50 p-6 text-sm leading-6 text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
             The scheme table or its source rows are not available. Apply `supabase/learn_scheme_of_work.sql`, `supabase/curriculum_query_indexes.sql`, and the numbered files under `supabase/learn_scheme_of_work_seed/`, then reload.

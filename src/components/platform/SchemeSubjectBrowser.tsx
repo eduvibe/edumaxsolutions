@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { ChevronLeft } from "lucide-react";
 import { SchemeWeekList } from "@/components/platform/SchemeWeekList";
 import type { SchemeClassLevel, SchemeTerm, SchemeWeekSummary, Subject } from "@/lib/platform/types";
 
@@ -198,9 +197,11 @@ export function SchemeSubjectBrowser({
   return (
     <div className="min-h-[65vh] bg-[#e7eefc] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-6xl space-y-8 px-4 py-10">
-        <Link href={`/learn/subjects?section=${section}&term=${encodeURIComponent(term)}`} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 hover:underline dark:text-white/70">
-          <ChevronLeft className="h-4 w-4" /> Change subject
-        </Link>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/subjects?section=${section}&term=${encodeURIComponent(term)}`} className="hover:underline">{section === "jss" ? "Junior secondary" : "Senior secondary"} subjects</Link><span aria-hidden="true">›</span>
+          <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{selectedSubject?.name ?? subjectName}</span>
+        </nav>
 
         <header className="flex items-start gap-5">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#b7c6ff] text-2xl font-extrabold text-black">{(selectedSubject?.name ?? subjectName).slice(0, 1)}</div>

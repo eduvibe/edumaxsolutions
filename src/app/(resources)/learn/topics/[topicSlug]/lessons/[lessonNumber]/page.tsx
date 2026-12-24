@@ -50,23 +50,13 @@ export default async function LessonPage({ params }: PageProps) {
   return (
     <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-black/70 dark:text-white/70">
-          <Link
-            href={`/learn/subjects?section=${encodeURIComponent(topic.schoolSection ?? "primary")}`}
-            className="inline-flex items-center gap-2 hover:underline underline-offset-4"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Change subject
-          </Link>
-          <span>•</span>
-          <Link href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(topic.schoolSection ?? "primary")}`} className="hover:underline underline-offset-4">
-            Change topic
-          </Link>
-          <span>•</span>
-          <Link href={`/learn/topics/${topic.slug}`} className="hover:underline underline-offset-4">
-            View all sub-topics
-          </Link>
-        </div>
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/subjects?section=${encodeURIComponent(topic.schoolSection ?? "primary")}`} className="hover:underline">Browse subjects</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(topic.schoolSection ?? "primary")}`} className="hover:underline">{subject.name}</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/topics/${topic.slug}`} className="hover:underline">{topic.name}</Link><span aria-hidden="true">›</span>
+          <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">Lesson {lessonNumber}</span>
+        </nav>
 
         <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px] lg:items-start">
           <div className="space-y-4">

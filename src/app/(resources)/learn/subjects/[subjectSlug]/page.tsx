@@ -14,7 +14,7 @@ import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
 import type { SchemeClassLevel, SchemeTerm, SchemeWeekSummary } from "@/lib/platform/types";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Bookmark, ChevronLeft } from "lucide-react";
+import { ArrowRight, Bookmark } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -156,15 +156,11 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
     return (
       <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
         <div className="mx-auto max-w-6xl px-4 py-10">
-          <div className="flex items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link
-              href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`}
-              className="inline-flex items-center gap-2 hover:underline underline-offset-4"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Change subject
-            </Link>
-          </div>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+            <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+            <Link href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`} className="hover:underline">{sectionLabel} subjects</Link><span aria-hidden="true">›</span>
+            <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{subject.name}</span>
+          </nav>
 
           <div className="mt-8 flex items-start gap-5">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#b7c6ff] text-black">
@@ -229,6 +225,11 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
   return (
     <div className="bg-[#cbd7ff] dark:bg-[#1f2a44]">
       <div className="mx-auto max-w-6xl px-4 py-10">
+        <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`} className="hover:underline">{sectionLabel} subjects</Link><span aria-hidden="true">›</span>
+          <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{subject.name}</span>
+        </nav>
         <div className="flex items-start gap-5">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-black bg-[#cbd7ff] text-black dark:border-white dark:bg-[#1f2a44] dark:text-white">
             <div className="text-2xl font-extrabold">{subject.name.slice(0, 1)}</div>

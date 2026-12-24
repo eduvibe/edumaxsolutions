@@ -11,7 +11,18 @@ vi.mock("next/link", () => ({
 afterEach(() => cleanup());
 
 describe("Digital Technologies lesson stages", () => {
-  it("moves from the Oak-inspired overview through introduction, quizzes and pending video state", () => {
+  it("renders the JSS1 course label and lets learners open the authored lesson", () => {
+    const lesson = getDigitalTechnologyLesson("JSS1", 1, "First Term");
+    expect(lesson).toBeDefined();
+    render(<DigitalLessonExperience lesson={lesson!} backHref="/learn/subjects" nextHref="/learn/scheme/digital-technologies-JSS1-week-2" />);
+
+    expect(screen.getByText(/JSS 1 · Digital Technologies/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Introduction to Digital Technology" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Introduction/ }));
+    expect(screen.getByText(/I can name a digital device and explain what information it handles/)).toBeTruthy();
+  });
+
+  it("moves from the lesson overview through introduction, quizzes and pending video state", () => {
     const lesson = getDigitalTechnologyLesson("SS1", 1, "First Term");
     expect(lesson).toBeDefined();
     render(<DigitalLessonExperience lesson={lesson!} backHref="/learn/subjects" />);

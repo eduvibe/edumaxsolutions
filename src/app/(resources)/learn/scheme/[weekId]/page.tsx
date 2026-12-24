@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { DigitalLessonExperience } from "@/components/platform/DigitalLessonExperience";
+import { digitalTechnologiesJSS1Term1 } from "@/lib/platform/digital-technologies-jss1-term1";
 import { digitalTechnologiesSSTerm1, getDigitalTechnologyLesson } from "@/lib/platform/digital-technologies-ss-term1";
 import { getSchemeWeekDetailsById, listSchemeOfWorkWeekPage } from "@/lib/platform/store";
 import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
@@ -29,20 +30,23 @@ type PageProps = { params: Promise<{ weekId: string }> };
 
 export default async function SchemeTopicPage({ params }: PageProps) {
   const { weekId } = await params;
-  const localLessonMatch = weekId.match(/^digital-technologies-(SS[123])-week-(\d+)$/i);
+  const localLessonMatch = weekId.match(/^digital-technologies-(JSS1|SS[123])-week-(\d+)$/i);
   if (localLessonMatch) {
-    const classLevel = localLessonMatch[1].toUpperCase() as "SS1" | "SS2" | "SS3";
+    const classLevel = localLessonMatch[1].toUpperCase() as "JSS1" | "SS1" | "SS2" | "SS3";
     const lessonWeek = Number(localLessonMatch[2]);
     const authoredLesson = getDigitalTechnologyLesson(classLevel, lessonWeek, "First Term");
     if (!authoredLesson) notFound();
-    const classLessons = digitalTechnologiesSSTerm1.filter((item) => item.classLevel === classLevel).sort((a, b) => a.week - b.week);
+    const classLessons = [...digitalTechnologiesJSS1Term1, ...digitalTechnologiesSSTerm1]
+      .filter((item) => item.classLevel === classLevel)
+      .sort((a, b) => a.week - b.week);
     const position = classLessons.findIndex((item) => item.week === lessonWeek);
     const previousLesson = classLessons[position - 1];
     const nextLesson = classLessons[position + 1];
+    const section = classLevel.startsWith("JSS") ? "jss" : "sss";
     return (
       <DigitalLessonExperience
         lesson={authoredLesson}
-        backHref={`/learn/subjects/digital-technologies?section=sss&class=${classLevel}&term=${encodeURIComponent("First Term")}`}
+        backHref={`/learn/subjects/digital-technologies?section=${section}&class=${classLevel}&term=${encodeURIComponent("First Term")}`}
         previousHref={previousLesson ? `/learn/scheme/digital-technologies-${classLevel}-week-${previousLesson.week}` : undefined}
         nextHref={nextLesson ? `/learn/scheme/digital-technologies-${classLevel}-week-${nextLesson.week}` : undefined}
       />
@@ -76,7 +80,7 @@ export default async function SchemeTopicPage({ params }: PageProps) {
   const extras = teacher ? sourceDetails(week.details) : [];
   const topics = week.subtopics;
   const pageLabel = `Week ${week.weekNumber ?? week.sequenceNumber}`;
-  const authoredLesson = week.schoolSection === "sss"
+  const authoredLesson = week.schoolSection === "jss" || week.schoolSection === "sss"
     ? getDigitalTechnologyLesson(week.classLevel, week.weekNumber ?? week.sequenceNumber, week.term)
     : undefined;
 

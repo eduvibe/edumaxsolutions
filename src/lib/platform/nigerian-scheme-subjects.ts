@@ -17,6 +17,7 @@ export const nigerianSchemeSubjects: NigerianSchemeCatalogSubject[] = [
   { id: "ng-jss-crs", name: "Christian Religious Studies", slug: "christian-religious-studies", keyStages: ["JSS"], availableClassLevels: ["JSS1", "JSS2", "JSS3"] },
   { id: "ng-jss-computer-repairs", name: "Computer Hardware and GSM Repairs", slug: "computer-hardware-and-gsm-repairs", keyStages: ["JSS"], availableClassLevels: ["JSS1", "JSS2", "JSS3"] },
   { id: "ng-jss-cca", name: "Cultural and Creative Arts", slug: "cultural-and-creative-arts", keyStages: ["JSS"], availableClassLevels: ["JSS1", "JSS2", "JSS3"] },
+  { id: "ng-jss-digital-technologies", name: "Digital Technologies", slug: "digital-technologies", keyStages: ["JSS"], availableClassLevels: ["JSS1", "JSS2", "JSS3"] },
   { id: "ng-ss-digital-technologies", name: "Digital Technologies", slug: "digital-technologies", keyStages: ["SSS"], availableClassLevels: ["SS1", "SS2", "SS3"] },
   { id: "ng-jss-english", name: "English Studies", slug: "english-studies", keyStages: ["JSS"], availableClassLevels: ["JSS1", "JSS2", "JSS3"] },
   { id: "ng-ss-english", name: "English Language", slug: "english-language", keyStages: ["SSS"], availableClassLevels: ["SS1", "SS2", "SS3"] },

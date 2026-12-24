@@ -13,6 +13,12 @@ describe("offline Nigerian senior-secondary subject catalog", () => {
     expect(senior.length).toBeGreaterThan(20);
   });
 
+  it("includes JSS Digital Technologies from the supplied Nigerian scheme", () => {
+    const digital = nigerianSchemeSubjects.find((subject) => subject.id === "ng-jss-digital-technologies");
+    expect(digital?.name).toBe("Digital Technologies");
+    expect(digital?.availableClassLevels).toEqual(["JSS1", "JSS2", "JSS3"]);
+  });
+
   it("limits trade subjects to the class levels present in the supplied scheme rows", () => {
     const hardware = nigerianSchemeSubjects.find((subject) => subject.id === "ng-ss-computer-repairs");
     expect(hardware?.availableClassLevels).toEqual(["SS2", "SS3"]);

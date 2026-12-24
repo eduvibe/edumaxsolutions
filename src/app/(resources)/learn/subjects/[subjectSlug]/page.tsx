@@ -99,7 +99,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
     }
 
     if (schemeSubjectSlug === "digital-technologies" && !weekGroups.some((group) => group.weeks.length > 0)) {
-      return <DigitalTechnologiesTermBrowser classChoice={classChoice} term={term} />;
+      return <DigitalTechnologiesTermBrowser classChoice={classChoice} term={term} section={selectedSection} />;
     }
 
     const importedSubjectName = weekGroups[0]?.weeks[0]?.subjectName;

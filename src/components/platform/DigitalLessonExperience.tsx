@@ -61,7 +61,10 @@ export function DigitalLessonExperience({
   }
 
   const title = lesson.title;
-  const courseLabel = `${lesson.classLevel} · Digital Technologies`;
+  const classLabel = lesson.classLevel.startsWith("JSS")
+    ? `JSS ${lesson.classLevel.slice(3)}`
+    : `SSS ${lesson.classLevel.slice(2)}`;
+  const courseLabel = `${classLabel} · Digital Technologies`;
 
   return (
     <main className={`relative min-h-[calc(100vh-8rem)] overflow-hidden px-3 py-6 sm:px-6 sm:py-10 ${style?.bg ?? "bg-[#f4e8f3] dark:bg-[#0b0f14]"}`}>
@@ -161,7 +164,7 @@ export function DigitalLessonExperience({
             </div>
           ) : null}
 
-          {stage === "overview" ? <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500"><span>EduMax · Nigerian senior secondary curriculum</span>{previousHref ? <Link className="font-semibold text-slate-700 hover:underline" href={previousHref}>Previous topic</Link> : <span />}</div> : null}
+          {stage === "overview" ? <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500"><span>EduMax · Nigerian secondary curriculum</span>{previousHref ? <Link className="font-semibold text-slate-700 hover:underline" href={previousHref}>Previous topic</Link> : <span />}</div> : null}
         </section>
         {stage !== "overview" && stage !== "complete" ? <div className="mt-3 flex items-center justify-between px-1 text-xs font-medium text-slate-600"><span>EduMax Learn · {courseLabel}</span>{nextHref ? <Link href={nextHref} className="inline-flex items-center gap-1 hover:underline">Next topic <ExternalLink className="h-3 w-3" /></Link> : <span />}</div> : null}
       </div>

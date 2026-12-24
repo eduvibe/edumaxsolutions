@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { digitalTechnologiesJSS1Term1 } from "@/lib/platform/digital-technologies-jss1-term1";
 import { digitalTechnologiesSSTerm1, getDigitalTechnologyLesson } from "@/lib/platform/digital-technologies-ss-term1";
 
 describe("SS1–SS3 Digital Technologies first-term lesson batches", () => {
@@ -24,6 +25,42 @@ describe("SS1–SS3 Digital Technologies first-term lesson batches", () => {
       expect(lesson.successCriteria.length).toBeGreaterThan(0);
       expect(lesson.videoUrl).toBeNull();
       expect(lesson.videoStatus).toBe("awaiting-curation");
+      for (const question of [...lesson.starterQuiz, ...lesson.exitQuiz]) {
+        expect(question.options).toHaveLength(4);
+        expect(question.answer).toBeGreaterThanOrEqual(0);
+        expect(question.answer).toBeLessThan(question.options.length);
+        expect(question.feedback.length).toBeGreaterThan(10);
+      }
+    }
+  });
+});
+
+describe("JSS1 Digital Technologies first-term lesson batch", () => {
+  it("provides the eight teaching weeks from the supplied JSS1 sequence", () => {
+    expect(digitalTechnologiesJSS1Term1).toHaveLength(8);
+    expect(digitalTechnologiesJSS1Term1.map((item) => item.week)).toEqual([1, 2, 3, 4, 6, 8, 9, 10]);
+    expect(digitalTechnologiesJSS1Term1.map((item) => item.title)).toEqual([
+      "Introduction to Digital Technology",
+      "Historical Development of Digital Devices",
+      "Career Opportunities in Information Technology",
+      "Basic Computer Hardware Components I",
+      "Basic Computer Hardware Components II: Storage Units",
+      "Basic Software Concepts",
+      "Computer Booting and Shutdown Processes",
+      "MS Word: Introduction",
+    ]);
+    expect(getDigitalTechnologyLesson("JSS1", 10, "First Term")?.title).toBe("MS Word: Introduction");
+    expect(getDigitalTechnologyLesson("JSS1", 5, "First Term")).toBeUndefined();
+  });
+
+  it("keeps video links pending and checks every question has valid feedback and answer indexes", () => {
+    for (const lesson of digitalTechnologiesJSS1Term1) {
+      expect(lesson.classLevel).toBe("JSS1");
+      expect(lesson.videoUrl).toBeNull();
+      expect(lesson.videoStatus).toBe("awaiting-curation");
+      expect(lesson.objectives.length).toBeGreaterThan(0);
+      expect(lesson.teachingPoints.length).toBeGreaterThan(0);
+      expect(lesson.activity.instructions.length).toBeGreaterThan(0);
       for (const question of [...lesson.starterQuiz, ...lesson.exitQuiz]) {
         expect(question.options).toHaveLength(4);
         expect(question.answer).toBeGreaterThanOrEqual(0);

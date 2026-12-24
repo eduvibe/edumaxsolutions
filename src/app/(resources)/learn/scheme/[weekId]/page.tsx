@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
+import { DigitalLessonExperience } from "@/components/platform/DigitalLessonExperience";
+import { getDigitalTechnologyLesson } from "@/lib/platform/digital-technologies-ss-term1";
 import { getSchemeWeekDetailsById, listSchemeOfWorkWeekPage } from "@/lib/platform/store";
 import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
 import type { SchemeWeekSummary } from "@/lib/platform/types";
@@ -55,6 +57,25 @@ export default async function SchemeTopicPage({ params }: PageProps) {
   const extras = teacher ? sourceDetails(week.details) : [];
   const topics = week.subtopics;
   const pageLabel = `Week ${week.weekNumber ?? week.sequenceNumber}`;
+  const authoredLesson = week.schoolSection === "sss"
+    ? getDigitalTechnologyLesson(week.classLevel, week.weekNumber ?? week.sequenceNumber, week.term)
+    : undefined;
+
+  if (authoredLesson && subjectSlug === "digital-technologies") {
+    const authoredNeighbors = currentPageResult.weeks
+      .filter((item) => item.id !== week.id && getDigitalTechnologyLesson(item.classLevel, item.weekNumber ?? item.sequenceNumber, item.term))
+      .sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+    const priorAuthoredTopic = authoredNeighbors.filter((item) => item.sequenceNumber < week.sequenceNumber).at(-1);
+    const nextAuthoredTopic = authoredNeighbors.find((item) => item.sequenceNumber > week.sequenceNumber);
+    return (
+      <DigitalLessonExperience
+        lesson={authoredLesson}
+        backHref={backHref}
+        previousHref={priorAuthoredTopic ? `/learn/scheme/${encodeURIComponent(priorAuthoredTopic.id)}` : undefined}
+        nextHref={nextAuthoredTopic ? `/learn/scheme/${encodeURIComponent(nextAuthoredTopic.id)}` : undefined}
+      />
+    );
+  }
 
   return (
     <main className="min-h-[70vh] bg-[#f7f8fc] text-[#111827] dark:bg-[#0b0f14] dark:text-white">

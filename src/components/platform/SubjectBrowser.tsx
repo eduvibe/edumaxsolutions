@@ -3,7 +3,7 @@
 import type { SchemeTerm, Subject } from "@/lib/platform/types";
 import { ArrowRight, Atom, BookOpen, Calculator, FlaskConical, Globe, Landmark, Languages, Leaf, Monitor, Palette, Utensils } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type SchoolSection = "primary" | "jss" | "sss";
 
@@ -66,14 +66,6 @@ export function SubjectBrowser({
   const [section, setSection] = useState<SchoolSection>(initialSection ?? "primary");
   const [yearGroup, setYearGroup] = useState(initialYearGroup ?? "__all__");
   const [term, setTerm] = useState<SchemeTerm>(initialTerm ?? "First Term");
-  const [schemeSubjects, setSchemeSubjects] = useState(subjects);
-  const [schemeCatalogRefreshFailed, setSchemeCatalogRefreshFailed] = useState(false);
-  const lastSchemeQuery = useRef(`${initialSection ?? "primary"}|${initialTerm ?? "First Term"}`);
-
-  useEffect(() => {
-    setSchemeSubjects(subjects);
-  }, [subjects]);
-
   useEffect(() => {
     if (initialSection) setSection(initialSection);
   }, [initialSection]);
@@ -85,31 +77,6 @@ export function SubjectBrowser({
   useEffect(() => {
     setTerm(initialTerm ?? "First Term");
   }, [initialTerm]);
-
-  useEffect(() => {
-    if (section === "primary") return;
-    const key = `${section}|${term}`;
-    if (key === lastSchemeQuery.current) return;
-    lastSchemeQuery.current = key;
-    let active = true;
-    setSchemeCatalogRefreshFailed(false);
-    const query = new URLSearchParams({ section, term });
-    void fetch(`/api/curriculum/scheme-subjects?${query.toString()}`, { signal: AbortSignal.timeout(15_000) })
-      .then(async (response) => {
-        const payload = (await response.json()) as { subjects?: Array<Subject & { availableClassLevels?: string[] }> };
-        if (!response.ok || !payload.subjects) throw new Error("Unable to refresh subject list");
-        if (active) {
-          setSchemeSubjects(payload.subjects);
-          setSchemeCatalogRefreshFailed(false);
-        }
-      })
-      .catch(() => {
-        // Keep the server-rendered list if a refresh fails; don't imply the
-        // selected term has no subjects merely because the catalog request failed.
-        if (active) setSchemeCatalogRefreshFailed(true);
-      });
-    return () => { active = false; };
-  }, [section, term]);
 
   const filtersForUrl = (nextSection: SchoolSection, nextYearGroup: string, nextTerm: SchemeTerm) => {
     const query = new URLSearchParams({ section: nextSection });
@@ -128,12 +95,12 @@ export function SubjectBrowser({
 
   const filtered = useMemo(() => {
     const allowed = sectionKeyStages(section);
-    const browseSubjects = section === "primary" ? allSubjects ?? schemeSubjects : schemeSubjects;
+    const browseSubjects = section === "primary" ? allSubjects ?? subjects : subjects;
     return [...browseSubjects]
       .filter((subject) => allowed.some((stage) => (subject.keyStages ?? []).includes(stage)))
       .filter((subject) => section === "primary" || yearGroup === "__all__" || !subject.availableClassLevels || subject.availableClassLevels.includes(classParam))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [allSubjects, classParam, schemeSubjects, section, yearGroup]);
+  }, [allSubjects, classParam, subjects, section, yearGroup]);
   const classOptions = section === "primary"
     ? ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6"]
     : section === "jss"
@@ -226,20 +193,16 @@ export function SubjectBrowser({
           <span className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-slate-600 shadow-sm dark:bg-white/10 dark:text-slate-300">{filtered.length} subjects</span>
         </div>
 
-        {schemeCatalogRefreshFailed && section !== "primary" ? (
-          <div role="status" className="mt-6 rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
-            Could not refresh class and term availability. The list may reflect the previous selection; open a subject to verify its imported entries.
-          </div>
-        ) : null}
-
         {filtered.length > 0 ? (
           <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((subject) => {
               const Icon = iconForSubject(subject.name);
               const subjectStats = stats[subject.slug]?.[section];
+              const defaultClass = subject.availableClassLevels?.find((level) => level.toUpperCase().startsWith(section === "jss" ? "JSS" : "SS")) ?? (section === "jss" ? "JSS1" : "SS1");
+              const targetClass = yearGroup === "__all__" ? defaultClass : classParam;
               const destination = section === "primary"
                 ? `/learn/subjects/${subject.slug}?section=primary${yearGroup !== "__all__" ? `&year=${encodeURIComponent(yearGroup)}` : ""}`
-                : `/learn/subjects/${subject.slug}?section=${section}&class=${classParam}&term=${encodeURIComponent(term)}`;
+                : `/learn/subjects/${subject.slug}?section=${section}&class=${targetClass}&term=${encodeURIComponent(term)}`;
               const available = subject.availableClassLevels?.map((level) => classLabels[level] ?? level) ?? [];
               return (
                 <Link key={subject.id} href={destination} className="group flex min-h-48 flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:hover:border-indigo-300/50">

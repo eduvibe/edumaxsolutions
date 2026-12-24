@@ -71,7 +71,7 @@ export function SchemeSubjectBrowser({
   databaseError: boolean;
 }) {
   const [subjectSlug, setSubjectSlug] = useState(initialSubjectSlug);
-  const [subjectCatalog, setSubjectCatalog] = useState(subjects);
+  const subjectCatalog = subjects;
   const [classChoice, setClassChoice] = useState<ClassChoice>(initialClassChoice);
   const [section, setSection] = useState(initialSection);
   const [term, setTerm] = useState(initialTerm);
@@ -156,28 +156,13 @@ export function SchemeSubjectBrowser({
     void loadSelection(nextSubject, nextClass, nextSection, term, 0);
   }
 
-  async function changeTerm(nextTerm: SchemeTerm) {
-    const catalogRequest = ++requestNumber.current;
+  function changeTerm(nextTerm: SchemeTerm) {
     setTerm(nextTerm);
     setPage(0);
-    let nextCatalog = subjectCatalog;
-    try {
-      const query = new URLSearchParams({ section, term: nextTerm });
-      const response = await fetch(`/api/curriculum/scheme-subjects?${query.toString()}`, { signal: AbortSignal.timeout(15_000) });
-      const payload = (await response.json()) as { subjects?: SchemePickerSubject[] };
-      if (!response.ok || !payload.subjects) throw new Error("Unable to refresh available subjects");
-      nextCatalog = payload.subjects;
-      setSubjectCatalog(nextCatalog);
-    } catch {
-      // Keep the current dropdown if the optional catalog refresh fails; the
-      // scoped topic request below still reports whether this term has rows.
-    }
-    if (catalogRequest !== requestNumber.current) return;
-    const available = subjectsForSelection(nextCatalog, classChoice, section);
-    const nextSubject = available.some((subject) => subject.slug === subjectSlug) ? subjectSlug : available[0]?.slug ?? subjectSlug;
-    setSubjectSlug(nextSubject);
-    updateUrl(nextSubject, classChoice, section, nextTerm, 0);
-    void loadSelection(nextSubject, classChoice, section, nextTerm, 0);
+    // Subject names are stable across terms and supplied in the server-rendered
+    // catalog. Only fetch the selected subject's paginated topics for this term.
+    updateUrl(subjectSlug, classChoice, section, nextTerm, 0);
+    void loadSelection(subjectSlug, classChoice, section, nextTerm, 0);
   }
 
   function changePage(nextPage: number) {
@@ -221,7 +206,7 @@ export function SchemeSubjectBrowser({
           </label>
           <label className="grid gap-2 text-xs font-bold uppercase tracking-wide text-black/60 dark:text-white/60">Class
             <select value={classChoice} onChange={(event) => changeClass(event.target.value)} className="h-12 rounded-xl border border-black/15 bg-white px-3 text-sm font-semibold text-black dark:border-white/15 dark:bg-[#161616] dark:text-white">
-              <option value="all">All classes</option>
+              <option value="all">Compare all classes</option>
               {schemeClasses.filter((item) => item.value.startsWith(section === "jss" ? "JSS" : "SS")).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select>
           </label>

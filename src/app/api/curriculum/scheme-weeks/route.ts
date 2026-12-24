@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     const result = await listSchemeOfWorkWeekPage(classLevel as SchemeClassLevel, term as SchemeTerm, subjectSlug, page);
     return NextResponse.json(result, {
       status: 200,
-      headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" },
+      headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" },
     });
   } catch (error) {
     return NextResponse.json({ error: publicServiceError(error, "curriculum.scheme-weeks") }, { status: 400 });

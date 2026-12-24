@@ -53,9 +53,10 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const term = terms.includes(sp?.term as SchemeTerm) ? sp?.term as SchemeTerm : "First Term";
   const env = getPlatformPublicEnv();
   const schemeDataAvailable = env.platformMode === "supabase" && env.supabaseConfigured;
-  const [catalogSubjects, importedSubjects] = await Promise.all([
+  const [catalogSubjects, jssSchemeSubjects, sssSchemeSubjects] = await Promise.all([
     listCurriculumSubjects(),
-    listSchemeSubjects(section, term).catch(() => null),
+    listSchemeSubjects("jss").catch(() => null),
+    listSchemeSubjects("sss").catch(() => null),
   ]);
   const subjectAliases: Record<string, string> = {
     "social-citizenship-studies": "social-and-citizenship-studies",
@@ -63,15 +64,30 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const canonicalCatalog = catalogSubjects.filter((subject) =>
     !subjectAliases[subject.slug] || !catalogSubjects.some((candidate) => candidate.slug === subjectAliases[subject.slug])
   );
-  // The imported scheme is its own source of truth; canonical Learn subjects may
-  // not yet have matching topic records or identical class-stage metadata.
+  // Scheme subject names and availability are stable across terms, so supply
+  // both section catalogs from the server once instead of refetching on each
+  // client-side level or term change.
   const catalogBySlug = new Map(canonicalCatalog.map((subject) => [subject.slug, subject]));
-  const subjects = importedSubjects === null
-    ? canonicalCatalog.filter((subject) => (subject.keyStages ?? []).includes(section === "jss" ? "JSS" : "SSS"))
-    : importedSubjects.map((schemeSubject) => ({
-        ...(catalogBySlug.get(schemeSubject.slug) ?? schemeSubject),
-        availableClassLevels: schemeSubject.availableClassLevels,
-      }));
+  const subjectsBySlug = new Map<string, (typeof canonicalCatalog)[number] & { availableClassLevels?: string[] }>();
+  const sectionCatalogs = [
+    { imported: jssSchemeSubjects, stages: ["JSS", "KS3"] },
+    { imported: sssSchemeSubjects, stages: ["SSS", "KS4"] },
+  ] as const;
+  for (const { imported, stages } of sectionCatalogs) {
+    const sectionSubjects: Array<(typeof canonicalCatalog)[number] & { availableClassLevels?: string[] }> = imported ?? canonicalCatalog.filter((subject) => stages.some((stage) => (subject.keyStages ?? []).includes(stage)));
+    for (const schemeSubject of sectionSubjects) {
+      const catalogSubject = catalogBySlug.get(schemeSubject.slug) ?? schemeSubject;
+      const existing = subjectsBySlug.get(schemeSubject.slug);
+      subjectsBySlug.set(schemeSubject.slug, existing
+        ? {
+            ...existing,
+            keyStages: [...new Set([...(existing.keyStages ?? []), ...(schemeSubject.keyStages ?? [])])],
+            availableClassLevels: [...new Set([...(existing.availableClassLevels ?? []), ...(schemeSubject.availableClassLevels ?? [])])],
+          }
+        : { ...catalogSubject, availableClassLevels: schemeSubject.availableClassLevels });
+    }
+  }
+  const subjects = [...subjectsBySlug.values()];
 
   return (
     <SubjectBrowser

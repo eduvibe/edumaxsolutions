@@ -417,7 +417,7 @@ const cachedSchemeWeekPage = unstable_cache(
     } satisfies SchemeWeekSummary));
   },
   ["scheme-week-page-v2"],
-  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+  { revalidate: 3_600, tags: ["curriculum-scheme-weeks"] },
 );
 
 const cachedSchemeWeekCount = unstable_cache(
@@ -431,8 +431,8 @@ const cachedSchemeWeekCount = unstable_cache(
     if (error) throw error;
     return count ?? 0;
   },
-  ["scheme-week-count-v2"],
-  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+  ["scheme-week-count-v3"],
+  { revalidate: 3_600, tags: ["curriculum-scheme-weeks"] },
 );
 
 const cachedSchemeWeekDetailById = unstable_cache(
@@ -445,8 +445,8 @@ const cachedSchemeWeekDetailById = unstable_cache(
     if (error) throw error;
     return data ? mapSchemeWeekRow(data as DbRow) : null;
   },
-  ["scheme-week-details-v1"],
-  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+  ["scheme-week-details-v2"],
+  { revalidate: 3_600, tags: ["curriculum-scheme-weeks"] },
 );
 
 export async function listSchemeOfWorkWeekPage(
@@ -476,7 +476,7 @@ export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<S
 export type SchemeCatalogSubject = Subject & { availableClassLevels: SchemeClassLevel[] };
 
 const cachedSchemeSubjects = unstable_cache(
-  async (section: "jss" | "sss", term: SchemeTerm) => {
+  async (section: "jss" | "sss") => {
     const pageSize = 500;
     const catalog = new Map<string, { subject: SchemeCatalogSubject; levels: Set<SchemeClassLevel> }>();
     const classLevels = new Set<string>(["JSS1", "JSS2", "JSS3", "SS1", "SS2", "SS3"]);
@@ -489,7 +489,6 @@ const cachedSchemeSubjects = unstable_cache(
         .from("curriculum_scheme_weeks")
         .select("class_level,subject_name,subject_slug")
         .eq("school_section", section)
-        .eq("term", term)
         .order("subject_slug", { ascending: true })
         .order("class_level", { ascending: true })
         .order("id", { ascending: true })
@@ -527,13 +526,13 @@ const cachedSchemeSubjects = unstable_cache(
       .map(({ subject, levels }) => ({ ...subject, availableClassLevels: [...levels].sort() }))
       .sort((a, b) => a.name.localeCompare(b.name));
   },
-  ["scheme-subjects-v3-direct-table"],
-  { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
+  ["scheme-subjects-v4-section-wide"],
+  { revalidate: 86_400, tags: ["curriculum-scheme-weeks"] },
 );
 
-export async function listSchemeSubjects(section: "jss" | "sss", term: SchemeTerm): Promise<SchemeCatalogSubject[]> {
+export async function listSchemeSubjects(section: "jss" | "sss"): Promise<SchemeCatalogSubject[]> {
   if (!isSupabaseEnabled()) return [];
-  return cachedSchemeSubjects(section, term);
+  return cachedSchemeSubjects(section);
 }
 
 export async function getCurriculumTopicBySlug(topicSlug: string): Promise<Topic | undefined> {

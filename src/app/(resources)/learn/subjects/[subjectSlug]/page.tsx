@@ -103,7 +103,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
       : displaySchemeSubjectName(schemeSubjectSlug, schemeSubjectSlug.replace(/[-_]+/g, " ")));
     const [catalogSubjects, importedSubjects] = await Promise.all([
       listCurriculumSubjects(),
-      listSchemeSubjects(selectedSection, term).catch(() => null),
+      listSchemeSubjects(selectedSection).catch(() => null),
     ]);
     const subjectOptions = importedSubjects === null
       ? catalogSubjects

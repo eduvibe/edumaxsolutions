@@ -55,7 +55,7 @@ export default async function AdminPage() {
       <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 md:py-14">
         <header className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-black/65 dark:text-white/65">
-            <Link href="/learn" className="hover:underline underline-offset-4">EduMax Learn</Link>
+            <Link href="/learn" className="hover:underline underline-offset-4" prefetch={false}>EduMax Learn</Link>
             <span aria-hidden="true">/</span>
             <span className="text-black dark:text-white">Editorial dashboard</span>
           </div>
@@ -88,6 +88,7 @@ export default async function AdminPage() {
                     key={href}
                     href={href}
                     className="group rounded-2xl border border-black/10 bg-white/60 p-6 transition-colors hover:border-black/20 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20 dark:hover:bg-white/10"
+                    prefetch={false}
                   >
                     <div className="flex items-start gap-4">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-white/10 dark:text-white">

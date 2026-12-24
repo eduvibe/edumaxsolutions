@@ -19,7 +19,7 @@ export default function TeacherApplyPage() {
             </p>
             <div className="text-sm text-black/70 dark:text-white/70">
               Already approved?{" "}
-              <Link href="/learn/teacher/login" className="font-semibold hover:underline underline-offset-4">
+              <Link href="/learn/teacher/login" className="font-semibold hover:underline underline-offset-4" prefetch={false}>
                 Sign in
               </Link>
               .

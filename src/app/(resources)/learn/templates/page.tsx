@@ -21,6 +21,7 @@ export default async function TemplatesPage() {
             <Link
               href="/learn/subjects?section=primary"
               className="text-sm font-semibold text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white"
+              prefetch={false}
             >
               For students
             </Link>
@@ -98,7 +99,7 @@ export default async function TemplatesPage() {
                       asChild
                       className="flex-1 rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90"
                     >
-                      <Link href={`/api/templates/${t.id}`}>
+                      <Link href={`/api/templates/${t.id}`} prefetch={false}>
                         <Download className="mr-2 h-4 w-4" />
                         Download
                       </Link>

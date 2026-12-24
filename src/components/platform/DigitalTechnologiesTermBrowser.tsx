@@ -41,8 +41,8 @@ export function DigitalTechnologiesTermBrowser({
     <main className="min-h-[65vh] bg-[#e7eefc] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-5xl space-y-7 px-4 py-8 sm:px-6 sm:py-10">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
-          <Link href={`/learn/subjects?section=${section}`} className="hover:underline">{section === "jss" ? "Junior" : "Senior"} secondary subjects</Link><span aria-hidden="true">›</span>
+          <Link href="/learn" prefetch={false} className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/subjects?section=${section}`} prefetch={false} className="hover:underline">{section === "jss" ? "Junior" : "Senior"} secondary subjects</Link><span aria-hidden="true">›</span>
           <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">Digital Technologies</span>
         </nav>
 
@@ -57,11 +57,11 @@ export function DigitalTechnologiesTermBrowser({
 
         <div className="flex flex-wrap gap-2" aria-label="Choose class">
           {classes.map((item) => (
-            <Link key={item.value} href={`/learn/subjects/digital-technologies?section=${section}&class=${item.value}&term=${encodeURIComponent(term)}`} aria-current={classChoice === item.value ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition ${classChoice === item.value ? "border-indigo-900 bg-indigo-900 text-white" : "border-black/10 bg-white text-slate-700 hover:border-indigo-300 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"}`}>
+            <Link key={item.value} href={`/learn/subjects/digital-technologies?section=${section}&class=${item.value}&term=${encodeURIComponent(term)}`} prefetch={false} aria-current={classChoice === item.value ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition ${classChoice === item.value ? "border-indigo-900 bg-indigo-900 text-white" : "border-black/10 bg-white text-slate-700 hover:border-indigo-300 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"}`}>
               {item.label}
             </Link>
           ))}
-          <Link href={`/learn/subjects/digital-technologies?section=${section}&class=all&term=${encodeURIComponent(term)}`} aria-current={classChoice === "all" ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition ${classChoice === "all" ? "border-indigo-900 bg-indigo-900 text-white" : "border-black/10 bg-white text-slate-700 hover:border-indigo-300 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"}`}>
+          <Link href={`/learn/subjects/digital-technologies?section=${section}&class=all&term=${encodeURIComponent(term)}`} prefetch={false} aria-current={classChoice === "all" ? "page" : undefined} className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold transition ${classChoice === "all" ? "border-indigo-900 bg-indigo-900 text-white" : "border-black/10 bg-white text-slate-700 hover:border-indigo-300 dark:border-white/15 dark:bg-white/5 dark:text-slate-200"}`}>
             All classes
           </Link>
         </div>
@@ -84,7 +84,7 @@ export function DigitalTechnologiesTermBrowser({
                   <ol className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm dark:border-white/10 dark:bg-white/5">
                     {levelLessons.map((item) => (
                       <li key={`${item.classLevel}-${item.week}`} className="border-b border-black/10 last:border-0 dark:border-white/10">
-                        <Link href={`/learn/scheme/digital-technologies-${item.classLevel}-week-${item.week}`} className="group flex min-h-[72px] items-center gap-4 px-4 py-4 transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 dark:hover:bg-white/[0.06]">
+                        <Link href={`/learn/scheme/digital-technologies-${item.classLevel}-week-${item.week}`} prefetch={false} className="group flex min-h-[72px] items-center gap-4 px-4 py-4 transition-colors hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-700 dark:hover:bg-white/[0.06]">
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e7eefc] text-sm font-extrabold text-slate-900 dark:bg-white/10 dark:text-white"><BookOpen className="h-4 w-4" /></span>
                           <span className="min-w-0 flex-1"><span className="block font-bold text-slate-950 dark:text-white">{item.title}</span><span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">Week {item.week} · {item.exitQuiz.length} exit-check questions · Video link pending review</span></span>
                           <CheckCircle2 className="hidden h-4 w-4 shrink-0 text-emerald-700 sm:block" aria-label="Lesson content ready" />

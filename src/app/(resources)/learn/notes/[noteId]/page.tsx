@@ -29,7 +29,7 @@ export default async function NotePage({ params }: PageProps) {
       <NoteViewTracker noteId={note.id} />
 
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <Link href="/learn" className="text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white">
+        <Link href="/learn" prefetch={false} className="text-black/70 hover:text-black dark:text-white/70 dark:hover:text-white">
           Resources
         </Link>
         {subject ? (
@@ -57,7 +57,7 @@ export default async function NotePage({ params }: PageProps) {
           </StudentActionButton>
         ) : (
           <Button asChild className="rounded-full">
-            <Link href={`/api/notes/${note.id}/download`}>Download</Link>
+            <Link href={`/api/notes/${note.id}/download`} prefetch={false}>Download</Link>
           </Button>
         )}
         <Button
@@ -65,7 +65,7 @@ export default async function NotePage({ params }: PageProps) {
           variant="secondary"
           className="rounded-full bg-black/5 text-black hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15"
         >
-          <Link href="/learn">Browse more</Link>
+          <Link href="/learn" prefetch={false}>Browse more</Link>
         </Button>
       </div>
     </div>

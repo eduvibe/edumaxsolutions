@@ -22,12 +22,12 @@ export default async function QuizPage({ params, searchParams }: PageProps) {
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-6xl px-4 py-10">
         <div className="flex flex-wrap items-center gap-2 text-sm text-black/70 dark:text-white/70">
-          <Link href={`/learn/topics/${topic.slug}`} className="inline-flex items-center gap-2 hover:underline underline-offset-4">
+          <Link href={`/learn/topics/${topic.slug}`} prefetch={false} className="inline-flex items-center gap-2 hover:underline underline-offset-4">
             <ChevronLeft className="h-4 w-4" />
             Back to topic
           </Link>
           <span>•</span>
-          <Link href="/learn" className="hover:underline underline-offset-4">
+          <Link href="/learn" prefetch={false} className="hover:underline underline-offset-4">
             Browse resources
           </Link>
         </div>

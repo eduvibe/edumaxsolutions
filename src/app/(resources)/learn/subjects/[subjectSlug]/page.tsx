@@ -162,8 +162,8 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
       <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
         <div className="mx-auto max-w-6xl px-4 py-10">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-            <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
-            <Link href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`} className="hover:underline">{sectionLabel} subjects</Link><span aria-hidden="true">›</span>
+            <Link href="/learn" prefetch={false} className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+            <Link href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`} prefetch={false} className="hover:underline">{sectionLabel} subjects</Link><span aria-hidden="true">›</span>
             <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{subject.name}</span>
           </nav>
 
@@ -199,6 +199,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                     <Link
                       key={t.id}
                       href={`/learn/topics/${t.slug}`}
+                      prefetch={false}
                       className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-white/10 dark:hover:bg-white/10"
                     >
                       <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/40 text-sm font-extrabold text-black dark:bg-white/10 dark:text-white">
@@ -231,8 +232,8 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
     <div className="bg-[#cbd7ff] dark:bg-[#1f2a44]">
       <div className="mx-auto max-w-6xl px-4 py-10">
         <nav aria-label="Breadcrumb" className="mb-7 flex flex-wrap items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
-          <Link href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`} className="hover:underline">{sectionLabel} subjects</Link><span aria-hidden="true">›</span>
+          <Link href="/learn" prefetch={false} className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/subjects${section ? `?section=${encodeURIComponent(section)}` : ""}`} prefetch={false} className="hover:underline">{sectionLabel} subjects</Link><span aria-hidden="true">›</span>
           <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{subject.name}</span>
         </nav>
         <div className="flex items-start gap-5">
@@ -262,7 +263,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                     <div className="text-sm text-black/70 dark:text-white/70">
                       Browse the topics currently available for this subject and class.
                     </div>
-                    <Link href="#curriculum-topics" className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-black px-4 text-sm font-medium text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
+                    <Link href="#curriculum-topics" className="mt-2 inline-flex h-10 items-center justify-center rounded-md bg-black px-4 text-sm font-medium text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90" prefetch={false}>
                       Browse topics
                     </Link>
                   </div>
@@ -292,7 +293,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                     </div>
 
                     <Link
-                      href={`/learn/subjects/${subject.slug}${section ? `?section=${section}` : ""}`}
+                      href={`/learn/subjects/${subject.slug}${section ? `?section=${section}` : ""}`} prefetch={false}
                       className="hidden items-center gap-2 text-sm font-semibold text-black/80 hover:underline underline-offset-4 dark:text-white/80 lg:flex"
                     >
                       Full {section === "primary" ? "primary" : section === "jss" ? "junior" : section === "sss" ? "senior" : ""} curriculum
@@ -342,7 +343,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                               variant="secondary"
                               className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                             >
-                              <Link href={`/learn/topics/${t.slug}`}>View</Link>
+                              <Link href={`/learn/topics/${t.slug}`} prefetch={false}>View</Link>
                             </Button>
                           </div>
                         );
@@ -363,7 +364,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                     {["All", ...years].map((y) => (
                       <Link
                         key={y}
-                        href={`/learn/subjects/${subject.slug}?${section ? `section=${encodeURIComponent(section)}&` : ""}year=${encodeURIComponent(y)}&thread=${encodeURIComponent(threadFilter)}`}
+                        href={`/learn/subjects/${subject.slug}?${section ? `section=${encodeURIComponent(section)}&` : ""}year=${encodeURIComponent(y)}&thread=${encodeURIComponent(threadFilter)}`} prefetch={false}
                         className={cn(
                           "rounded-md border-2 px-4 py-2 text-sm font-semibold",
                           y === yearFilter
@@ -385,7 +386,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                       return (
                         <Link
                           key={th}
-                          href={`/learn/subjects/${subject.slug}?${section ? `section=${encodeURIComponent(section)}&` : ""}year=${encodeURIComponent(yearFilter)}&thread=${encodeURIComponent(th)}`}
+                          href={`/learn/subjects/${subject.slug}?${section ? `section=${encodeURIComponent(section)}&` : ""}year=${encodeURIComponent(yearFilter)}&thread=${encodeURIComponent(th)}`} prefetch={false}
                           className={cn(
                             "flex items-center gap-3 rounded-md border-2 px-4 py-3 text-sm",
                             active
@@ -422,21 +423,21 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                       variant="secondary"
                       className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                     >
-                      <Link href="/learn/teacher/upload-template?type=slides">Upload slides</Link>
+                      <Link href="/learn/teacher/upload-template?type=slides" prefetch={false}>Upload slides</Link>
                     </Button>
                     <Button
                       asChild
                       variant="secondary"
                       className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                     >
-                      <Link href="/learn/teacher/upload-template?type=worksheet">Upload worksheet</Link>
+                      <Link href="/learn/teacher/upload-template?type=worksheet" prefetch={false}>Upload worksheet</Link>
                     </Button>
                     <Button
                       asChild
                       variant="secondary"
                       className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                     >
-                      <Link href={`/learn/teacher/create-question?subjectSlug=${encodeURIComponent(subject.slug)}`}>
+                      <Link href={`/learn/teacher/create-question?subjectSlug=${encodeURIComponent(subject.slug)}`} prefetch={false}>
                         Create quiz
                       </Link>
                     </Button>
@@ -445,7 +446,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                       variant="secondary"
                       className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                     >
-                      <Link href={`/learn/teacher/create-essay?subjectSlug=${encodeURIComponent(subject.slug)}`}>
+                      <Link href={`/learn/teacher/create-essay?subjectSlug=${encodeURIComponent(subject.slug)}`} prefetch={false}>
                         Create essay
                       </Link>
                     </Button>
@@ -454,7 +455,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                       variant="secondary"
                       className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                     >
-                      <Link href={`/learn/teacher/notes/create?subjectSlug=${encodeURIComponent(subject.slug)}`}>
+                      <Link href={`/learn/teacher/notes/create?subjectSlug=${encodeURIComponent(subject.slug)}`} prefetch={false}>
                         Create note
                       </Link>
                     </Button>

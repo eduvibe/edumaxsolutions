@@ -38,8 +38,8 @@ export default async function LearnPage({ searchParams }: PageProps) {
               <h1 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 dark:text-white sm:text-5xl lg:text-6xl">Explore learning, one topic at a time.</h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-700 dark:text-slate-300">Choose a school level, find a subject, then move from its topics into the lesson resources available for each one.</p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <Button asChild className="h-11 rounded-md bg-[#202124] px-5 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-white/90"><Link href="/learn/subjects?section=primary">Browse subjects<ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-                <Button asChild variant="outline" className="h-11 rounded-md border-black/25 bg-white/70 px-5 dark:border-white/25 dark:bg-white/5"><Link href="/learn/teacher/login">Teacher resources</Link></Button>
+                <Button asChild className="h-11 rounded-md bg-[#202124] px-5 text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-white/90"><Link href="/learn/subjects?section=primary" prefetch={false}>Browse subjects<ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+                <Button asChild variant="outline" className="h-11 rounded-md border-black/25 bg-white/70 px-5 dark:border-white/25 dark:bg-white/5"><Link href="/learn/teacher/login" prefetch={false}>Teacher resources</Link></Button>
               </div>
             </div>
 
@@ -63,7 +63,7 @@ export default async function LearnPage({ searchParams }: PageProps) {
           </div>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             {levels.map(({ title, range, href, icon: Icon, tint, detail }) => (
-              <Link key={href} href={href} className="group rounded-2xl border border-black/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-white/5 dark:hover:border-indigo-300/50">
+              <Link key={href} href={href} className="group rounded-2xl border border-black/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md dark:border-white/10 dark:bg-white/5 dark:hover:border-indigo-300/50" prefetch={false}>
                 <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${tint} text-slate-900 dark:bg-white/10 dark:text-white`}><Icon className="h-6 w-6" aria-hidden="true" /></div>
                 <div className="mt-5 flex items-start justify-between gap-3">
                   <div><h3 className="text-lg font-bold">{title}</h3><p className="mt-1 text-sm font-semibold text-indigo-700 dark:text-indigo-300">{range}</p></div>
@@ -78,7 +78,7 @@ export default async function LearnPage({ searchParams }: PageProps) {
         <section className="border-y border-black/5 bg-white py-9 dark:border-white/10 dark:bg-white/[0.03]">
           <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
             <div><h2 className="font-bold">For teachers</h2><p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Open the resource workspace to prepare and contribute teaching materials.</p></div>
-            <Button asChild variant="outline" className="w-fit rounded-md border-black/20 dark:border-white/20"><Link href="/learn/teacher/login">Open teacher resources<ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            <Button asChild variant="outline" className="w-fit rounded-md border-black/20 dark:border-white/20"><Link href="/learn/teacher/login" prefetch={false}>Open teacher resources<ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           </div>
         </section>
       </div>
@@ -121,6 +121,7 @@ export default async function LearnPage({ searchParams }: PageProps) {
                     <Link
                       key={s.id}
                       href={`/learn/subjects/${s.slug}`}
+                      prefetch={false}
                       className="rounded-2xl border border-foreground/20 bg-transparent px-4 py-3 transition-colors hover:bg-foreground/5 hover:border-foreground/35 dark:border-foreground/20 dark:hover:bg-foreground/10 dark:hover:border-foreground/35"
                     >
                       <div className="text-sm font-semibold tracking-tight">{s.name}</div>
@@ -158,7 +159,7 @@ export default async function LearnPage({ searchParams }: PageProps) {
                             <TableCell className="font-medium">{t.name}</TableCell>
                             <TableCell className="text-right">
                               <Button asChild size="sm" variant="ghost" className="rounded-full">
-                                <Link href={`/learn/topics/${t.slug}`}>View</Link>
+                                <Link href={`/learn/topics/${t.slug}`} prefetch={false}>View</Link>
                               </Button>
                             </TableCell>
                           </TableRow>
@@ -195,7 +196,7 @@ export default async function LearnPage({ searchParams }: PageProps) {
                             <TableCell className="font-medium">{n.title}</TableCell>
                             <TableCell className="text-right">
                               <Button asChild size="sm" variant="ghost" className="rounded-full">
-                                <Link href={`/learn/notes/${n.id}`}>Read</Link>
+                                <Link href={`/learn/notes/${n.id}`} prefetch={false}>Read</Link>
                               </Button>
                             </TableCell>
                           </TableRow>

@@ -66,6 +66,7 @@ export default async function TeacherResourcesPage() {
               key={href}
               href={href}
               className="group flex min-h-48 flex-col rounded-2xl border border-black/10 bg-white/70 p-5 transition-colors hover:border-black/20 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:border-white/20 dark:hover:bg-white/10"
+              prefetch={false}
             >
               <span className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-white/10 dark:text-white">
                 <Icon className="h-5 w-5" aria-hidden="true" />

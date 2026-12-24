@@ -183,8 +183,8 @@ export function SchemeSubjectBrowser({
     <div className="min-h-[65vh] bg-[#e7eefc] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-6xl space-y-8 px-4 py-10">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
-          <Link href={`/learn/subjects?section=${section}&term=${encodeURIComponent(term)}`} className="hover:underline">{section === "jss" ? "Junior secondary" : "Senior secondary"} subjects</Link><span aria-hidden="true">›</span>
+          <Link href="/learn" prefetch={false} className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+          <Link href={`/learn/subjects?section=${section}&term=${encodeURIComponent(term)}`} prefetch={false} className="hover:underline">{section === "jss" ? "Junior secondary" : "Senior secondary"} subjects</Link><span aria-hidden="true">›</span>
           <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{selectedSubject?.name ?? subjectName}</span>
         </nav>
 

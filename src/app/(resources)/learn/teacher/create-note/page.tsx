@@ -23,12 +23,14 @@ export default async function CreateNotePage() {
           <Link
             href="/learn/teacher/topic-notes"
             className="rounded-xl border border-black/10 bg-white/10 p-4 text-sm font-semibold text-black hover:bg-white/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+            prefetch={false}
           >
             Official topic notes (suggest edits)
           </Link>
           <Link
             href="/learn/teacher/notes/create"
             className="rounded-xl border border-black/10 bg-white/10 p-4 text-sm font-semibold text-black hover:bg-white/20 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+            prefetch={false}
           >
             Resource notes (create a note for students)
           </Link>

@@ -18,11 +18,11 @@ export default async function NoteSuggestionReviewPage({ params }: { params: Pro
       <div className="mx-auto max-w-6xl px-4 py-10 space-y-6">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-black/80 dark:text-white/80">
-            <Link href="/learn/teacher/resources" className="hover:underline underline-offset-4">
+            <Link href="/learn/teacher/resources" className="hover:underline underline-offset-4" prefetch={false}>
               Teacher resources
             </Link>
             <span className="text-black/40 dark:text-white/40">•</span>
-            <Link href="/learn/teacher/note-suggestions" className="hover:underline underline-offset-4">
+            <Link href="/learn/teacher/note-suggestions" className="hover:underline underline-offset-4" prefetch={false}>
               Note suggestions
             </Link>
             <span className="text-black/40 dark:text-white/40">•</span>

@@ -67,13 +67,13 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
             <nav aria-label="Choose a learning portal" className="mx-auto flex h-9 max-w-7xl items-center gap-1 px-4 text-xs font-semibold sm:px-6">
               {isTeacherArea ? (
                 <>
-                  <Link href="/learn/teacher/login" aria-current="page" className="inline-flex h-9 items-center border-b-2 border-white px-3 text-white">Teachers</Link>
-                  <Link href="/learn/subjects?section=primary" className="inline-flex h-9 items-center px-3 text-white/75 transition hover:bg-white/10 hover:text-white">Go to pupils</Link>
+                  <Link href="/learn/teacher/login" aria-current="page" className="inline-flex h-9 items-center border-b-2 border-white px-3 text-white" prefetch={false}>Teachers</Link>
+                  <Link href="/learn/subjects?section=primary" prefetch={false} className="inline-flex h-9 items-center px-3 text-white/75 transition hover:bg-white/10 hover:text-white">Go to pupils</Link>
                 </>
               ) : (
                 <>
-                  <Link href="/learn/teacher/login" className="inline-flex h-9 items-center px-3 text-white/75 transition hover:bg-white/10 hover:text-white">Go to teachers</Link>
-                  <Link href="/learn/subjects?section=primary" aria-current="page" className="inline-flex h-9 items-center border-b-2 border-white px-3 text-white">Pupils</Link>
+                  <Link href="/learn/teacher/login" className="inline-flex h-9 items-center px-3 text-white/75 transition hover:bg-white/10 hover:text-white" prefetch={false}>Go to teachers</Link>
+                  <Link href="/learn/subjects?section=primary" prefetch={false} aria-current="page" className="inline-flex h-9 items-center border-b-2 border-white px-3 text-white">Pupils</Link>
                 </>
               )}
             </nav>
@@ -81,7 +81,7 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
 
           <div className="border-b border-black/10 bg-white/95 backdrop-blur dark:border-white/10 dark:bg-[#111827]/95">
             <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-4 px-4 sm:px-6">
-              <Link href="/learn" aria-label="EduMax Learn home" className="shrink-0">
+              <Link href="/learn" prefetch={false} aria-label="EduMax Learn home" className="shrink-0">
                 <Logo />
               </Link>
 
@@ -94,6 +94,7 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
                     <Link
                       key={link.href}
                       href={link.href}
+                      prefetch={false}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "rounded-md px-3 py-2 text-sm font-semibold transition-colors hover:bg-[#eef2ff] hover:text-black dark:hover:bg-white/10 dark:hover:text-white",
@@ -118,7 +119,7 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
                   />
                 </form>
                 <Button asChild variant="outline" size="sm" className="hidden rounded-md border-black/20 font-semibold sm:inline-flex dark:border-white/20">
-                  <Link href={isTeacherArea ? (adminLoginPath ?? "/learn/teacher/login") : "/learn/account"}>{isTeacherArea ? "Teacher sign-in" : "Sign in"}</Link>
+                  <Link href={isTeacherArea ? (adminLoginPath ?? "/learn/teacher/login") : "/learn/account"} prefetch={false}>{isTeacherArea ? "Teacher sign-in" : "Sign in"}</Link>
                 </Button>
                 <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme" className="shrink-0">
                   {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
@@ -130,7 +131,7 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
               {learnerLinks.slice(0, 3).map((link) => {
                 const active = pathname.startsWith("/learn/subjects") && activeSection === link.section;
                 return (
-                  <Link key={link.href} href={link.href} aria-current={active ? "page" : undefined} className={cn("shrink-0 rounded-full px-3 py-2 text-xs font-semibold", active ? "bg-[#e0e7ff] text-[#172554] dark:bg-white/15 dark:text-white" : "text-black/65 dark:text-white/65")}>
+                  <Link key={link.href} href={link.href} prefetch={false} aria-current={active ? "page" : undefined} className={cn("shrink-0 rounded-full px-3 py-2 text-xs font-semibold", active ? "bg-[#e0e7ff] text-[#172554] dark:bg-white/15 dark:text-white" : "text-black/65 dark:text-white/65")}>
                     {link.label}
                   </Link>
                 );
@@ -147,24 +148,24 @@ export function LearnShell({ children, adminLoginPath }: { children: React.React
               <div className="space-y-3">
                 <div className="text-sm font-bold">Pupils</div>
                 <div className="space-y-2 text-sm text-black/70 dark:text-white/70">
-                  <Link className="block hover:underline" href="/learn/subjects?section=primary">Browse subjects</Link>
-                  <Link className="block hover:underline" href="/learn/templates">Resources</Link>
+                  <Link className="block hover:underline" href="/learn/subjects?section=primary" prefetch={false}>Browse subjects</Link>
+                  <Link className="block hover:underline" href="/learn/templates" prefetch={false}>Resources</Link>
                 </div>
               </div>
               <div className="space-y-3">
                 <div className="text-sm font-bold">Teachers</div>
                 <div className="space-y-2 text-sm text-black/70 dark:text-white/70">
-                  <Link className="block hover:underline" href="/learn/teacher/login">Teacher resources</Link>
-                  <Link className="block hover:underline" href="/learn/contribute">Contribute content</Link>
-                  <Link className="block hover:underline" href="/learn/teacher/login">Teacher sign-in</Link>
+                  <Link className="block hover:underline" href="/learn/teacher/login" prefetch={false}>Teacher resources</Link>
+                  <Link className="block hover:underline" href="/learn/contribute" prefetch={false}>Contribute content</Link>
+                  <Link className="block hover:underline" href="/learn/teacher/login" prefetch={false}>Teacher sign-in</Link>
                 </div>
               </div>
               <div className="space-y-3">
                 <div className="text-sm font-bold">Legal</div>
                 <div className="space-y-2 text-sm text-black/70 dark:text-white/70">
-                  <Link className="block hover:underline" href="/terms">Terms &amp; conditions</Link>
-                  <Link className="block hover:underline" href="/privacy-policy">Privacy policy</Link>
-                  <Link className="block hover:underline" href="/cookies">Cookie policy</Link>
+                  <Link className="block hover:underline" href="/terms" prefetch={false}>Terms &amp; conditions</Link>
+                  <Link className="block hover:underline" href="/privacy-policy" prefetch={false}>Privacy policy</Link>
+                  <Link className="block hover:underline" href="/cookies" prefetch={false}>Cookie policy</Link>
                 </div>
               </div>
               <div className="col-span-2 flex items-start md:col-span-1 md:justify-end">

@@ -178,7 +178,7 @@ export function SubjectBrowser({
         </section>
 
         <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-          <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span><span aria-current="page">{sectionLabels[section]}</span>
+          <Link href="/learn" prefetch={false} className="hover:underline">Learn</Link><span aria-hidden="true">›</span><span aria-current="page">{sectionLabels[section]}</span>
         </nav>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -205,7 +205,7 @@ export function SubjectBrowser({
                 : `/learn/subjects/${subject.slug}?section=${section}&class=${targetClass}&term=${encodeURIComponent(term)}`;
               const available = subject.availableClassLevels?.map((level) => classLabels[level] ?? level) ?? [];
               return (
-                <Link key={subject.id} href={destination} className="group flex min-h-48 flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:hover:border-indigo-300/50">
+                <Link key={subject.id} href={destination} prefetch={false} className="group flex min-h-48 flex-col rounded-2xl border border-black/10 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:border-white/10 dark:bg-white/5 dark:hover:border-indigo-300/50">
                   <div className="flex items-start justify-between gap-3">
                     <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#f1edff] text-indigo-900 dark:bg-white/10 dark:text-indigo-200"><Icon className="h-6 w-6" aria-hidden="true" /></span>
                     {subject.isNew ? <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 dark:bg-indigo-400/15 dark:text-indigo-200">New</span> : null}

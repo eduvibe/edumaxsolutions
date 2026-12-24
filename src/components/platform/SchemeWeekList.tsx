@@ -19,6 +19,7 @@ export function SchemeWeekList({ groups }: { groups: SchemeWeekGroup[] }) {
               <li key={week.id} className="border-b border-black/10 last:border-0 dark:border-white/10">
                 <Link
                   href={`/learn/scheme/${encodeURIComponent(week.id)}`}
+                  prefetch={false}
                   className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-black/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black dark:hover:bg-white/[0.06] dark:focus-visible:ring-white"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e7eefc] text-sm font-extrabold text-black dark:bg-white/10 dark:text-white">

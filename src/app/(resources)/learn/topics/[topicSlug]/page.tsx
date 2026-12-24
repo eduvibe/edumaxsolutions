@@ -28,9 +28,9 @@ export default async function TopicPage({ params }: PageProps) {
       <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
         <div className="mx-auto max-w-6xl px-4 py-10">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-            <Link href="/learn" className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
-            <Link href={`/learn/subjects?section=${encodeURIComponent(section)}`} className="hover:underline">Browse subjects</Link><span aria-hidden="true">›</span>
-            <Link href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(section)}`} className="hover:underline">{subject.name}</Link><span aria-hidden="true">›</span>
+            <Link href="/learn" prefetch={false} className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
+            <Link href={`/learn/subjects?section=${encodeURIComponent(section)}`} prefetch={false} className="hover:underline">Browse subjects</Link><span aria-hidden="true">›</span>
+            <Link href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(section)}`} prefetch={false} className="hover:underline">{subject.name}</Link><span aria-hidden="true">›</span>
             <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{topic.name}</span>
           </nav>
 
@@ -65,6 +65,7 @@ export default async function TopicPage({ params }: PageProps) {
                     <Link
                       key={lesson.id}
                       href={`/learn/topics/${topic.slug}/lessons/${lesson.lessonNumber}`}
+                      prefetch={false}
                       className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-white/10 dark:hover:bg-white/10"
                     >
                       <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/40 text-sm font-extrabold text-black dark:bg-white/10 dark:text-white">
@@ -96,11 +97,11 @@ export default async function TopicPage({ params }: PageProps) {
     <div className="bg-[#f3edf6] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-6xl px-4 py-10">
         <div className="flex flex-wrap items-center gap-2 text-sm text-black/70 dark:text-white/70">
-          <Link href="/learn" className="hover:underline underline-offset-4">
+          <Link href="/learn" prefetch={false} className="hover:underline underline-offset-4">
             Home
           </Link>
           <span>›</span>
-          <Link href={`/learn/subjects/${subject.slug}`} className="hover:underline underline-offset-4">
+          <Link href={`/learn/subjects/${subject.slug}`} prefetch={false} className="hover:underline underline-offset-4">
             {subject.name}
           </Link>
           <span>›</span>
@@ -121,7 +122,7 @@ export default async function TopicPage({ params }: PageProps) {
           <div className="flex flex-wrap gap-2">
             {hasTutorAccess(role) ? (
               <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
-                <Link href={`/api/topics/${topic.slug}/download`}>
+                <Link href={`/api/topics/${topic.slug}/download`} prefetch={false}>
                   <Download className="mr-2 h-4 w-4" />
                   Download unit (.zip)
                 </Link>
@@ -149,7 +150,7 @@ export default async function TopicPage({ params }: PageProps) {
                 variant="secondary"
                 className="rounded-md border-2 border-black bg-white text-black hover:bg-black/5 dark:border-white dark:bg-black dark:text-white dark:hover:bg-white/10"
               >
-                <Link href={`/learn/quiz/${topic.slug}`}>Take test</Link>
+                <Link href={`/learn/quiz/${topic.slug}`} prefetch={false}>Take test</Link>
               </Button>
               <Button
                 asChild
@@ -159,6 +160,7 @@ export default async function TopicPage({ params }: PageProps) {
                 <Link
                   href={`/learn/teacher/create-question?subjectSlug=${encodeURIComponent(subject.slug)}&topicSlug=${encodeURIComponent(topic.slug)}`}
                   aria-label="Add quiz"
+                  prefetch={false}
                 >
                   <Plus className="h-4 w-4" />
                 </Link>
@@ -204,6 +206,7 @@ export default async function TopicPage({ params }: PageProps) {
                       <div className="p-5 md:p-6">
                         <Link
                           href={`/learn/topics/${topic.slug}/lessons/${lesson.lessonNumber}`}
+                          prefetch={false}
                           className="text-lg font-extrabold tracking-tight text-black hover:underline underline-offset-4 dark:text-white"
                         >
                           {lesson.title}
@@ -241,20 +244,20 @@ export default async function TopicPage({ params }: PageProps) {
                             variant="secondary"
                             className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                           >
-                            <Link href={`/learn/topics/${topic.slug}/lessons/${lesson.lessonNumber}`}>Open lesson</Link>
+                            <Link href={`/learn/topics/${topic.slug}/lessons/${lesson.lessonNumber}`} prefetch={false}>Open lesson</Link>
                           </Button>
                           <Button
                             asChild
                             variant="secondary"
                             className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                           >
-                            <Link href={`/api/topics/${topic.slug}/lessons/${lesson.lessonNumber}/download`}>
+                            <Link href={`/api/topics/${topic.slug}/lessons/${lesson.lessonNumber}/download`} prefetch={false}>
                               <Download className="mr-2 h-4 w-4" />
                               Download lesson
                             </Link>
                           </Button>
                           <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
-                            <Link href={`/learn/quiz/${topic.slug}?lesson=${lesson.lessonNumber}`}>Take test</Link>
+                            <Link href={`/learn/quiz/${topic.slug}?lesson=${lesson.lessonNumber}`} prefetch={false}>Take test</Link>
                           </Button>
                           <Button
                             asChild
@@ -265,6 +268,7 @@ export default async function TopicPage({ params }: PageProps) {
                               href={`/learn/teacher/create-question?subjectSlug=${encodeURIComponent(subject.slug)}&topicSlug=${encodeURIComponent(
                                 topic.slug
                               )}&lessonNumber=${encodeURIComponent(String(lesson.lessonNumber))}`}
+                              prefetch={false}
                             >
                               <Plus className="mr-2 h-4 w-4" />
                               Add quiz
@@ -279,6 +283,7 @@ export default async function TopicPage({ params }: PageProps) {
                               href={`/learn/teacher/create-essay?subjectSlug=${encodeURIComponent(subject.slug)}&topicSlug=${encodeURIComponent(
                                 topic.slug
                               )}&lessonNumber=${encodeURIComponent(String(lesson.lessonNumber))}`}
+                              prefetch={false}
                             >
                               <Plus className="mr-2 h-4 w-4" />
                               Add essay
@@ -293,6 +298,7 @@ export default async function TopicPage({ params }: PageProps) {
                               href={`/learn/teacher/notes/create?subjectSlug=${encodeURIComponent(subject.slug)}&topicSlug=${encodeURIComponent(
                                 topic.slug
                               )}&lessonNumber=${encodeURIComponent(String(lesson.lessonNumber))}`}
+                              prefetch={false}
                             >
                               <Plus className="mr-2 h-4 w-4" />
                               Add note

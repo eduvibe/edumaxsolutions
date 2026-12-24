@@ -272,7 +272,7 @@ export function TeacherTopicNoteClient({
           variant="secondary"
           className="rounded-md border-2 border-black bg-transparent text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
         >
-          <Link href={`/learn/topics/${topicSlug}/lessons/${lessonNumber}`}>Open student view</Link>
+          <Link href={`/learn/topics/${topicSlug}/lessons/${lessonNumber}`} prefetch={false}>Open student view</Link>
         </Button>
       </div>
 
@@ -421,7 +421,7 @@ export function TeacherTopicNoteClient({
                       variant="secondary"
                       className="shrink-0 rounded-md border-2 border-black bg-transparent px-3 text-black hover:bg-black/5 dark:border-white dark:text-white dark:hover:bg-white/10"
                     >
-                      <Link href={`/learn/teacher/note-suggestions/${s.id}`}>Review</Link>
+                      <Link href={`/learn/teacher/note-suggestions/${s.id}`} prefetch={false}>Review</Link>
                     </Button>
                   </div>
                 ))

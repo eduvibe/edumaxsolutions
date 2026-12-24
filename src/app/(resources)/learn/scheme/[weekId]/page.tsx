@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { DigitalLessonExperience } from "@/components/platform/DigitalLessonExperience";
 import { digitalTechnologiesJSS1Term1 } from "@/lib/platform/digital-technologies-jss1-term1";
+import { digitalTechnologiesJSS23Term1 } from "@/lib/platform/digital-technologies-jss23-term1";
 import { digitalTechnologiesSSTerm1, getDigitalTechnologyLesson } from "@/lib/platform/digital-technologies-ss-term1";
 import { getSchemeWeekDetailsById, listSchemeOfWorkWeekPage } from "@/lib/platform/store";
 import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
@@ -30,13 +31,13 @@ type PageProps = { params: Promise<{ weekId: string }> };
 
 export default async function SchemeTopicPage({ params }: PageProps) {
   const { weekId } = await params;
-  const localLessonMatch = weekId.match(/^digital-technologies-(JSS1|SS[123])-week-(\d+)$/i);
+  const localLessonMatch = weekId.match(/^digital-technologies-(JSS[123]|SS[123])-week-(\d+)$/i);
   if (localLessonMatch) {
-    const classLevel = localLessonMatch[1].toUpperCase() as "JSS1" | "SS1" | "SS2" | "SS3";
+    const classLevel = localLessonMatch[1].toUpperCase() as "JSS1" | "JSS2" | "JSS3" | "SS1" | "SS2" | "SS3";
     const lessonWeek = Number(localLessonMatch[2]);
     const authoredLesson = getDigitalTechnologyLesson(classLevel, lessonWeek, "First Term");
     if (!authoredLesson) notFound();
-    const classLessons = [...digitalTechnologiesJSS1Term1, ...digitalTechnologiesSSTerm1]
+    const classLessons = [...digitalTechnologiesJSS1Term1, ...digitalTechnologiesJSS23Term1, ...digitalTechnologiesSSTerm1]
       .filter((item) => item.classLevel === classLevel)
       .sort((a, b) => a.week - b.week);
     const position = classLessons.findIndex((item) => item.week === lessonWeek);

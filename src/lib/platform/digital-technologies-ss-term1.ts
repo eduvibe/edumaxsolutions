@@ -1,4 +1,5 @@
 import { digitalTechnologiesJSS1Term1 } from "@/lib/platform/digital-technologies-jss1-term1";
+import { digitalTechnologiesJSS23Term1 } from "@/lib/platform/digital-technologies-jss23-term1";
 
 export type LessonCheck = {
   prompt: string;
@@ -8,7 +9,7 @@ export type LessonCheck = {
 };
 
 export type DigitalTechnologyLesson = {
-  classLevel: "JSS1" | "SS1" | "SS2" | "SS3";
+  classLevel: "JSS1" | "JSS2" | "JSS3" | "SS1" | "SS2" | "SS3";
   week: number;
   title: string;
   outcome: string;
@@ -593,6 +594,6 @@ export const digitalTechnologiesSSTerm1: DigitalTechnologyLesson[] = [
 
 export function getDigitalTechnologyLesson(classLevel: string, weekNumber: number, term: string) {
   if (term !== "First Term") return undefined;
-  return [...digitalTechnologiesJSS1Term1, ...digitalTechnologiesSSTerm1]
+  return [...digitalTechnologiesJSS1Term1, ...digitalTechnologiesJSS23Term1, ...digitalTechnologiesSSTerm1]
     .find((item) => item.classLevel === classLevel && item.week === weekNumber);
 }

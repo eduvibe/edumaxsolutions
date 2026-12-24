@@ -1,5 +1,6 @@
 import type { SchemeClassLevel, SchemeTerm } from "@/lib/platform/types";
 import { digitalTechnologiesJSS1Term1 } from "@/lib/platform/digital-technologies-jss1-term1";
+import { digitalTechnologiesJSS23Term1 } from "@/lib/platform/digital-technologies-jss23-term1";
 import { digitalTechnologiesSSTerm1 } from "@/lib/platform/digital-technologies-ss-term1";
 import { ArrowRight, BookOpen, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
@@ -18,7 +19,7 @@ const classesBySection: Record<Section, Array<{ value: SchemeClassLevel; label: 
     { value: "SS3", label: "SSS 3" },
   ],
 };
-const allLessons = [...digitalTechnologiesJSS1Term1, ...digitalTechnologiesSSTerm1];
+const allLessons = [...digitalTechnologiesJSS1Term1, ...digitalTechnologiesJSS23Term1, ...digitalTechnologiesSSTerm1];
 
 export function DigitalTechnologiesTermBrowser({
   classChoice,

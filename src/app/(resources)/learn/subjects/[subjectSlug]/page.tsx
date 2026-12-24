@@ -77,6 +77,14 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
     const env = getPlatformPublicEnv();
     let schemeDatabaseReady = env.platformMode === "supabase" && env.supabaseConfigured;
     let schemeDatabaseError = false;
+    if (!schemeDatabaseReady) {
+      console.error("[learn-scheme] Supabase is disabled or not configured for this deployment", {
+        platformMode: env.platformMode,
+        supabaseConfigured: env.supabaseConfigured,
+        hasUrl: Boolean(env.supabase.url),
+        hasAnonKey: Boolean(env.supabase.anonKey),
+      });
+    }
     const pageParam = Number.parseInt(sp?.page ?? "0", 10);
     const page = Number.isSafeInteger(pageParam) && pageParam >= 0 ? Math.min(pageParam, 100_000) : 0;
     let weekGroups: Array<{ level: SchemeClassLevel; label: string; weeks: SchemeWeekSummary[]; total: number }> = [];

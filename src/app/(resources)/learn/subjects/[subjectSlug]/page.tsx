@@ -8,6 +8,7 @@ import {
   listCurriculumTopicsBySubjectAndSection,
   listCurriculumTopicsBySubjectSlug,
   listSchemeOfWorkWeekPage,
+  listSchemeSubjects,
 } from "@/lib/platform/store";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
 import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
@@ -100,13 +101,22 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
     const subjectName = subject?.name ?? (importedSubjectName
       ? displaySchemeSubjectName(schemeSubjectSlug, importedSubjectName)
       : displaySchemeSubjectName(schemeSubjectSlug, schemeSubjectSlug.replace(/[-_]+/g, " ")));
-    const catalogSubjects = await listCurriculumSubjects();
+    const [catalogSubjects, importedSubjects] = await Promise.all([
+      listCurriculumSubjects(),
+      listSchemeSubjects(selectedSection, term).catch(() => null),
+    ]);
+    const subjectOptions = importedSubjects === null
+      ? catalogSubjects
+      : importedSubjects.map((schemeSubject) => ({
+          ...(catalogSubjects.find((item) => item.slug === schemeSubject.slug) ?? schemeSubject),
+          availableClassLevels: schemeSubject.availableClassLevels,
+        }));
 
     return (
       <SchemeSubjectBrowser
         initialSubjectSlug={schemeSubjectSlug}
         subjectName={subjectName}
-        subjects={catalogSubjects}
+        subjects={subjectOptions}
         initialSection={selectedSection}
         initialClassChoice={classChoice}
         initialTerm={term}
@@ -174,6 +184,12 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
               Choose a topic ({topics.length})
             </div>
 
+            {topics.length === 0 ? (
+              <div role="status" className="mt-5 rounded-xl border border-dashed border-slate-300 bg-white p-6 dark:border-white/20 dark:bg-white/5">
+                <h2 className="font-semibold">No topics yet</h2>
+                <p className="mt-1 text-sm text-black/65 dark:text-white/65">Content will grow here as topics are added.</p>
+              </div>
+            ) : (
             <div className="mt-5 overflow-hidden rounded-2xl border border-black/10 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
               <div className="divide-y divide-black/10 dark:divide-white/10">
                 {topics.map((t, idx) => {
@@ -203,6 +219,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
                 })}
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>
@@ -281,8 +298,9 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
 
                   <div className="mt-6 space-y-3">
                     {topics.length === 0 ? (
-                      <div className="rounded-xl border border-black/10 bg-white/10 p-5 text-sm text-black/70 backdrop-blur-md dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-                        Topic outlines for this subject and class are being prepared. Check back as Learn’s curriculum coverage expands.
+                      <div role="status" className="rounded-xl border border-dashed border-slate-300 bg-white p-6 dark:border-white/20 dark:bg-white/5">
+                        <h3 className="font-semibold">No topics yet</h3>
+                        <p className="mt-1 text-sm text-black/65 dark:text-white/65">Content will grow here as topics are added.</p>
                       </div>
                     ) : (
                       topics.map((t, idx) => {

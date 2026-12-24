@@ -1,13 +1,17 @@
-# EduMax scheme SQL
+# EduMax scheme SQL — current issue
 
-## This incident
+## No SQL is required to diagnose or fix the current subject-page query issue
 
-The 24 seed batches include the requested SSS 1, First Term Catering Craft entries. In the repository seed, that source subject is stored as `CATERING AND CRAFT PRACTICE` / `catering-and-craft-practice`; the live subject URL in the supplied screenshot uses `catering-craft`. This is a subject-slug/catalog mismatch, not proof that the seed rows are absent. The application code now normalizes those equivalent source names/slugs and presents consistent title case.
+The app now builds its class-and-term subject picker directly from `curriculum_scheme_weeks` using bounded pagination. It no longer depends on the optional `curriculum_scheme_subjects` compact view, so applying `learn_scheme_subjects_view.sql` is not required for the picker fix.
 
-## One-time SQL file
+`learn_scheme_subjects_view.sql` is an optional view/index optimization for existing reporting and primary-subject statistics. It does not import scheme rows, repair subject aliases, or create missing class/term content. It contains no result-count query now.
 
-Apply `learn_scheme_subjects_view.sql` once in the Supabase SQL Editor after the scheme table and seed batches already exist. It creates compact read-only views used by the subject selector and subject-count summary, adds the supporting index, and prints a verification result for Catering Craft. The subject page no longer requests every topic list one subject at a time.
+`learn_scheme_import_audit.sql` is a separate read-only audit. If you already ran an audit and supplied its JSON output, there is no need to rerun it for this issue.
 
-Do not rerun the 24 batches, and do not run `000-clear-source.sql` for this fix. Those batches were the data import; the new view is only a small query optimization.
+**Do not rerun the 24 seed files, and do not run `000-clear-source.sql`.**
 
-The repository seed and the Supabase screenshot both show 13 `SS1` / `First Term` rows for `catering-and-craft-practice` (39 across SS1 First, Second and Third Terms). `SS3` / `First Term` has 13 rows. The final verification in the view script is intentionally filtered to the two Catering source slugs; it is not a full import report.
+## What the available source says
+
+- The provided scheme JSON and seed rows include 13 SSS 1 / First Term Agriculture entries under `agricultural-science`; the app's subject URL uses `agriculture`. The code maps those slugs together.
+- The provided scheme JSON records no SS1 weeks for Computer Hardware and GSM Repairs. Its JSS1 and SS2/SS3 entries are separate class levels, so they do not populate SS1.
+- The scheme JSON currently available in the upload workspace has no Arabic scheme section. A separate JAMB question-bank manifest includes Arabic, but that is not a scheme-of-work source. Do not conflate those two datasets.

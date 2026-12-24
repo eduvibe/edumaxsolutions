@@ -1,7 +1,7 @@
--- EduMax Learn: compact subject catalog for the imported scheme of work.
--- Apply once, after supabase/learn_scheme_of_work.sql and all 24 seed batches.
--- This exposes one record per source subject instead of transferring hundreds of
--- repeated weekly rows to build the subject dropdown.
+-- Optional EduMax Learn reporting/statistics views for the imported scheme.
+-- The current subject browser reads curriculum_scheme_weeks directly and does
+-- not require this file. This file does not import or count scheme rows.
+-- Apply only when intentionally installing/updating these optional views.
 
 begin;
 
@@ -15,9 +15,10 @@ select
   school_section,
   term,
   subject_slug,
-  min(subject_name) as subject_name
+  min(subject_name) as subject_name,
+  class_level
 from public.curriculum_scheme_weeks
-group by school_section, term, subject_slug;
+group by school_section, term, subject_slug, class_level;
 
 grant select on public.curriculum_scheme_subjects to anon, authenticated, service_role;
 
@@ -40,16 +41,3 @@ group by subjects.slug, topics.school_section, topics.year_group;
 grant select on public.curriculum_subject_topic_stats to anon, authenticated, service_role;
 
 commit;
-
--- Focused verification only: the source has 13 SS1 First Term rows for this slug.
--- Use supabase/learn_scheme_import_audit.sql to summarize every imported subject.
-select
-  class_level,
-  term,
-  min(subject_name) as source_subject_name,
-  subject_slug,
-  count(*) as topic_rows
-from public.curriculum_scheme_weeks
-where subject_slug in ('catering-and-craft', 'catering-and-craft-practice')
-group by class_level, term, subject_slug
-order by class_level, term, subject_slug;

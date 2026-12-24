@@ -6,6 +6,14 @@ import {
 } from "@/lib/platform/scheme-subjects";
 
 describe("scheme subject labels and aliases", () => {
+  it("maps the agriculture catalog slug to the imported Agricultural Science slug", () => {
+    expect(canonicalizeSchemeSubject("agricultural-science", "AGRICULTURAL SCIENCE")).toEqual({
+      slug: "agriculture",
+      name: "Agriculture",
+    });
+    expect(schemeSubjectSlugCandidates("agriculture")).toContain("agricultural-science");
+  });
+
   it("maps source variants to one stable subject slug and label", () => {
     expect(canonicalizeSchemeSubject("catering-and-craft-practice", "CATERING AND CRAFT PRACTICE")).toEqual({
       slug: "catering-craft",

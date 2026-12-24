@@ -31,6 +31,23 @@ function sectionFor(classChoice: ClassChoice, fallback: "jss" | "sss"): "jss" | 
   return classChoice === "all" ? fallback : classChoice.startsWith("JSS") ? "jss" : "sss";
 }
 
+type SchemePickerSubject = Subject & { availableClassLevels?: SchemeClassLevel[] };
+
+function subjectsForSelection(
+  subjects: SchemePickerSubject[],
+  classChoice: ClassChoice,
+  section: "jss" | "sss",
+): SchemePickerSubject[] {
+  const selectedLevels = levelsFor(classChoice, section);
+  return subjects.filter((subject) => {
+    const stages = subject.keyStages ?? [];
+    const inSection = section === "jss"
+      ? stages.some((stage) => stage === "JSS" || stage === "KS3")
+      : stages.some((stage) => stage === "SSS" || stage === "KS4");
+    return inSection && (!subject.availableClassLevels || selectedLevels.some((level) => subject.availableClassLevels?.includes(level)));
+  });
+}
+
 export function SchemeSubjectBrowser({
   initialSubjectSlug,
   subjectName,
@@ -45,7 +62,7 @@ export function SchemeSubjectBrowser({
 }: {
   initialSubjectSlug: string;
   subjectName: string;
-  subjects: Subject[];
+  subjects: Array<Subject & { availableClassLevels?: SchemeClassLevel[] }>;
   initialSection: "jss" | "sss";
   initialClassChoice: ClassChoice;
   initialTerm: SchemeTerm;
@@ -55,6 +72,7 @@ export function SchemeSubjectBrowser({
   databaseError: boolean;
 }) {
   const [subjectSlug, setSubjectSlug] = useState(initialSubjectSlug);
+  const [subjectCatalog, setSubjectCatalog] = useState(subjects);
   const [classChoice, setClassChoice] = useState<ClassChoice>(initialClassChoice);
   const [section, setSection] = useState(initialSection);
   const [term, setTerm] = useState(initialTerm);
@@ -63,13 +81,11 @@ export function SchemeSubjectBrowser({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(databaseError);
   const requestNumber = useRef(0);
-  const selectedSubject = subjects.find((subject) => subject.slug === subjectSlug);
-  const subjectOptions = useMemo(() => subjects.filter((subject) => {
-    const stages = subject.keyStages ?? [];
-    return section === "jss"
-      ? stages.some((stage) => stage === "JSS" || stage === "KS3")
-      : stages.some((stage) => stage === "SSS" || stage === "KS4");
-  }), [section, subjects]);
+  const selectedSubject = subjectCatalog.find((subject) => subject.slug === subjectSlug);
+  const subjectOptions = useMemo(
+    () => subjectsForSelection(subjectCatalog, classChoice, section),
+    [classChoice, section, subjectCatalog],
+  );
 
   const updateUrl = (nextSubject: string, nextClass: ClassChoice, nextSection: "jss" | "sss", nextTerm: SchemeTerm, nextPage: number) => {
     const query = new URLSearchParams({
@@ -131,18 +147,38 @@ export function SchemeSubjectBrowser({
   function changeClass(nextValue: string) {
     const nextClass: ClassChoice = nextValue === "all" || isSchemeClass(nextValue) ? nextValue : classChoice;
     const nextSection = sectionFor(nextClass, section);
+    const available = subjectsForSelection(subjectCatalog, nextClass, nextSection);
+    const nextSubject = available.some((subject) => subject.slug === subjectSlug) ? subjectSlug : available[0]?.slug ?? subjectSlug;
     setClassChoice(nextClass);
     setSection(nextSection);
+    setSubjectSlug(nextSubject);
     setPage(0);
-    updateUrl(subjectSlug, nextClass, nextSection, term, 0);
-    void loadSelection(subjectSlug, nextClass, nextSection, term, 0);
+    updateUrl(nextSubject, nextClass, nextSection, term, 0);
+    void loadSelection(nextSubject, nextClass, nextSection, term, 0);
   }
 
-  function changeTerm(nextTerm: SchemeTerm) {
+  async function changeTerm(nextTerm: SchemeTerm) {
+    const catalogRequest = ++requestNumber.current;
     setTerm(nextTerm);
     setPage(0);
-    updateUrl(subjectSlug, classChoice, section, nextTerm, 0);
-    void loadSelection(subjectSlug, classChoice, section, nextTerm, 0);
+    let nextCatalog = subjectCatalog;
+    try {
+      const query = new URLSearchParams({ section, term: nextTerm });
+      const response = await fetch(`/api/curriculum/scheme-subjects?${query.toString()}`, { signal: AbortSignal.timeout(15_000) });
+      const payload = (await response.json()) as { subjects?: SchemePickerSubject[] };
+      if (!response.ok || !payload.subjects) throw new Error("Unable to refresh available subjects");
+      nextCatalog = payload.subjects;
+      setSubjectCatalog(nextCatalog);
+    } catch {
+      // Keep the current dropdown if the optional catalog refresh fails; the
+      // scoped topic request below still reports whether this term has rows.
+    }
+    if (catalogRequest !== requestNumber.current) return;
+    const available = subjectsForSelection(nextCatalog, classChoice, section);
+    const nextSubject = available.some((subject) => subject.slug === subjectSlug) ? subjectSlug : available[0]?.slug ?? subjectSlug;
+    setSubjectSlug(nextSubject);
+    updateUrl(nextSubject, classChoice, section, nextTerm, 0);
+    void loadSelection(nextSubject, classChoice, section, nextTerm, 0);
   }
 
   function changePage(nextPage: number) {
@@ -178,6 +214,7 @@ export function SchemeSubjectBrowser({
         <div className="grid gap-4 rounded-2xl border border-black/10 bg-white/75 p-4 shadow-sm dark:border-white/10 dark:bg-white/5 sm:grid-cols-2 lg:grid-cols-3">
           <label className="grid gap-2 text-xs font-bold uppercase tracking-wide text-black/60 dark:text-white/60">Subject
             <select value={subjectSlug} onChange={(event) => changeSubject(event.target.value)} className="h-12 rounded-xl border border-black/15 bg-white px-3 text-sm font-semibold text-black dark:border-white/15 dark:bg-[#161616] dark:text-white">
+              {!subjectOptions.some((subject) => subject.slug === subjectSlug) ? <option value={subjectSlug}>{selectedSubject?.name ?? subjectName} (not listed for this selection)</option> : null}
               {subjectOptions.map((subject) => <option key={subject.id} value={subject.slug}>{subject.name}</option>)}
             </select>
           </label>
@@ -203,8 +240,9 @@ export function SchemeSubjectBrowser({
         ) : loading ? (
           <div role="status" className="rounded-2xl border border-black/10 bg-white/70 p-6 text-sm text-black/65 dark:border-white/10 dark:bg-white/5 dark:text-white/65">Loading topics…</div>
         ) : visibleWeeks.length === 0 ? (
-          <div role="status" className="rounded-2xl border border-black/10 bg-white/70 p-6 text-sm leading-6 text-black/70 dark:border-white/10 dark:bg-white/5 dark:text-white/70">
-            No imported topics are available for {classLabel}, {term}, {selectedSubject?.name ?? subjectName}.
+          <div role="status" className="rounded-xl border border-dashed border-slate-300 bg-white p-6 dark:border-white/20 dark:bg-white/5">
+            <h2 className="font-semibold text-slate-900 dark:text-white">No topics yet</h2>
+            <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">Content for {selectedSubject?.name ?? subjectName} · {classLabel} · {term} will grow as it is added.</p>
           </div>
         ) : (
           <section aria-label={`${classLabel} ${term} ${selectedSubject?.name ?? subjectName} topics`} className="space-y-5">

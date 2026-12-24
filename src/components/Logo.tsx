@@ -7,7 +7,7 @@ export function Logo({ href }: { href?: string }) {
       <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground overflow-hidden">
         <Image
           src="/media/chtlogo.png"
-          alt="Bravo logo"
+          alt="EduMax logo"
           width={36}
           height={36}
           className="object-contain invert"

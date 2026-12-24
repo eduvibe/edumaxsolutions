@@ -47,7 +47,7 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
       jss: { units: 0, subtopics: 0 },
       sss: { units: 0, subtopics: 0 },
     }]));
-    return <SubjectBrowser subjects={canonicalSubjects} stats={stats} initialSection="primary" initialYearGroup={initialYearGroup} />;
+    return <SubjectBrowser subjects={canonicalSubjects} allSubjects={canonicalSubjects} stats={stats} initialSection="primary" initialYearGroup={initialYearGroup} />;
   }
 
   const term = terms.includes(sp?.term as SchemeTerm) ? sp?.term as SchemeTerm : "First Term";
@@ -68,11 +68,15 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const catalogBySlug = new Map(canonicalCatalog.map((subject) => [subject.slug, subject]));
   const subjects = importedSubjects === null
     ? canonicalCatalog.filter((subject) => (subject.keyStages ?? []).includes(section === "jss" ? "JSS" : "SSS"))
-    : importedSubjects.map((schemeSubject) => catalogBySlug.get(schemeSubject.slug) ?? schemeSubject);
+    : importedSubjects.map((schemeSubject) => ({
+        ...(catalogBySlug.get(schemeSubject.slug) ?? schemeSubject),
+        availableClassLevels: schemeSubject.availableClassLevels,
+      }));
 
   return (
     <SubjectBrowser
       subjects={subjects}
+      allSubjects={canonicalCatalog}
       stats={{}}
       initialSection={section}
       initialYearGroup={initialYearGroup}

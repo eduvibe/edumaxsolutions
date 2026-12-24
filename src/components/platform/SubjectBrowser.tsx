@@ -3,7 +3,7 @@
 import type { SchemeTerm, Subject } from "@/lib/platform/types";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type SchoolSection = "primary" | "jss" | "sss";
 
@@ -32,13 +32,15 @@ const classLabels: Record<string, string> = {
 
 export function SubjectBrowser({
   subjects,
+  allSubjects,
   stats,
   initialSection,
   initialYearGroup,
   initialTerm,
   schemeDataAvailable,
 }: {
-  subjects: Subject[];
+  subjects: Array<Subject & { availableClassLevels?: string[] }>;
+  allSubjects?: Array<Subject & { availableClassLevels?: string[] }>;
   stats: Record<string, Record<SchoolSection, { units: number; subtopics: number }>>;
   initialSection?: SchoolSection;
   initialYearGroup?: string;
@@ -48,6 +50,13 @@ export function SubjectBrowser({
   const [section, setSection] = useState<SchoolSection>(initialSection ?? "primary");
   const [yearGroup, setYearGroup] = useState(initialYearGroup ?? "__all__");
   const [term, setTerm] = useState<SchemeTerm>(initialTerm ?? "First Term");
+  const [schemeSubjects, setSchemeSubjects] = useState(subjects);
+  const [schemeCatalogRefreshFailed, setSchemeCatalogRefreshFailed] = useState(false);
+  const lastSchemeQuery = useRef(`${initialSection ?? "primary"}|${initialTerm ?? "First Term"}`);
+
+  useEffect(() => {
+    setSchemeSubjects(subjects);
+  }, [subjects]);
 
   useEffect(() => {
     if (initialSection) setSection(initialSection);
@@ -60,6 +69,31 @@ export function SubjectBrowser({
   useEffect(() => {
     setTerm(initialTerm ?? "First Term");
   }, [initialTerm]);
+
+  useEffect(() => {
+    if (section === "primary") return;
+    const key = `${section}|${term}`;
+    if (key === lastSchemeQuery.current) return;
+    lastSchemeQuery.current = key;
+    let active = true;
+    setSchemeCatalogRefreshFailed(false);
+    const query = new URLSearchParams({ section, term });
+    void fetch(`/api/curriculum/scheme-subjects?${query.toString()}`, { signal: AbortSignal.timeout(15_000) })
+      .then(async (response) => {
+        const payload = (await response.json()) as { subjects?: Array<Subject & { availableClassLevels?: string[] }> };
+        if (!response.ok || !payload.subjects) throw new Error("Unable to refresh subject list");
+        if (active) {
+          setSchemeSubjects(payload.subjects);
+          setSchemeCatalogRefreshFailed(false);
+        }
+      })
+      .catch(() => {
+        // Keep the server-rendered list if a refresh fails; don't imply the
+        // selected term has no subjects merely because the catalog request failed.
+        if (active) setSchemeCatalogRefreshFailed(true);
+      });
+    return () => { active = false; };
+  }, [section, term]);
 
   const filtersForUrl = (nextSection: SchoolSection, nextYearGroup: string, nextTerm: SchemeTerm) => {
     const query = new URLSearchParams({ section: nextSection });
@@ -78,10 +112,12 @@ export function SubjectBrowser({
 
   const filtered = useMemo(() => {
     const allowed = sectionKeyStages(section);
-    return [...subjects]
-      .filter((s) => allowed.some((k) => (s.keyStages ?? []).includes(k)))
+    const browseSubjects = section === "primary" ? allSubjects ?? schemeSubjects : schemeSubjects;
+    return [...browseSubjects]
+      .filter((subject) => allowed.some((stage) => (subject.keyStages ?? []).includes(stage)))
+      .filter((subject) => section === "primary" || yearGroup === "__all__" || !subject.availableClassLevels || subject.availableClassLevels.includes(classParam))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [section, subjects]);
+  }, [allSubjects, classParam, schemeSubjects, section, yearGroup]);
   const classOptions = section === "primary"
     ? ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6"]
     : section === "jss"
@@ -168,6 +204,12 @@ export function SubjectBrowser({
               : `Browse the imported weekly scheme for ${yearGroup === "__all__" ? "all classes" : (classLabels[yearGroup] ?? yearGroup)} · ${term}. Choose a subject to view its topics and subtopics.`}
           </p>
         </div>
+
+        {schemeCatalogRefreshFailed && section !== "primary" ? (
+          <div role="status" className="mt-6 rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
+            Could not refresh class and term availability. The list may reflect the previous selection; open a subject to verify its imported entries.
+          </div>
+        ) : null}
 
         <ul className="mt-8 divide-y divide-black/10 overflow-hidden rounded-xl border border-black/10 bg-white/70 dark:divide-white/10 dark:border-white/10 dark:bg-white/5">
           {filtered.map((s) => {

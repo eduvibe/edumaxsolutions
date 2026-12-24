@@ -473,37 +473,65 @@ export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<S
   return (await listCurriculumSubjects()).find((subject) => subject.slug === subjectSlug);
 }
 
+export type SchemeCatalogSubject = Subject & { availableClassLevels: SchemeClassLevel[] };
+
 const cachedSchemeSubjects = unstable_cache(
   async (section: "jss" | "sss", term: SchemeTerm) => {
-    const { data, error } = await getSupabaseServerClient()
-      .from("curriculum_scheme_subjects")
-      .select("subject_name,subject_slug")
-      .eq("school_section", section)
-      .eq("term", term)
-      .order("subject_name", { ascending: true })
-      .limit(100);
-    if (error) throw error;
-    const subjects = new Map<string, Subject>();
-    for (const row of data ?? []) {
-      const sourceSlug = String(row.subject_slug ?? "").trim();
-      const sourceName = String(row.subject_name ?? "").trim();
-      if (!sourceSlug || !sourceName) continue;
-      const canonical = canonicalizeSchemeSubject(sourceSlug, sourceName);
-      if (subjects.has(canonical.slug)) continue;
-      subjects.set(canonical.slug, {
-        id: `scheme-${canonical.slug}`,
-        name: canonical.name,
-        slug: canonical.slug,
-        keyStages: [section === "jss" ? "JSS" : "SSS"],
-      });
+    const pageSize = 500;
+    const catalog = new Map<string, { subject: SchemeCatalogSubject; levels: Set<SchemeClassLevel> }>();
+    const classLevels = new Set<string>(["JSS1", "JSS2", "JSS3", "SS1", "SS2", "SS3"]);
+
+    // Read the imported source table directly. The optional compact view used
+    // here before may not exist yet in an existing Supabase project, which made
+    // the subject picker silently fall back to an incomplete catalog.
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await getSupabaseServerClient()
+        .from("curriculum_scheme_weeks")
+        .select("class_level,subject_name,subject_slug")
+        .eq("school_section", section)
+        .eq("term", term)
+        .order("subject_slug", { ascending: true })
+        .order("class_level", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (error) throw error;
+
+      for (const row of data ?? []) {
+        const sourceSlug = String(row.subject_slug ?? "").trim();
+        const sourceName = String(row.subject_name ?? "").trim();
+        const classLevel = String(row.class_level ?? "");
+        if (!sourceSlug || !sourceName || !classLevels.has(classLevel)) continue;
+        const canonical = canonicalizeSchemeSubject(sourceSlug, sourceName);
+        const existing = catalog.get(canonical.slug);
+        if (existing) {
+          existing.levels.add(classLevel as SchemeClassLevel);
+          continue;
+        }
+        catalog.set(canonical.slug, {
+          subject: {
+            id: `scheme-${canonical.slug}`,
+            name: canonical.name,
+            slug: canonical.slug,
+            keyStages: [section === "jss" ? "JSS" : "SSS"],
+            availableClassLevels: [],
+          },
+          levels: new Set([classLevel as SchemeClassLevel]),
+        });
+      }
+
+      if (!data || data.length < pageSize) break;
+      if (from >= 9_500) throw new Error("Scheme subject catalog exceeded the safe pagination limit");
     }
-    return [...subjects.values()].sort((a, b) => a.name.localeCompare(b.name));
+
+    return [...catalog.values()]
+      .map(({ subject, levels }) => ({ ...subject, availableClassLevels: [...levels].sort() }))
+      .sort((a, b) => a.name.localeCompare(b.name));
   },
-  ["scheme-subjects-v2"],
+  ["scheme-subjects-v3-direct-table"],
   { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
 );
 
-export async function listSchemeSubjects(section: "jss" | "sss", term: SchemeTerm): Promise<Subject[]> {
+export async function listSchemeSubjects(section: "jss" | "sss", term: SchemeTerm): Promise<SchemeCatalogSubject[]> {
   if (!isSupabaseEnabled()) return [];
   return cachedSchemeSubjects(section, term);
 }

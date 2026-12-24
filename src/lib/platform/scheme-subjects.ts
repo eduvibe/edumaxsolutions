@@ -1,5 +1,10 @@
 const subjectGroups = [
   {
+    slug: "agriculture",
+    name: "Agriculture",
+    aliases: ["agriculture", "agricultural-science"],
+  },
+  {
     slug: "catering-craft",
     name: "Catering Craft",
     aliases: ["catering-craft", "catering-and-craft", "catering-and-craft-practice"],

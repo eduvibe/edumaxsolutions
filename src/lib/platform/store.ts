@@ -19,6 +19,7 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import { getPlatformPublicEnv, getPlatformServerEnv } from "@/lib/platform/env";
 import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { parseSchemeSubtopics } from "@/lib/platform/scheme-of-work";
+import { canonicalizeSchemeSubject, schemeSubjectSlugCandidates } from "@/lib/platform/scheme-subjects";
 
 type PlatformStore = {
   __version?: number;
@@ -226,6 +227,46 @@ export async function listCurriculumSubjects(): Promise<Subject[]> {
   return cachedCurriculumSubjects();
 }
 
+const cachedCurriculumSubjectTopicStats = unstable_cache(
+  async (section: "primary" | "jss" | "sss", yearGroup: string | null) => {
+    let query = getSupabaseServerClient()
+      .from("curriculum_subject_topic_stats")
+      .select("subject_slug,school_section,year_group,topic_count,lesson_count")
+      .eq("school_section", section);
+    if (yearGroup) query = query.eq("year_group", yearGroup);
+    const { data, error } = await query.limit(500);
+    if (error) throw error;
+    const totals = new Map<string, { units: number; subtopics: number }>();
+    for (const row of data ?? []) {
+      const slug = String(row.subject_slug ?? "");
+      const current = totals.get(slug) ?? { units: 0, subtopics: 0 };
+      current.units += Number(row.topic_count ?? 0);
+      current.subtopics += Number(row.lesson_count ?? 0);
+      totals.set(slug, current);
+    }
+    return [...totals.entries()].map(([subjectSlug, counts]) => ({ subjectSlug, ...counts }));
+  },
+  ["curriculum-subject-topic-stats-v2"],
+  { revalidate: 900, tags: ["curriculum-topics", "curriculum-lessons"] },
+);
+
+export async function listCurriculumSubjectTopicStats(section: "primary" | "jss" | "sss", yearGroup?: string) {
+  if (!isSupabaseEnabled()) {
+    const subjects = getGlobalStore().subjects;
+    return subjects.map((subject) => {
+      const topics = getGlobalStore().topics.filter((topic) =>
+        topic.subjectId === subject.id && topic.schoolSection === section && (!yearGroup || topic.yearGroup === yearGroup)
+      );
+      return {
+        subjectSlug: subject.slug,
+        units: topics.length,
+        subtopics: topics.reduce((sum, topic) => sum + (topic.lessonCount ?? 0), 0),
+      };
+    });
+  }
+  return cachedCurriculumSubjectTopicStats(section, yearGroup ?? null);
+}
+
 const cachedCurriculumTopicCount = unstable_cache(
   async (subjectId: string) => {
     const { count, error } = await getSupabaseServerClient()
@@ -354,7 +395,7 @@ const cachedSchemeWeekPage = unstable_cache(
       .select("id,class_level,level_name,school_section,class_order,term,term_order,subject_name,subject_slug,sequence_no,source_week_label,week_number,topic,source_page")
       .eq("class_level", classLevel)
       .eq("term", term)
-      .eq("subject_slug", subjectSlug)
+      .in("subject_slug", schemeSubjectSlugCandidates(subjectSlug))
       .order("sequence_no", { ascending: true })
       .range(from, from + SCHEME_WEEK_PAGE_SIZE - 1);
     if (error) throw error;
@@ -375,7 +416,7 @@ const cachedSchemeWeekPage = unstable_cache(
       sourcePage: typeof row.source_page === "number" ? row.source_page : null,
     } satisfies SchemeWeekSummary));
   },
-  ["scheme-week-page-v1"],
+  ["scheme-week-page-v2"],
   { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
 );
 
@@ -386,11 +427,11 @@ const cachedSchemeWeekCount = unstable_cache(
       .select("id", { count: "exact", head: true })
       .eq("class_level", classLevel)
       .eq("term", term)
-      .eq("subject_slug", subjectSlug);
+      .in("subject_slug", schemeSubjectSlugCandidates(subjectSlug));
     if (error) throw error;
     return count ?? 0;
   },
-  ["scheme-week-count-v1"],
+  ["scheme-week-count-v2"],
   { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
 );
 
@@ -434,33 +475,31 @@ export async function getCurriculumSubjectBySlug(subjectSlug: string): Promise<S
 
 const cachedSchemeSubjects = unstable_cache(
   async (section: "jss" | "sss", term: SchemeTerm) => {
-    const classLevels: SchemeClassLevel[] = section === "jss" ? ["JSS1", "JSS2", "JSS3"] : ["SS1", "SS2", "SS3"];
-    const results = await Promise.all(classLevels.map((classLevel) =>
-      getSupabaseServerClient()
-        .from("curriculum_scheme_weeks")
-        .select("subject_name,subject_slug")
-        .eq("class_level", classLevel)
-        .eq("term", term)
-        .order("subject_name", { ascending: true })
-        .limit(1000)
-    ));
-    const failure = results.find((result) => result.error);
-    if (failure?.error) throw failure.error;
+    const { data, error } = await getSupabaseServerClient()
+      .from("curriculum_scheme_subjects")
+      .select("subject_name,subject_slug")
+      .eq("school_section", section)
+      .eq("term", term)
+      .order("subject_name", { ascending: true })
+      .limit(100);
+    if (error) throw error;
     const subjects = new Map<string, Subject>();
-    for (const result of results) for (const row of result.data ?? []) {
-      const slug = String(row.subject_slug ?? "").trim();
-      const name = String(row.subject_name ?? "").trim();
-      if (!slug || !name || subjects.has(slug)) continue;
-      subjects.set(slug, {
-        id: `scheme-${slug}`,
-        name,
-        slug,
+    for (const row of data ?? []) {
+      const sourceSlug = String(row.subject_slug ?? "").trim();
+      const sourceName = String(row.subject_name ?? "").trim();
+      if (!sourceSlug || !sourceName) continue;
+      const canonical = canonicalizeSchemeSubject(sourceSlug, sourceName);
+      if (subjects.has(canonical.slug)) continue;
+      subjects.set(canonical.slug, {
+        id: `scheme-${canonical.slug}`,
+        name: canonical.name,
+        slug: canonical.slug,
         keyStages: [section === "jss" ? "JSS" : "SSS"],
       });
     }
     return [...subjects.values()].sort((a, b) => a.name.localeCompare(b.name));
   },
-  ["scheme-subjects-v1"],
+  ["scheme-subjects-v2"],
   { revalidate: 900, tags: ["curriculum-scheme-weeks"] },
 );
 

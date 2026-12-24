@@ -1,6 +1,6 @@
 import { SubjectBrowser } from "@/components/platform/SubjectBrowser";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
-import { listCurriculumSubjects, listCurriculumTopics, listSchemeSubjects } from "@/lib/platform/store";
+import { listCurriculumSubjects, listCurriculumSubjectTopicStats, listSchemeSubjects } from "@/lib/platform/store";
 import type { SchemeTerm } from "@/lib/platform/types";
 
 export const metadata = {
@@ -41,12 +41,9 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
     const canonicalSubjects = allSubjects.filter((subject) =>
       !subjectAliases[subject.slug] || !allSubjects.some((candidate) => candidate.slug === subjectAliases[subject.slug])
     );
-    const topicsBySubject = await Promise.all(canonicalSubjects.map(async (subject) => [
-      subject.slug,
-      await listCurriculumTopics({ subjectSlug: subject.slug, schoolSection: "primary", yearGroup: initialYearGroup }),
-    ] as const));
-    const stats = Object.fromEntries(topicsBySubject.map(([slug, selected]) => [slug, {
-      primary: { units: selected.length, subtopics: selected.reduce((sum, topic) => sum + (topic.lessonCount ?? 0), 0) },
+    const topicStats = await listCurriculumSubjectTopicStats("primary", initialYearGroup).catch(() => []);
+    const stats = Object.fromEntries(topicStats.map(({ subjectSlug, units, subtopics }) => [subjectSlug, {
+      primary: { units, subtopics },
       jss: { units: 0, subtopics: 0 },
       sss: { units: 0, subtopics: 0 },
     }]));
@@ -58,7 +55,7 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   const schemeDataAvailable = env.platformMode === "supabase" && env.supabaseConfigured;
   const [catalogSubjects, importedSubjects] = await Promise.all([
     listCurriculumSubjects(),
-    listSchemeSubjects(section, term).catch(() => []),
+    listSchemeSubjects(section, term).catch(() => null),
   ]);
   const subjectAliases: Record<string, string> = {
     "social-citizenship-studies": "social-and-citizenship-studies",
@@ -69,7 +66,9 @@ export default async function SubjectsPage({ searchParams }: PageProps) {
   // The imported scheme is its own source of truth; canonical Learn subjects may
   // not yet have matching topic records or identical class-stage metadata.
   const catalogBySlug = new Map(canonicalCatalog.map((subject) => [subject.slug, subject]));
-  const subjects = importedSubjects.map((schemeSubject) => catalogBySlug.get(schemeSubject.slug) ?? schemeSubject);
+  const subjects = importedSubjects === null
+    ? canonicalCatalog.filter((subject) => (subject.keyStages ?? []).includes(section === "jss" ? "JSS" : "SSS"))
+    : importedSubjects.map((schemeSubject) => catalogBySlug.get(schemeSubject.slug) ?? schemeSubject);
 
   return (
     <SubjectBrowser

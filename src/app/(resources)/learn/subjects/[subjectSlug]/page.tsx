@@ -10,6 +10,7 @@ import {
   listSchemeOfWorkWeekPage,
 } from "@/lib/platform/store";
 import { getPlatformPublicEnv } from "@/lib/platform/env";
+import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
 import type { SchemeClassLevel, SchemeTerm, SchemeWeekSummary } from "@/lib/platform/types";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Bookmark, ChevronLeft } from "lucide-react";
@@ -51,7 +52,8 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
       : undefined;
   const canonicalSlug = legacySubjectSlugAliases[p.subjectSlug];
   if (canonicalSlug) redirect(`/learn/subjects/${canonicalSlug}${section ? `?section=${section}` : ""}`);
-  const subject = await getCurriculumSubjectBySlug(p.subjectSlug);
+  const schemeSubjectSlug = canonicalSchemeSubjectSlug(p.subjectSlug);
+  const subject = await getCurriculumSubjectBySlug(schemeSubjectSlug);
   const classIsAll = sp?.class === "all";
   const queriedClass = schemeClasses.some((item) => item.value === sp?.class)
     ? (sp?.class as SchemeClassLevel)
@@ -80,7 +82,7 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
     if (schemeDatabaseReady) {
       try {
         weekGroups = await Promise.all(selectedClassLevels.map(async (level) => {
-          const result = await listSchemeOfWorkWeekPage(level, term, p.subjectSlug, page);
+          const result = await listSchemeOfWorkWeekPage(level, term, schemeSubjectSlug, page);
           return {
             level,
             label: schemeClasses.find((item) => item.value === level)?.label ?? level,
@@ -94,12 +96,15 @@ export default async function SubjectPage({ params, searchParams }: PageProps) {
       }
     }
 
-    const subjectName = subject?.name ?? weekGroups[0]?.weeks[0]?.subjectName ?? p.subjectSlug.replace(/[-_]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const importedSubjectName = weekGroups[0]?.weeks[0]?.subjectName;
+    const subjectName = subject?.name ?? (importedSubjectName
+      ? displaySchemeSubjectName(schemeSubjectSlug, importedSubjectName)
+      : displaySchemeSubjectName(schemeSubjectSlug, schemeSubjectSlug.replace(/[-_]+/g, " ")));
     const catalogSubjects = await listCurriculumSubjects();
 
     return (
       <SchemeSubjectBrowser
-        initialSubjectSlug={p.subjectSlug}
+        initialSubjectSlug={schemeSubjectSlug}
         subjectName={subjectName}
         subjects={catalogSubjects}
         initialSection={selectedSection}

@@ -1,5 +1,6 @@
 import { getPlatformRoleFromRequest, hasTutorAccess } from "@/lib/platform/session";
 import { getSchemeWeekDetailsById } from "@/lib/platform/store";
+import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
 import JSZip from "jszip";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -13,9 +14,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ wee
   if (!week) return NextResponse.json({ error: "Topic not found" }, { status: 404 });
 
   const title = week.topic.trim() || `Week ${week.weekNumber ?? week.sequenceNumber}`;
+  const subjectName = displaySchemeSubjectName(week.subjectSlug, week.subjectName);
+  const subjectSlug = canonicalSchemeSubjectSlug(week.subjectSlug);
   const zip = new JSZip();
   zip.file("unit.json", JSON.stringify({
-    subject: week.subjectName,
+    subject: subjectName,
     class: week.classLevel,
     term: week.term,
     week: week.weekNumber ?? week.sequenceNumber,
@@ -24,7 +27,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ wee
     sourcePage: week.sourcePage,
   }, null, 2));
   zip.file("curriculum-outline.txt", [
-    `${week.subjectName} — ${title}`,
+    `${subjectName} — ${title}`,
     `${week.classLevel} · ${week.term} · Week ${week.weekNumber ?? week.sequenceNumber}`,
     "",
     "Imported topic content:",
@@ -33,7 +36,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ wee
     week.sourcePage ? `Source document page ${week.sourcePage}` : "",
   ].filter(Boolean).join("\n"));
   const content = await zip.generateAsync({ type: "uint8array" });
-  const filename = `${week.subjectSlug}-week-${week.weekNumber ?? week.sequenceNumber}.zip`.replace(/[^a-z0-9._-]/gi, "-");
+  const filename = `${subjectSlug}-week-${week.weekNumber ?? week.sequenceNumber}.zip`.replace(/[^a-z0-9._-]/gi, "-");
   return new Response(content as BodyInit, {
     status: 200,
     headers: {

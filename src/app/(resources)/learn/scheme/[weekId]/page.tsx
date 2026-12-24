@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { getPlatformRole, hasTutorAccess } from "@/lib/platform/session";
 import { getSchemeWeekDetailsById } from "@/lib/platform/store";
+import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
 import { ArrowLeft, Download, FileQuestion, FileText } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,20 +25,22 @@ export default async function SchemeTopicPage({ params }: PageProps) {
   if (!week) notFound();
 
   const teacher = hasTutorAccess(role);
-  const backHref = `/learn/subjects/${encodeURIComponent(week.subjectSlug)}?section=${week.schoolSection}&class=${week.classLevel}&term=${encodeURIComponent(week.term)}`;
+  const subjectSlug = canonicalSchemeSubjectSlug(week.subjectSlug);
+  const subjectName = displaySchemeSubjectName(week.subjectSlug, week.subjectName);
+  const backHref = `/learn/subjects/${encodeURIComponent(subjectSlug)}?section=${week.schoolSection}&class=${week.classLevel}&term=${encodeURIComponent(week.term)}`;
   const extras = teacher ? sourceDetails(week.details) : [];
 
   return (
     <main className="min-h-[70vh] bg-[#e7eefc] dark:bg-[#0b0f14]">
       <div className="mx-auto max-w-4xl space-y-8 px-4 py-10">
         <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 hover:underline dark:text-white/70">
-          <ArrowLeft className="h-4 w-4" /> Back to {week.subjectName} scheme
+          <ArrowLeft className="h-4 w-4" /> Back to {subjectName} scheme
         </Link>
 
         <header className="space-y-3">
           <p className="text-sm font-semibold text-black/60 dark:text-white/60">{week.classLevel} · {week.term} · Week {week.weekNumber ?? week.sequenceNumber}</p>
           <h1 className="text-4xl font-extrabold tracking-tight text-black dark:text-white md:text-5xl">{week.topic.trim() || `Week ${week.sequenceNumber}`}</h1>
-          <p className="text-sm text-black/65 dark:text-white/65">{week.subjectName} · Nigerian Scheme of Work</p>
+          <p className="text-sm text-black/65 dark:text-white/65">{subjectName} · Nigerian Scheme of Work</p>
         </header>
 
         <section className="rounded-2xl border border-black/10 bg-white/80 p-6 dark:border-white/10 dark:bg-white/5 sm:p-8" aria-labelledby="topic-content-title">
@@ -65,8 +68,8 @@ export default async function SchemeTopicPage({ params }: PageProps) {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button asChild variant="secondary"><Link href={`/api/curriculum/scheme-weeks/${encodeURIComponent(week.id)}/download`}><Download className="mr-2 h-4 w-4" />Download scheme outline (.zip)</Link></Button>
-              <Button asChild variant="secondary"><Link href={`/learn/teacher/notes/create?subjectSlug=${encodeURIComponent(week.subjectSlug)}`}><FileText className="mr-2 h-4 w-4" />Create note</Link></Button>
-              <Button asChild variant="secondary"><Link href={`/learn/teacher/create-question?subjectSlug=${encodeURIComponent(week.subjectSlug)}`}><FileQuestion className="mr-2 h-4 w-4" />Create quiz</Link></Button>
+              <Button asChild variant="secondary"><Link href={`/learn/teacher/notes/create?subjectSlug=${encodeURIComponent(subjectSlug)}`}><FileText className="mr-2 h-4 w-4" />Create note</Link></Button>
+              <Button asChild variant="secondary"><Link href={`/learn/teacher/create-question?subjectSlug=${encodeURIComponent(subjectSlug)}`}><FileQuestion className="mr-2 h-4 w-4" />Create quiz</Link></Button>
             </div>
             {extras.length ? (
               <details className="border-t border-black/10 pt-4 dark:border-white/10">

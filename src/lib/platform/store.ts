@@ -21,6 +21,7 @@ import { getSupabaseServerClient } from "@/lib/platform/supabase";
 import { parseSchemeSubtopics } from "@/lib/platform/scheme-of-work";
 import { canonicalizeSchemeSubject, schemeSubjectSlugCandidates } from "@/lib/platform/scheme-subjects";
 import { isOptionalSupabaseRelationMissing, readOptionalSupabaseRelation } from "@/lib/platform/optional-supabase-relation";
+import { getNigerianLessonObjective, getNigerianTopicOutcome } from "@/lib/platform/nigerian-topic-outcomes";
 
 type PlatformStore = {
   __version?: number;
@@ -74,16 +75,29 @@ function mapCurriculumTopicRow(row: DbRow): Topic {
   const schoolSectionRaw = String(pick(row, ["school_section"]) ?? "");
   const schoolSection: Topic["schoolSection"] =
     schoolSectionRaw === "primary" || schoolSectionRaw === "jss" || schoolSectionRaw === "sss" ? schoolSectionRaw : null;
+  const slug = String(pick(row, ["slug"]) ?? "");
+  const metadata = (pick(row, ["metadata"]) as Record<string, unknown> | null | undefined) ?? null;
+  const storedOutcome = [metadata?.learningOutcome, metadata?.learning_outcome, metadata?.outcome]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim();
+  const structuredStoredOutcome = storedOutcome && /^by the end of this topic\b/i.test(storedOutcome)
+    ? storedOutcome
+    : null;
+  const learningOutcome = structuredStoredOutcome
+    ?? getNigerianTopicOutcome(slug)
+    ?? (storedOutcome
+      ? `By the end of this topic, learners should be able to ${storedOutcome[0].toLowerCase()}${storedOutcome.slice(1).replace(/[.!?]+$/, "")}.`
+      : null);
 
   return {
     id: String(pick(row, ["id"]) ?? ""),
     subjectId: String(pick(row, ["subject_id"]) ?? ""),
     name: String(pick(row, ["name"]) ?? ""),
-    slug: String(pick(row, ["slug"]) ?? ""),
+    slug,
     description: (pick(row, ["description"]) as string | null | undefined) ?? null,
+    learningOutcome,
     yearGroup: (pick(row, ["year_group"]) as string | null | undefined) ?? null,
     thread: (pick(row, ["thread"]) as string | null | undefined) ?? null,
-    metadata: (pick(row, ["metadata"]) as Record<string, unknown> | null | undefined) ?? null,
+    metadata,
     lessonCount: (pick(row, ["lesson_count"]) as number | null | undefined) ?? null,
     schoolSection,
   };
@@ -121,7 +135,7 @@ const cachedCurriculumTopics = unstable_cache(
   async (subjectId: string | null, section: string | null, yearGroup: string | null) => {
     let query = getSupabaseServerClient()
       .from("curriculum_topics")
-      .select("id,subject_id,name,slug,year_group,year_order,thread,school_section,lesson_count")
+      .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
       .order("year_order", { ascending: true })
       .order("name", { ascending: true });
     if (subjectId) query = query.eq("subject_id", subjectId);
@@ -186,7 +200,7 @@ const cachedCurriculumTopicsBySlugs = unstable_cache(
     if (!uniqueSlugs.length) return [];
     const { data, error } = await getSupabaseServerClient()
       .from("curriculum_topics")
-      .select("id,subject_id,name,slug,year_group,year_order,thread,school_section,lesson_count")
+      .select("id,subject_id,name,slug,description,year_group,year_order,thread,metadata,school_section,lesson_count")
       .in("slug", uniqueSlugs);
     if (error) throw error;
     return (data ?? []).map((row) => mapCurriculumTopicRow(row as DbRow));
@@ -555,18 +569,28 @@ export async function listCurriculumTopicsBySubjectAndSection(subjectSlug: strin
   return cachedCurriculumTopics(subjectId, section, null);
 }
 
+function applyNigerianLessonObjectiveFallback(lesson: Lesson, topicSlug: string): Lesson {
+  return {
+    ...lesson,
+    objective: lesson.objective?.trim() || getNigerianLessonObjective(topicSlug, lesson.lessonNumber),
+  };
+}
+
 export async function listCurriculumLessonsByTopicSlug(topicSlug: string): Promise<Lesson[]> {
-  if (!isSupabaseEnabled()) return listCurriculumLessons({ topicSlug });
+  if (!isSupabaseEnabled()) return (await listCurriculumLessons({ topicSlug })).map((lesson) => applyNigerianLessonObjectiveFallback(lesson, topicSlug));
   const topic = await getCurriculumTopicBySlug(topicSlug);
-  return topic ? cachedCurriculumLessons(topic.id) : [];
+  const lessons = topic ? await cachedCurriculumLessons(topic.id) : [];
+  return lessons.map((lesson) => applyNigerianLessonObjectiveFallback(lesson, topicSlug));
 }
 
 export async function getCurriculumLessonByTopicAndNumber(topicSlug: string, lessonNumber: number): Promise<Lesson | undefined> {
   if (!isSupabaseEnabled()) {
-    return (await listCurriculumLessons({ topicSlug })).find((lesson) => lesson.lessonNumber === lessonNumber);
+    const lesson = (await listCurriculumLessons({ topicSlug })).find((item) => item.lessonNumber === lessonNumber);
+    return lesson ? applyNigerianLessonObjectiveFallback(lesson, topicSlug) : undefined;
   }
   const topic = await getCurriculumTopicBySlug(topicSlug);
-  return topic ? (await cachedCurriculumLessonDetail(topic.id, lessonNumber)) ?? undefined : undefined;
+  const lesson = topic ? (await cachedCurriculumLessonDetail(topic.id, lessonNumber)) ?? undefined : undefined;
+  return lesson ? applyNigerianLessonObjectiveFallback(lesson, topicSlug) : undefined;
 }
 
 export async function getCurriculumSubjectStatsBySlugAndSection(subjectSlug: string, section: "primary" | "jss" | "sss"): Promise<{ units: number; lessons: number }> {

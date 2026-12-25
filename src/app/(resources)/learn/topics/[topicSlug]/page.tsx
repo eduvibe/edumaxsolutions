@@ -25,71 +25,82 @@ export default async function TopicPage({ params }: PageProps) {
 
   if (role === "student") {
     return (
-      <div className="bg-[#e7eefc] dark:bg-[#0b0f14]">
-        <div className="mx-auto max-w-6xl px-4 py-10">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
-            <Link href="/learn" prefetch={false} className="hover:underline">Learn</Link><span aria-hidden="true">›</span>
-            <Link href={`/learn/subjects?section=${encodeURIComponent(section)}`} prefetch={false} className="hover:underline">Browse subjects</Link><span aria-hidden="true">›</span>
-            <Link href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(section)}`} prefetch={false} className="hover:underline">{subject.name}</Link><span aria-hidden="true">›</span>
-            <span aria-current="page" className="font-semibold text-slate-950 dark:text-white">{topic.name}</span>
-          </nav>
+      <main className="relative min-h-[calc(100vh-8rem)] overflow-hidden bg-[#f4e8f3] px-3 py-7 dark:bg-[#0b0f14] sm:px-6 sm:py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute -left-16 top-1/3 h-24 w-56 -rotate-12 rounded-full bg-white/50" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-2/3 h-20 w-60 rotate-12 rounded-full bg-[#d9b8d8]/50" />
+        <div className="relative mx-auto max-w-4xl">
+          <section className="overflow-hidden rounded-[28px] border-2 border-[#e5c6e0] bg-white shadow-sm dark:border-white/10 dark:bg-[#111827]">
+            <div className="p-5 sm:p-9">
+              <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                <Link href={`/learn/subjects/${subject.slug}?section=${encodeURIComponent(section)}`} prefetch={false} className="inline-flex min-h-10 items-center gap-2 font-semibold hover:underline">
+                  <ArrowRight className="h-4 w-4 rotate-180" /> All {subject.name} topics
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page" className="truncate font-medium">{topic.name}</span>
+              </nav>
 
-          <div className="mt-8 flex items-start gap-5">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#b7c6ff] text-black">
-              <Monitor className="h-7 w-7" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-5xl font-extrabold tracking-tight text-black dark:text-white">{topic.name}</h1>
-              <div className="mt-1 text-sm text-black/70 dark:text-white/70">
-                {topic.yearGroup ? `${topic.yearGroup} • ${subject.name}` : subject.name}
+              <header className="mt-7 grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(250px,0.75fr)] md:items-start">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#d9c8ff] text-slate-900">
+                      <Monitor className="h-7 w-7" strokeWidth={1.7} />
+                    </span>
+                    <div className="text-sm font-medium text-slate-600 dark:text-slate-300">
+                      {topic.yearGroup ? `${topic.yearGroup} · ` : ""}{subject.name}
+                    </div>
+                  </div>
+                  <h1 className="mt-5 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-4xl">{topic.name}</h1>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">A guided sequence of lessons for this topic.</p>
+                </div>
+                <section aria-labelledby="topic-outcome-heading" className="rounded-2xl border border-indigo-100 bg-indigo-50/80 p-5 dark:border-indigo-300/15 dark:bg-indigo-300/5">
+                  <h2 id="topic-outcome-heading" className="text-sm font-bold text-slate-900 dark:text-white">What you will learn</h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">
+                    {topic.learningOutcome ?? topic.description ?? "Work through the lesson goals below to build your understanding step by step."}
+                  </p>
+                </section>
+              </header>
+
+              <div className="mt-9 border-t border-slate-200 pt-6 dark:border-white/10">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-700 dark:text-indigo-300">Your learning path</p>
+                    <h2 className="mt-1 text-xl font-extrabold text-slate-950 dark:text-white">Choose a lesson</h2>
+                  </div>
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">{lessons.length} {lessons.length === 1 ? "lesson" : "lessons"}</span>
+                </div>
+
+                {lessons.length === 0 ? (
+                  <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm leading-6 text-slate-600 dark:border-white/15 dark:bg-white/5 dark:text-slate-300">
+                    Lesson outlines for this topic are being prepared. Please check back as the Nigerian curriculum content is added in batches.
+                  </div>
+                ) : (
+                  <ol className="mt-5 space-y-2">
+                    {lessons.map((lesson) => (
+                      <li key={lesson.id}>
+                        <Link
+                          href={`/learn/topics/${topic.slug}/lessons/${lesson.lessonNumber}`}
+                          prefetch={false}
+                          className="group flex min-h-[76px] items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 transition hover:border-indigo-300 hover:bg-indigo-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.08]"
+                        >
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-extrabold text-slate-900 dark:bg-white/10 dark:text-white">{String(lesson.lessonNumber).padStart(2, "0")}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block font-bold leading-5 text-slate-950 dark:text-white">{lesson.title}</span>
+                            {lesson.objective ? <span className="mt-1 line-clamp-2 block text-sm leading-5 text-slate-600 dark:text-slate-300">{lesson.objective}</span> : <span className="mt-1 block text-xs text-slate-500">Learning objective to be added</span>}
+                          </span>
+                          <ArrowRight className="h-5 w-5 shrink-0 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-indigo-700 dark:text-slate-300" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </div>
             </div>
-          </div>
-
-          <div className="mt-10">
-            <div className="flex items-center gap-3 text-lg font-extrabold tracking-tight text-black dark:text-white">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-yellow-300 text-black">
-                i
-              </span>
-              Choose a sub-topic ({lessons.length})
-            </div>
-
-            <div className="mt-5 overflow-hidden rounded-2xl border border-black/10 bg-white/10 backdrop-blur-md dark:border-white/10 dark:bg-white/5">
-              {lessons.length === 0 ? (
-                <div className="p-6 text-sm text-black/70 dark:text-white/70">
-                  Sub-topics for this topic are not available yet.
-                </div>
-              ) : (
-                <div className="divide-y divide-black/10 dark:divide-white/10">
-                  {lessons.map((lesson) => (
-                    <Link
-                      key={lesson.id}
-                      href={`/learn/topics/${topic.slug}/lessons/${lesson.lessonNumber}`}
-                      prefetch={false}
-                      className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-white/10 dark:hover:bg-white/10"
-                    >
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md bg-white/40 text-sm font-extrabold text-black dark:bg-white/10 dark:text-white">
-                        {lesson.lessonNumber}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-base font-extrabold tracking-tight text-black dark:text-white">
-                          {lesson.title}
-                        </div>
-                        {lesson.objective ? (
-                          <div className="mt-1 line-clamp-1 text-sm text-black/60 dark:text-white/60">{lesson.objective}</div>
-                        ) : null}
-                      </div>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/10 text-black dark:border-white/10 dark:text-white">
-                        <ArrowRight className="h-4 w-4" />
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+            <footer className="border-t border-[#e9d7e7] bg-[#fcf9fc] px-5 py-4 text-xs leading-5 text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 sm:px-9">
+              EduMax Learn · Nigerian curriculum · Lesson notes and activities are added progressively.
+            </footer>
+          </section>
         </div>
-      </div>
+      </main>
     );
   }
 

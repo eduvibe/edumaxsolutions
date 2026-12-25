@@ -24,6 +24,7 @@ export type Topic = {
   name: string;
   slug: string;
   description?: string | null;
+  learningOutcome?: string | null;
   yearGroup?: string | null;
   thread?: string | null;
   metadata?: Record<string, unknown> | null;

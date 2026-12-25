@@ -12,7 +12,7 @@ import {
   listVideosByTopicAndLesson,
 } from "@/lib/platform/store";
 import { safeHttpsUrl } from "@/lib/platform/safeHttpsUrl";
-import { ChevronLeft, Download, FileText, HelpCircle, PlayCircle, Plus, Video } from "lucide-react";
+import { ArrowRight, ChevronLeft, Download, FileText, HelpCircle, PlayCircle, Plus, Video } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -25,6 +25,7 @@ export const revalidate = 3600;
 export default async function LessonPage({ params }: PageProps) {
   const p = await params;
   const role = await getPlatformRole();
+  const legacyRoleCheck: string = String(role);
   const lessonNumber = Number.parseInt(p.lessonNumber, 10);
   if (!Number.isFinite(lessonNumber) || lessonNumber <= 0) notFound();
 
@@ -45,6 +46,88 @@ export default async function LessonPage({ params }: PageProps) {
     officialNoteHtml = (await getOfficialTopicNoteContent(topic.slug, lessonNumber)) ?? "";
   } catch {
     // Notes are optional content; keep the lesson page available if this table is unavailable.
+  }
+
+  if (role === "student") {
+    const flowCards = [
+      { label: "Learning goals", stage: "Prepare", detail: "Review what you should be able to do", href: "#learning-objectives", icon: <HelpCircle className="h-5 w-5" />, color: "border-teal-200 bg-teal-50" },
+      { label: "Lesson notes", stage: "Explore", detail: officialNoteHtml.trim() ? "Read the lesson explanation" : "Lesson note being prepared", href: "#lesson-notes", icon: <FileText className="h-5 w-5" />, color: "border-lime-200 bg-lime-50" },
+      { label: "Lesson video", stage: "Learn", detail: videos.length ? `${videos.length} reviewed ${videos.length === 1 ? "video" : "videos"}` : "Video link pending review", href: "#lesson-videos", icon: <Video className="h-5 w-5" />, color: "border-fuchsia-200 bg-fuchsia-50" },
+      { label: "Check your learning", stage: "Practise", detail: questions.length ? `${questions.length} ${questions.length === 1 ? "question" : "questions"}` : "Questions being prepared", href: `/learn/quiz/${topic.slug}?lesson=${lessonNumber}`, icon: <HelpCircle className="h-5 w-5" />, color: "border-amber-200 bg-amber-50" },
+    ];
+
+    return (
+      <main className="relative min-h-[calc(100vh-8rem)] overflow-hidden bg-[#f4e8f3] px-3 py-7 dark:bg-[#0b0f14] sm:px-6 sm:py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute -left-16 top-1/3 h-24 w-56 -rotate-12 rounded-full bg-white/50" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-2/3 h-20 w-60 rotate-12 rounded-full bg-[#d9b8d8]/50" />
+        <div className="relative mx-auto max-w-5xl">
+          <section className="overflow-hidden rounded-[28px] border-2 border-[#e5c6e0] bg-white shadow-sm dark:border-white/10 dark:bg-[#111827]">
+            <div className="p-5 sm:p-9">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Link href={`/learn/topics/${topic.slug}`} prefetch={false} className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-slate-800 hover:underline dark:text-slate-100">
+                  <ChevronLeft className="h-4 w-4" /> View all lessons
+                </Link>
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-white/10 dark:text-slate-200">
+                  Lesson {lessonNumber} of {topic.lessonCount ?? "—"}
+                </span>
+              </div>
+
+              <div className="mt-7 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(300px,0.95fr)] md:items-start lg:gap-12">
+                <div>
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#d9c8ff] text-slate-900"><FileText className="h-8 w-8" strokeWidth={1.6} /></div>
+                  <p className="mt-4 text-sm font-medium text-slate-600 dark:text-slate-300">{topic.yearGroup ? `${topic.yearGroup} · ` : ""}{subject.name}</p>
+                  <h1 className="mt-2 text-3xl font-extrabold leading-tight tracking-tight text-slate-950 dark:text-white sm:text-4xl">{lesson.title}</h1>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{topic.name}</p>
+
+                  <section className="mt-7 rounded-2xl border border-indigo-100 bg-indigo-50/80 p-5 dark:border-indigo-300/15 dark:bg-indigo-300/5">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-white">Topic learning outcome</h2>
+                    <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">{topic.learningOutcome ?? topic.description ?? "The topic outcome is being prepared; use the lesson objective below to guide your study."}</p>
+                  </section>
+
+                  <section id="learning-objectives" className="mt-4 rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-white/[0.03]">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-white">By the end of this lesson</h2>
+                    <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">{lesson.objective ?? "The lesson objective is being prepared."}</p>
+                  </section>
+                </div>
+
+                <nav aria-label="Lesson steps" className="space-y-3">
+                  {flowCards.map((card, index) => (
+                    <Link key={card.label} href={card.href} prefetch={false} className={`group flex min-h-[76px] items-center gap-4 rounded-2xl border px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${card.color}`}>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/80 text-slate-900">{card.icon}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500">{String(index + 1).padStart(2, "0")} · {card.stage}</span>
+                        <span className="mt-0.5 block font-bold text-slate-950">{card.label}</span>
+                        <span className="mt-0.5 block text-xs text-slate-600">{card.detail}</span>
+                      </span>
+                      <ArrowRight className="h-5 w-5 shrink-0 text-slate-800 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            </div>
+
+            <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e9d7e7] bg-[#fcf9fc] px-5 py-4 dark:border-white/10 dark:bg-white/[0.03] sm:px-9">
+              <p className="text-xs text-slate-600 dark:text-slate-300">EduMax Learn · Nigerian curriculum · Content is being developed in batches.</p>
+              <Link href={officialNoteHtml.trim() ? "#lesson-notes" : "#learning-objectives"} className="inline-flex min-h-11 items-center rounded-lg bg-slate-950 px-5 text-sm font-bold text-white hover:bg-slate-800">
+                Start this lesson <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </footer>
+          </section>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <section id="lesson-notes" className="scroll-mt-24 rounded-2xl border border-[#e5c6e0] bg-white p-5 sm:p-7 dark:border-white/10 dark:bg-[#111827]">
+              <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-900"><FileText className="h-5 w-5" /></span><div><h2 className="font-bold text-slate-950 dark:text-white">Lesson notes</h2><p className="text-xs text-slate-600 dark:text-slate-300">Read and make your own notes</p></div></div>
+              {officialNoteHtml.trim() ? <div className="mt-5"><RichTextRenderer doc={{ type: "html", html: officialNoteHtml } as unknown as RichTextContent} className="prose prose-sm max-w-none dark:prose-invert" /></div> : <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600 dark:bg-white/5 dark:text-slate-300">A reviewed lesson note is being prepared. Start with the learning objective above; no unreviewed material is shown as official content.</p>}
+            </section>
+            <section id="lesson-videos" className="scroll-mt-24 rounded-2xl border border-[#e5c6e0] bg-white p-5 sm:p-7 dark:border-white/10 dark:bg-[#111827]">
+              <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-fuchsia-50 text-fuchsia-900"><Video className="h-5 w-5" /></span><div><h2 className="font-bold text-slate-950 dark:text-white">Lesson video</h2><p className="text-xs text-slate-600 dark:text-slate-300">Teacher-reviewed learning support</p></div></div>
+              {videos.length ? <div className="mt-5 space-y-3">{videos.map((video) => { const videoUrl = safeHttpsUrl(video.videoUrl); if (!videoUrl) return null; return <a key={video.id} href={videoUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 p-4 hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5"><span><span className="block font-semibold text-slate-900 dark:text-white">{video.title}</span><span className="mt-1 block text-xs text-slate-500">{getTeacherById(video.authorId)?.name ?? "EduMax educator"}</span></span><PlayCircle className="h-5 w-5 shrink-0" /></a>; })}</div> : <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-6 text-slate-600 dark:bg-white/5 dark:text-slate-300">A verified video link has not been selected for this lesson yet.</p>}
+            </section>
+          </div>
+          <div className="mt-5 flex justify-between"><Link href={`/learn/topics/${topic.slug}`} prefetch={false} className="text-sm font-semibold text-slate-700 underline underline-offset-4 dark:text-slate-200">Back to all lessons</Link><Link href={`/learn/quiz/${topic.slug}?lesson=${lessonNumber}`} prefetch={false} className="text-sm font-semibold text-slate-700 underline underline-offset-4 dark:text-slate-200">Open lesson quiz ({questions.length})</Link></div>
+        </div>
+      </main>
+    );
   }
 
   return (
@@ -79,7 +162,7 @@ export default async function LessonPage({ params }: PageProps) {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {role === "student" ? (
+              {legacyRoleCheck === "student" ? (
                 <Button asChild className="rounded-md bg-black text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-white/90">
                   <Link href="/learn/teacher/login" prefetch={false}>
                     <Download className="mr-2 h-4 w-4" />
@@ -264,7 +347,7 @@ export default async function LessonPage({ params }: PageProps) {
                   <ChevronLeft className="h-5 w-5 rotate-180" />
                 </a>
 
-                {role === "student" ? (
+                {legacyRoleCheck === "student" ? (
                   <StudentActionLink
                     href={`/learn/quiz/${topic.slug}?lesson=${lessonNumber}`}
                     mode="navigate"

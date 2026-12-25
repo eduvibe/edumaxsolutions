@@ -4,6 +4,16 @@
 
 The outcome and objective wording is EduMax-authored from the supplied topic/subtopic outlines; it is not copied from Oak National Academy. Nigerian classroom, home, community, safety, and citizenship contexts are used where they fit the subject. These strings are a fallback only: existing live topic metadata and lesson objectives in Supabase remain authoritative when present. Additional curriculum note, activity, and video content can be added in later batches.
 
+## Batch 2 — JSS1 First Term scheme of work
+
+`jss1-first-term-scheme-outcomes.json` adds learning outcomes and lesson objectives for 145 instructional weekly topics across 18 JSS1 First Term subjects, with 249 objectives derived from the imported scheme's content breakdowns. Administrative weeks (tests, breaks, revision, examinations and closing) are intentionally not presented as instructional lessons. Digital Technologies also has its separately authored interactive lesson sequence; this batch does not replace that richer experience.
+
+Regenerate it from the checked-in scheme seed batches with:
+
+```sh
+python3 scripts/generate-jss1-first-term-outcomes.py
+```
+
 To regenerate after reviewing a new CSV:
 
 ```sh

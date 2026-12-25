@@ -6,6 +6,7 @@ import { digitalTechnologiesJSS23Term1 } from "@/lib/platform/digital-technologi
 import { digitalTechnologiesSSTerm1, getDigitalTechnologyLesson } from "@/lib/platform/digital-technologies-ss-term1";
 import { getSchemeWeekDetailsById, listSchemeOfWorkWeekPage } from "@/lib/platform/store";
 import { canonicalSchemeSubjectSlug, displaySchemeSubjectName } from "@/lib/platform/scheme-subjects";
+import { getNigerianSchemeLearningGoals } from "@/lib/platform/nigerian-scheme-outcomes";
 import type { SchemeWeekSummary } from "@/lib/platform/types";
 import { ArrowLeft, ArrowRight, Download, FileQuestion, FileText } from "lucide-react";
 import Link from "next/link";
@@ -101,6 +102,8 @@ export default async function SchemeTopicPage({ params }: PageProps) {
     );
   }
 
+  const learningGoals = getNigerianSchemeLearningGoals(week.classLevel, week.term, week.subjectSlug, week.sequenceNumber);
+
   return (
     <main className="min-h-[70vh] bg-[#f7f8fc] text-[#111827] dark:bg-[#0b0f14] dark:text-white">
       <section className="border-b border-indigo-100 bg-[#e7edff] dark:border-white/10 dark:bg-[#151e32]">
@@ -177,6 +180,30 @@ export default async function SchemeTopicPage({ params }: PageProps) {
         </aside>
 
         <article className="min-w-0 space-y-6">
+          {learningGoals ? (
+            <section className="rounded-xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-white/5" aria-labelledby="learning-goals-heading">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-indigo-800 dark:bg-indigo-300/10 dark:text-indigo-200">JSS 1 · First Term</span>
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Learning goals</span>
+              </div>
+              <h2 id="learning-goals-heading" className="mt-3 text-lg font-bold">Learning outcome</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">{learningGoals.outcome}</p>
+              {learningGoals.objectives.length ? (
+                <div className="mt-5 border-t border-black/10 pt-4 dark:border-white/10">
+                  <h3 className="text-sm font-bold">Lesson objectives</h3>
+                  <ul className="mt-3 space-y-2">
+                    {learningGoals.objectives.map((objective, index) => (
+                      <li key={`${week.id}-objective-${index}`} className="flex gap-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
+                        <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
+                        <span>{objective}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </section>
+          ) : null}
+
           <section className="rounded-xl border border-black/10 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-white/5" aria-labelledby="learning-outline-heading">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-black/10 pb-4 dark:border-white/10">
               <div>

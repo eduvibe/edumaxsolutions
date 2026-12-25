@@ -4,6 +4,7 @@ import {
   getNigerianSchemeSubtopicOutcomeCount,
   getNigerianSchemeOutcomeCount,
 } from "@/lib/platform/nigerian-scheme-outcomes";
+import { getSchemeSubtopicLessons } from "@/lib/platform/scheme-subtopic-lessons";
 
 describe("JSS1 First Term scheme learning goals", () => {
   it("covers 145 instructional scheme topics and 249 subtopic outcomes", () => {
@@ -26,5 +27,18 @@ describe("JSS1 First Term scheme learning goals", () => {
     expect(french?.subtopicOutcomes[0]?.outcome).toContain("French exchange");
     expect(getNigerianSchemeLearningGoals("JSS1", "Second Term", "mathematics", 1)).toBeNull();
     expect(getNigerianSchemeLearningGoals("JSS1", "First Term", "mathematics", 5)).toBeNull();
+
+    const lessons = getSchemeSubtopicLessons({
+      classLevel: "JSS1",
+      term: "First Term",
+      subjectSlug: "social-and-citizenship-studies",
+      sequenceNumber: 1,
+      subtopics: ["ignored fallback topic"],
+    });
+    expect(lessons).toHaveLength(4);
+    expect(lessons[0]).toEqual({
+      title: "Meaning of citizenship",
+      outcome: expect.stringMatching(/^I can /),
+    });
   });
 });

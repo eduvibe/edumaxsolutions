@@ -80,7 +80,6 @@ export default async function SchemeTopicPage({ params }: PageProps) {
   }
 
   const extras = teacher ? sourceDetails(week.details) : [];
-  const topics = week.subtopics;
   const pageLabel = `Week ${week.weekNumber ?? week.sequenceNumber}`;
   const authoredLesson = week.schoolSection === "jss" || week.schoolSection === "sss"
     ? getDigitalTechnologyLesson(week.classLevel, week.weekNumber ?? week.sequenceNumber, week.term)
@@ -157,84 +156,27 @@ export default async function SchemeTopicPage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:py-10">
-        <aside className="space-y-4 lg:sticky lg:top-[11rem] lg:self-start">
-          <section className="rounded-xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5" aria-labelledby="topic-details-heading">
-            <h2 id="topic-details-heading" className="text-sm font-bold">Topic details</h2>
-            <dl className="mt-4 space-y-3 text-sm">
-              <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Class</dt><dd className="text-right font-semibold">{className(week.classLevel)}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Term</dt><dd className="text-right font-semibold">{week.term}</dd></div>
-              <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Sequence</dt><dd className="text-right font-semibold">{pageLabel}</dd></div>
-              {week.sourcePage ? <div className="flex justify-between gap-3"><dt className="text-slate-500 dark:text-slate-400">Source page</dt><dd className="text-right font-semibold">{week.sourcePage}</dd></div> : null}
-            </dl>
-          </section>
-
-          {topics.length ? (
-            <nav aria-label="On this page" className="rounded-xl border border-black/10 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5">
-              <h2 className="text-sm font-bold">On this page</h2>
-              <ol className="mt-3 space-y-2">
-                {topics.map((topic, index) => <li key={`${week.id}-nav-${index}`}><a href={`#topic-part-${index + 1}`} className="block rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-indigo-50 hover:text-indigo-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white">{index + 1}. {topic}</a></li>)}
-              </ol>
-            </nav>
-          ) : null}
-        </aside>
-
+      <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6 lg:py-10">
         <article className="min-w-0 space-y-6">
           {learningGoals ? (
             <section className="rounded-xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-white/5" aria-labelledby="learning-goals-heading">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-indigo-800 dark:bg-indigo-300/10 dark:text-indigo-200">JSS 1 · First Term</span>
+                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-indigo-800 dark:bg-indigo-300/10 dark:text-indigo-200">{className(week.classLevel)} · {week.term}</span>
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Learning goals</span>
               </div>
-              <h2 id="learning-goals-heading" className="mt-3 text-lg font-bold">Learning outcome</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-700 dark:text-slate-200">{learningGoals.outcome}</p>
-              {learningGoals.objectives.length ? (
-                <div className="mt-5 border-t border-black/10 pt-4 dark:border-white/10">
-                  <h3 className="text-sm font-bold">Lesson objectives</h3>
-                  <ul className="mt-3 space-y-2">
-                    {learningGoals.objectives.map((objective, index) => (
-                      <li key={`${week.id}-objective-${index}`} className="flex gap-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
-                        <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-indigo-500" />
-                        <span>{objective}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </section>
-          ) : null}
-
-          <section className="rounded-xl border border-black/10 bg-white p-5 shadow-sm sm:p-7 dark:border-white/10 dark:bg-white/5" aria-labelledby="learning-outline-heading">
-            <div className="flex flex-wrap items-end justify-between gap-3 border-b border-black/10 pb-4 dark:border-white/10">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-indigo-700 dark:text-indigo-300">{subjectName}</p>
-                <h2 id="learning-outline-heading" className="mt-1 text-xl font-bold">Learning outline</h2>
-              </div>
-              <span className="text-sm text-slate-500 dark:text-slate-400">{topics.length ? `${topics.length} focus points` : "Curriculum outline"}</span>
-            </div>
-
-            {topics.length ? (
-              <ol className="mt-5 space-y-3">
-                {topics.map((topic, index) => (
-                  <li id={`topic-part-${index + 1}`} key={`${week.id}-${index}`} className="scroll-mt-40 rounded-lg border border-black/10 bg-[#fafbff] p-4 sm:p-5 dark:border-white/10 dark:bg-white/[0.03]">
-                    <div className="flex items-start gap-4">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#dbe4ff] text-sm font-extrabold text-indigo-950 dark:bg-white/15 dark:text-white">{index + 1}</span>
-                      <h3 className="pt-1 text-base font-semibold leading-6">{topic}</h3>
-                    </div>
+              <h2 id="learning-goals-heading" className="mt-3 text-lg font-bold">Lesson outcomes</h2>
+              <ol className="mt-4 divide-y divide-black/10 dark:divide-white/10">
+                {learningGoals.subtopicOutcomes.map(({ subtopic, outcome }, index) => (
+                  <li key={`${week.id}-outcome-${index}`} className="py-4 first:pt-0 last:pb-0">
+                    <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{subtopic}</h3>
+                    <p className="mt-1 text-sm leading-6 text-slate-700 dark:text-slate-200">{outcome}</p>
                   </li>
                 ))}
               </ol>
-            ) : week.content.trim() ? (
-              <div className="mt-5 whitespace-pre-line rounded-lg bg-[#fafbff] p-4 text-base leading-7 text-slate-800 dark:bg-white/[0.03] dark:text-slate-200">{week.content}</div>
-            ) : (
-              <div className="mt-5 rounded-lg border border-dashed border-slate-300 bg-[#fafbff] p-6 dark:border-white/20 dark:bg-white/[0.03]">
-                <h3 className="font-semibold">No topics yet</h3>
-                <p className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">More learning content will appear here as it is added.</p>
-              </div>
-            )}
-          </section>
-
-          <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">This page presents the curriculum outline. Full lesson materials appear here as they are created and published.</p>
+            </section>
+          ) : week.content.trim() ? (
+            <div className="whitespace-pre-line rounded-xl border border-black/10 bg-white p-5 text-base leading-7 text-slate-800 shadow-sm dark:border-white/10 dark:bg-white/5 dark:text-slate-200">{week.content}</div>
+          ) : null}
 
           {teacher ? (
             <section className="rounded-xl border border-black/10 bg-white p-5 shadow-sm sm:p-6 dark:border-white/10 dark:bg-white/5" aria-labelledby="teacher-tools-heading">
@@ -256,7 +198,7 @@ export default async function SchemeTopicPage({ params }: PageProps) {
         </article>
 
         {previousTopic || nextTopic ? (
-        <nav aria-label="Continue through topics" className="grid gap-3 lg:col-start-2 lg:grid-cols-2">
+        <nav aria-label="Continue through topics" className="grid gap-3 sm:grid-cols-2">
           {previousTopic ? (
             <Link href={`/learn/scheme/${encodeURIComponent(previousTopic.id)}`} prefetch={false} className="group rounded-xl border border-black/10 bg-white p-5 transition hover:border-indigo-300 hover:bg-indigo-50 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10">
               <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400"><ArrowLeft className="h-4 w-4" />Previous topic</span>

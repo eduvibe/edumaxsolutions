@@ -8,8 +8,7 @@ type SchemeOutcomeEntry = {
   subjectName: string;
   sequenceNumber: number;
   topic: string;
-  outcome: string;
-  objectives: string[];
+  subtopicOutcomes: Array<{ subtopic: string; outcome: string }>;
   sourcePage: number | null;
 };
 
@@ -24,16 +23,16 @@ export function getNigerianSchemeLearningGoals(
   term: SchemeTerm,
   subjectSlug: string,
   sequenceNumber: number,
-): Pick<SchemeOutcomeEntry, "outcome" | "objectives"> | null {
+): Pick<SchemeOutcomeEntry, "subtopicOutcomes"> | null {
   if (!Number.isInteger(sequenceNumber) || sequenceNumber < 1) return null;
   const entry = outcomes[key(classLevel, term, subjectSlug, sequenceNumber)];
-  return entry ? { outcome: entry.outcome, objectives: entry.objectives } : null;
+  return entry ? { subtopicOutcomes: entry.subtopicOutcomes } : null;
 }
 
 export function getNigerianSchemeOutcomeCount() {
   return Object.keys(outcomes).length;
 }
 
-export function getNigerianSchemeObjectiveCount() {
-  return Object.values(outcomes).reduce((total, entry) => total + entry.objectives.length, 0);
+export function getNigerianSchemeSubtopicOutcomeCount() {
+  return Object.values(outcomes).reduce((total, entry) => total + entry.subtopicOutcomes.length, 0);
 }

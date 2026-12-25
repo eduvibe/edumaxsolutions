@@ -6,9 +6,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 1,
     "topic": "Introduction to Speech; Organs of Speech",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in introduction to Speech; Organs of Speech through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain parts of Speech; Nouns – Meaning; Types of Nouns with examples and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Parts of Speech; Nouns – Meaning; Types of Nouns with examples",
+        "outcome": "I can explain parts of Speech; Nouns – Meaning; Types of Nouns with examples and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 4
   },
@@ -19,9 +21,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 2,
     "topic": "Pure Vowel Sounds (Monothongs) with examples",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in pure Vowel Sounds (Monothongs) with examples through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain pronouns – Meaning, Identification, Types and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Pronouns – Meaning, Identification, Types",
+        "outcome": "I can explain pronouns – Meaning, Identification, Types and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 4
   },
@@ -32,9 +36,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 3,
     "topic": "Vowel Sound /i:/",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in vowel Sound /i:/ through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain verbs – Definition, Identification; Types – Transitive, Intransitive, Regular, Irregular, Auxiliary, Lexical and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Verbs – Definition, Identification; Types – Transitive, Intransitive, Regular, Irregular, Auxiliary, Lexical",
+        "outcome": "I can explain verbs – Definition, Identification; Types – Transitive, Intransitive, Regular, Irregular, Auxiliary, Lexical and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 4
   },
@@ -45,9 +51,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 4,
     "topic": "Vowel Sound /i/",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in vowel Sound /i/ through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain verbs (continued) – Types and Functions and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Verbs (continued) – Types and Functions",
+        "outcome": "I can explain verbs (continued) – Types and Functions and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 4
   },
@@ -58,9 +66,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 6,
     "topic": "Vowel Sound /e/",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in vowel Sound /e/ through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain adjectives – Definition, Types; Comparison of Adjectives (Absolute etc.) and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Adjectives – Definition, Types; Comparison of Adjectives (Absolute etc.)",
+        "outcome": "I can explain adjectives – Definition, Types; Comparison of Adjectives (Absolute etc.) and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 4
   },
@@ -71,9 +81,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 8,
     "topic": "Vowel Sound /æ/",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in vowel Sound /æ/ through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain adverbs – Definition, Identification, Types (with examples) and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Adverbs – Definition, Identification, Types (with examples)",
+        "outcome": "I can explain adverbs – Definition, Identification, Types (with examples) and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 5
   },
@@ -84,9 +96,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 9,
     "topic": "Vowel Sound /a:/",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in vowel Sound /a:/ through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain prepositions – Definition, Identification, Types & Functions and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Prepositions – Definition, Identification, Types & Functions",
+        "outcome": "I can explain prepositions – Definition, Identification, Types & Functions and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 5
   },
@@ -97,9 +111,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 10,
     "topic": "Vowel Sound /p/",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in vowel Sound /p/ through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain conjunctions – Definition, Types (Subordinating & Coordinating), Functions and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Conjunctions – Definition, Types (Subordinating & Coordinating), Functions",
+        "outcome": "I can explain conjunctions – Definition, Types (Subordinating & Coordinating), Functions and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 5
   },
@@ -110,9 +126,11 @@
     "subjectName": "ENGLISH STUDIES",
     "sequenceNumber": 11,
     "topic": "Vowel Sound /ɔ:/",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to demonstrate the language focus in vowel Sound /ɔ:/ through clear speech or a correct written example.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain adverbials – Features, Functions, Types and apply it accurately in a short spoken or written example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Adverbials – Features, Functions, Types",
+        "outcome": "I can explain adverbials – Features, Functions, Types and apply it accurately in a short spoken or written example."
+      }
     ],
     "sourcePage": 5
   },
@@ -123,9 +141,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 1,
     "topic": "Whole Numbers",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use whole Numbers to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving place value, ordering, and properties of whole numbers and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Place value, ordering, and properties of whole numbers",
+        "outcome": "I can solve a problem involving place value, ordering, and properties of whole numbers and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -136,9 +156,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 2,
     "topic": "LCM (Least Common Multiple)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use LCM (Least Common Multiple) to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving finding LCM using multiples and prime factorization and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Finding LCM using multiples and prime factorization",
+        "outcome": "I can solve a problem involving finding LCM using multiples and prime factorization and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -149,9 +171,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 3,
     "topic": "HCF (Highest Common Factor)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use HCF (Highest Common Factor) to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving finding HCF using factorization methods and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Finding HCF using factorization methods",
+        "outcome": "I can solve a problem involving finding HCF using factorization methods and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -162,9 +186,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 4,
     "topic": "Counting in Base 2",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use counting in Base 2 to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving introduction to the binary number system and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Introduction to the binary number system",
+        "outcome": "I can solve a problem involving introduction to the binary number system and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -175,9 +201,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 6,
     "topic": "Conversion of Numbers",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use conversion of Numbers to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving conversion of Base 10 numerals to binary numbers (step- by-step) and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Conversion of Base 10 numerals to binary numbers (step- by-step)",
+        "outcome": "I can solve a problem involving conversion of Base 10 numerals to binary numbers (step- by-step) and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -188,9 +216,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 8,
     "topic": "Fractions I",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use fractions I to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving types of fractions (proper, improper, mixed), simplification and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Types of fractions (proper, improper, mixed), simplification",
+        "outcome": "I can solve a problem involving the types of fractions (proper, improper, mixed), simplification and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -201,9 +231,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 9,
     "topic": "Fractions II",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use fractions II to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving equivalent fractions, comparison of fractions and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Equivalent fractions, comparison of fractions",
+        "outcome": "I can solve a problem involving equivalent fractions, comparison of fractions and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -214,9 +246,11 @@
     "subjectName": "MATHEMATICS",
     "sequenceNumber": 10,
     "topic": "Basic Operations on Whole Numbers",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use basic Operations on Whole Numbers to solve age-appropriate mathematical problems and show the steps clearly.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to solve a problem involving addition, subtraction, multiplication, and division and show the method used."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Addition, subtraction, multiplication, and division",
+        "outcome": "I can solve a problem involving addition, subtraction, multiplication, and division and show the method I used."
+      }
     ],
     "sourcePage": 10
   },
@@ -227,9 +261,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 1,
     "topic": "Meaning of Physical Fitness",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain meaning of Physical Fitness and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe definition of physical fitness; difference between fitness and health and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Definition of physical fitness; difference between fitness and health",
+        "outcome": "I can describe definition of physical fitness; difference between fitness and health and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -240,9 +276,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 2,
     "topic": "Components of Physical Fitness",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain components of Physical Fitness and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe strength, endurance, flexibility, agility, speed, balance, coordination and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Strength, endurance, flexibility, agility, speed, balance, coordination",
+        "outcome": "I can describe strength, endurance, flexibility, agility, speed, balance, coordination and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -253,9 +291,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 3,
     "topic": "Characteristics of a Physically Fit Person",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain characteristics of a Physically Fit Person and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe features such as stamina, resistance to illness, alertness, efficiency and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Features such as stamina, resistance to illness, alertness, efficiency",
+        "outcome": "I can describe features such as stamina, resistance to illness, alertness, efficiency and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -266,9 +306,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 4,
     "topic": "Importance of Physical Fitness",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain importance of Physical Fitness and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe benefits: health promotion, body development, productivity, prevention of diseases and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Benefits: health promotion, body development, productivity, prevention of diseases",
+        "outcome": "I can describe benefits: health promotion, body development, productivity, prevention of diseases and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -279,9 +321,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 6,
     "topic": "Exercises to Develop Strength, Endurance and Flexibility",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain exercises to Develop Strength, Endurance and Flexibility and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe examples: push-ups, sit-ups, squats, jogging, stretching, rope skipping and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Examples: push-ups, sit-ups, squats, jogging, stretching, rope skipping",
+        "outcome": "I can describe examples: push-ups, sit-ups, squats, jogging, stretching, rope skipping and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -292,9 +336,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 8,
     "topic": "Safety Precautions while Performing Exercises",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain safety Precautions while Performing Exercises and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe warm-up, cool-down, hydration, use of proper kits, avoiding overstrain and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Warm-up, cool-down, hydration, use of proper kits, avoiding overstrain",
+        "outcome": "I can describe warm-up, cool-down, hydration, use of proper kits, avoiding overstrain and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -305,9 +351,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 9,
     "topic": "Meaning of Recreation, Leisure and Dance",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain meaning of Recreation, Leisure and Dance and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe definitions with examples of recreational and leisure activities and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Definitions with examples of recreational and leisure activities",
+        "outcome": "I can describe definitions with examples of recreational and leisure activities and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -318,9 +366,11 @@
     "subjectName": "PHYSICAL AND HEALTH EDUCATION",
     "sequenceNumber": 10,
     "topic": "Differences between Dance, Leisure and Recreation",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain differences between Dance, Leisure and Recreation and demonstrate an appropriate activity while following safe participation practices.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe distinct features and examples of each and demonstrate a related movement or exercise safely."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Distinct features and examples of each",
+        "outcome": "I can describe distinct features and examples of each and demonstrate a related movement or exercise safely."
+      }
     ],
     "sourcePage": 13
   },
@@ -331,9 +381,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 1,
     "topic": "God and His Creation",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain God and His Creation with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain who is God? (Gen. 1:1; Jer. 10:12) with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Who is God? (Gen. 1:1; Jer. 10:12)",
+        "outcome": "I can explain who is God? (Gen. 1:1; Jer. 10:12) with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -344,9 +396,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 2,
     "topic": "The Creation Story",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the Creation Story with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain biblical account of creation in Genesis 1 with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Biblical account of creation in Genesis 1",
+        "outcome": "I can explain biblical account of creation in Genesis 1 with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -357,9 +411,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 3,
     "topic": "The Creation of Man and Woman",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the Creation of Man and Woman with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain genesis 2:4–24 with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Genesis 2:4–24",
+        "outcome": "I can explain genesis 2:4–24 with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -370,9 +426,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 4,
     "topic": "Purpose of Creation",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain purpose of Creation with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain reasons why God created human beings; Songs about creation with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Reasons why God created human beings; Songs about creation",
+        "outcome": "I can explain reasons why God created human beings; Songs about creation with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -383,9 +441,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 6,
     "topic": "Marriage",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain marriage with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of marriage (Gen. 2:22-25); Functions of marriage (Eph. 5:21-31) with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of marriage (Gen. 2:22-25); Functions of marriage (Eph. 5:21-31)",
+        "outcome": "I can explain the meaning of marriage (Gen. 2:22-25); Functions of marriage (Eph. 5:21-31) with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -396,9 +456,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 8,
     "topic": "Marriage II",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain marriage II with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain types of marriage; Importance of marriage with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Types of marriage; Importance of marriage",
+        "outcome": "I can explain the types of marriage; Importance of marriage with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -409,9 +471,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 9,
     "topic": "Disobedience I",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain disobedience I with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of disobedience; Adam & Eve’s disobedience (Gen. 3:1-19) with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of disobedience; Adam & Eve’s disobedience (Gen. 3:1-19)",
+        "outcome": "I can explain the meaning of disobedience; Adam & Eve’s disobedience (Gen. 3:1-19) with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -422,9 +486,11 @@
     "subjectName": "CHRISTIAN RELIGIOUS STUDIES (CRS)",
     "sequenceNumber": 10,
     "topic": "Disobedience II",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain disobedience II with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain consequences of Adam & Eve’s disobedience; Human disobedience and national disobedience with reference to the relevant biblical account and state one way its teaching can guide conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Consequences of Adam & Eve’s disobedience; Human disobedience and national disobedience",
+        "outcome": "I can explain consequences of Adam & Eve’s disobedience; Human disobedience and national disobedience with reference to the relevant biblical account and say how its teaching can guide my conduct."
+      }
     ],
     "sourcePage": 16
   },
@@ -435,11 +501,19 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 1,
     "topic": "Introduction to the Qur’an",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to the Qur’an with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise meaning and importance of the Qur’an accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise revelation and preservation of the Qur’an accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise difference between the Qur’an and Hadith accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of the Qur’an",
+        "outcome": "I can describe or practise meaning and importance of the Qur’an accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Revelation and preservation of the Qur’an",
+        "outcome": "I can describe or practise revelation and preservation of the Qur’an accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Difference between the Qur’an and Hadith",
+        "outcome": "I can describe or practise difference between the Qur’an and Hadith accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -450,11 +524,19 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 2,
     "topic": "Qur’anic Recitation: Suratul Tariq (Q86:1–17)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain qur’anic Recitation: Suratul Tariq (Q86:1–17) with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise recitation and memorization accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise translation and interpretation accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise lessons on Allah’s power and human accountability accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Recitation and memorization",
+        "outcome": "I can describe or practise recitation and memorization accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Translation and interpretation",
+        "outcome": "I can describe or practise translation and interpretation accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Lessons on Allah’s power and human accountability",
+        "outcome": "I can describe or practise lessons on Allah’s power and human accountability accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -465,11 +547,19 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 3,
     "topic": "Qur’anic Recitation: Suratul Buruj (Q85:1–22)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain qur’anic Recitation: Suratul Buruj (Q85:1–22) with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise recitation and memorization accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise explanation of meanings accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise lessons on patience and steadfastness accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Recitation and memorization",
+        "outcome": "I can describe or practise recitation and memorization accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Explanation of meanings",
+        "outcome": "I can describe or practise explanation of meanings accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Lessons on patience and steadfastness",
+        "outcome": "I can describe or practise lessons on patience and steadfastness accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -480,11 +570,19 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 4,
     "topic": "Qur’anic Recitation: Suratul Inshiqaq (Q84:1–25)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain qur’anic Recitation: Suratul Inshiqaq (Q84:1–25) with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise recitation and memorization accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise explanation of meanings accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise lessons on judgment and the Hereafter accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Recitation and memorization",
+        "outcome": "I can describe or practise recitation and memorization accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Explanation of meanings",
+        "outcome": "I can describe or practise explanation of meanings accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Lessons on judgment and the Hereafter",
+        "outcome": "I can describe or practise lessons on judgment and the Hereafter accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -495,11 +593,19 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 6,
     "topic": "Introduction to Tajwid",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Tajwid with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise meaning and importance of Tajwid accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise rules of pronunciation and fluency accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise common errors in recitation accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of Tajwid",
+        "outcome": "I can describe or practise meaning and importance of Tajwid accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Rules of pronunciation and fluency",
+        "outcome": "I can describe or practise rules of pronunciation and fluency accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Common errors in recitation",
+        "outcome": "I can describe or practise common errors in recitation accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -510,11 +616,19 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 8,
     "topic": "Rules of Nun Sakinah and Tanwin",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain rules of Nun Sakinah and Tanwin with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise idgham, Ikhfa, Izhar, Iqlab accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise examples from the Qur’an accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise class recitation practice accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Idgham, Ikhfa, Izhar, Iqlab",
+        "outcome": "I can describe or practise idgham, Ikhfa, Izhar, Iqlab accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Examples from the Qur’an",
+        "outcome": "I can describe or practise examples from the Qur’an accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Class recitation practice",
+        "outcome": "I can describe or practise class recitation practice accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -525,10 +639,15 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 9,
     "topic": "Rules of Mim Sakinah",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain rules of Mim Sakinah with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise idgham Shafawi, Ikhfa Shafawi, Izhar Shafawi accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise practical exercises using selected verses accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Idgham Shafawi, Ikhfa Shafawi, Izhar Shafawi",
+        "outcome": "I can describe or practise idgham Shafawi, Ikhfa Shafawi, Izhar Shafawi accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Practical exercises using selected verses",
+        "outcome": "I can describe or practise practical exercises using selected verses accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -539,10 +658,15 @@
     "subjectName": "ISLAMIC RELIGIOUS STUDIES (IRS)",
     "sequenceNumber": 10,
     "topic": "Importance of Tajwid",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain importance of Tajwid with reference to its relevant religious teaching and relate it to respectful choices in daily life.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe or practise benefits of correct recitation accurately and explain its importance in Islamic learning and daily conduct.",
-      "By the end of this lesson, learners should be able to describe or practise role of Tajwid in preserving the Qur’an accurately and explain its importance in Islamic learning and daily conduct."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Benefits of correct recitation",
+        "outcome": "I can describe or practise benefits of correct recitation accurately and explain its importance in Islamic learning and daily conduct."
+      },
+      {
+        "subtopic": "Role of Tajwid in preserving the Qur’an",
+        "outcome": "I can describe or practise role of Tajwid in preserving the Qur’an accurately and explain its importance in Islamic learning and daily conduct."
+      }
     ],
     "sourcePage": 19
   },
@@ -553,9 +677,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 1,
     "topic": "Introduction to History",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe introduction to History and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe meaning; Importance; Sources of Nigerian history (oral, written, archaeology, artifacts, traditions) and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning; Importance; Sources of Nigerian history (oral, written, archaeology, artifacts, traditions)",
+        "outcome": "I can describe meaning; Importance; Sources of Nigerian history (oral, written, archaeology, artifacts, traditions) and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -566,9 +692,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 2,
     "topic": "Nigerian Peoples and Languages",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe Nigerian Peoples and Languages and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe major ethnic groups and their locations; Languages and diversity and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Major ethnic groups and their locations; Languages and diversity",
+        "outcome": "I can describe major ethnic groups and their locations; Languages and diversity and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -579,9 +707,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 3,
     "topic": "Early Settlements in Nigeria",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe early Settlements in Nigeria and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe nok culture, Igbo-Ukwu, Ife, Benin and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Nok culture, Igbo-Ukwu, Ife, Benin",
+        "outcome": "I can describe nok culture, Igbo-Ukwu, Ife, Benin and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -592,9 +722,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 4,
     "topic": "Origins of Nigerian Societies",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe origins of Nigerian Societies and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe myths of origin (Yoruba, Hausa, Igbo, others) and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Myths of origin (Yoruba, Hausa, Igbo, others)",
+        "outcome": "I can describe myths of origin (Yoruba, Hausa, Igbo, others) and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -605,9 +737,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 6,
     "topic": "Traditional Political Systems I",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe traditional Political Systems I and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe yoruba kingdoms (Oyo, Ife); Igbo village democracy and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Yoruba kingdoms (Oyo, Ife); Igbo village democracy",
+        "outcome": "I can describe yoruba kingdoms (Oyo, Ife); Igbo village democracy and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -618,9 +752,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 8,
     "topic": "Traditional Political Systems II",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe traditional Political Systems II and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe hausa/Fulani emirate system; Kanem-Bornu empire and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Hausa/Fulani emirate system; Kanem-Bornu empire",
+        "outcome": "I can describe hausa/Fulani emirate system; Kanem-Bornu empire and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -631,9 +767,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 9,
     "topic": "Nigerian Art and Culture",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe Nigerian Art and Culture and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe traditional art forms; Festivals; Cultural identity and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Traditional art forms; Festivals; Cultural identity",
+        "outcome": "I can describe traditional art forms; Festivals; Cultural identity and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -644,9 +782,11 @@
     "subjectName": "NIGERIAN HISTORY",
     "sequenceNumber": 10,
     "topic": "Early Trade and Exchange",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe early Trade and Exchange and support an account with evidence or an example from Nigerian history.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe local trade; Trans-Saharan trade; Trade routes and support the explanation with an example or source from Nigerian history."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Local trade; Trans-Saharan trade; Trade routes",
+        "outcome": "I can describe local trade; Trans-Saharan trade; Trade routes and support my explanation with an example or source from Nigerian history."
+      }
     ],
     "sourcePage": 22
   },
@@ -657,12 +797,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 1,
     "topic": "Citizenship",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain citizenship and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of citizenship and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain ways of becoming a citizen and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain importance of being a good citizen and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain qualities of a responsible citizen and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of citizenship",
+        "outcome": "I can explain the meaning of citizenship and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Ways of becoming a citizen",
+        "outcome": "I can explain ways of becoming a citizen and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Importance of being a good citizen",
+        "outcome": "I can explain the importance of being a good citizen and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Qualities of a responsible citizen",
+        "outcome": "I can explain the qualities of a responsible citizen and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -673,12 +824,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 2,
     "topic": "Rights and Duties of Citizens",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain rights and Duties of Citizens and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain fundamental human rights and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain duties and obligations of citizens and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain relationship between rights and duties and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain consequences of neglecting civic duties and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Fundamental human rights",
+        "outcome": "I can explain fundamental human rights and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Duties and obligations of citizens",
+        "outcome": "I can explain duties and obligations of citizens and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Relationship between rights and duties",
+        "outcome": "I can explain relationship between rights and duties and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Consequences of neglecting civic duties",
+        "outcome": "I can explain consequences of neglecting civic duties and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -689,12 +851,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 3,
     "topic": "Family as a Primary Social Group",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain family as a Primary Social Group and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and types of family and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain roles and responsibilities of family members and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain importance of family in social development and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain respect and cooperation within the family and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and types of family",
+        "outcome": "I can explain meaning and types of family and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Roles and responsibilities of family members",
+        "outcome": "I can explain roles and responsibilities of family members and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Importance of family in social development",
+        "outcome": "I can explain the importance of family in social development and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Respect and cooperation within the family",
+        "outcome": "I can explain respect and cooperation within the family and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -705,12 +878,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 4,
     "topic": "Culture and Identity",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain culture and Identity and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of culture and identity and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain elements of culture (language, food, dressing, religion, values) and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain cultural similarities and differences and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain promoting unity in diversity and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of culture and identity",
+        "outcome": "I can explain the meaning of culture and identity and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Elements of culture (language, food, dressing, religion, values)",
+        "outcome": "I can explain elements of culture (language, food, dressing, religion, values) and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Cultural similarities and differences",
+        "outcome": "I can explain cultural similarities and differences and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Promoting unity in diversity",
+        "outcome": "I can explain promoting unity in diversity and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -721,12 +905,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 6,
     "topic": "Socialization",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain socialization and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and agents of socialization and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain family, school, religion, peer group, media as agents and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain importance of socialization and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain effects of poor socialization and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and agents of socialization",
+        "outcome": "I can explain meaning and agents of socialization and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Family, school, religion, peer group, media as agents",
+        "outcome": "I can explain family, school, religion, peer group, media as agents and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Importance of socialization",
+        "outcome": "I can explain the importance of socialization and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Effects of poor socialization",
+        "outcome": "I can explain the effects of poor socialization and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -737,12 +932,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 8,
     "topic": "Social Conflict",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain social Conflict and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and causes of social conflict and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain effects of conflict on individuals and society and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain ways of resolving conflicts and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain importance of tolerance and forgiveness and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and causes of social conflict",
+        "outcome": "I can explain meaning and causes of social conflict and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Effects of conflict on individuals and society",
+        "outcome": "I can explain the effects of conflict on individuals and society and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Ways of resolving conflicts",
+        "outcome": "I can explain ways of resolving conflicts and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Importance of tolerance and forgiveness",
+        "outcome": "I can explain the importance of tolerance and forgiveness and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -753,12 +959,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 9,
     "topic": "Peace Education",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain peace Education and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and importance of peace and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain values that promote peace: honesty, fairness, respect and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain peaceful coexistence in the community and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain activities that promote peace in schools and society and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of peace",
+        "outcome": "I can explain meaning and importance of peace and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Values that promote peace: honesty, fairness, respect",
+        "outcome": "I can explain values that promote peace: honesty, fairness, respect and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Peaceful coexistence in the community",
+        "outcome": "I can explain peaceful coexistence in the community and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Activities that promote peace in schools and society",
+        "outcome": "I can explain activities that promote peace in schools and society and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -769,12 +986,23 @@
     "subjectName": "SOCIAL AND CITIZENSHIP STUDIES",
     "sequenceNumber": 10,
     "topic": "Conflict Prevention and Resolution",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain conflict Prevention and Resolution and apply responsible citizenship in a Nigerian school, home or community.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of conflict prevention and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain strategies for preventing conflict and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain steps in conflict resolution and identify one responsible action for a Nigerian school, home or community.",
-      "By the end of this lesson, learners should be able to explain role of government and community leaders and identify one responsible action for a Nigerian school, home or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of conflict prevention",
+        "outcome": "I can explain the meaning of conflict prevention and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Strategies for preventing conflict",
+        "outcome": "I can explain strategies for preventing conflict and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Steps in conflict resolution",
+        "outcome": "I can explain steps in conflict resolution and identify one responsible action I can take in my Nigerian school, home or community."
+      },
+      {
+        "subtopic": "Role of government and community leaders",
+        "outcome": "I can explain role of government and community leaders and identify one responsible action I can take in my Nigerian school, home or community."
+      }
     ],
     "sourcePage": 25
   },
@@ -785,9 +1013,11 @@
     "subjectName": "CULTURAL AND CREATIVE ARTS",
     "sequenceNumber": 1,
     "topic": "Introduction to Arts",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe introduction to Arts and interpret or create a simple artwork using suitable Nigerian examples and materials.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe meaning and Definitions of Arts, History and Origin of Arts and apply the idea in a simple creative task using available materials."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and Definitions of Arts, History and Origin of Arts",
+        "outcome": "I can describe meaning and Definitions of Arts, History and Origin of Arts and apply the idea in a simple creative task using available materials."
+      }
     ],
     "sourcePage": 29
   },
@@ -798,9 +1028,11 @@
     "subjectName": "CULTURAL AND CREATIVE ARTS",
     "sequenceNumber": 2,
     "topic": "Introduction to Arts (cont’d)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe introduction to Arts (cont’d) and interpret or create a simple artwork using suitable Nigerian examples and materials.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe how Arts Started in Nigeria Schools, Branches/Types of Arts, Uses of Arts in Society and apply the idea in a simple creative task using available materials."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "How Arts Started in Nigeria Schools, Branches/Types of Arts, Uses of Arts in Society",
+        "outcome": "I can describe how Arts Started in Nigeria Schools, Branches/Types of Arts, Uses of Arts in Society and apply the idea in a simple creative task using available materials."
+      }
     ],
     "sourcePage": 29
   },
@@ -811,9 +1043,11 @@
     "subjectName": "CULTURAL AND CREATIVE ARTS",
     "sequenceNumber": 3,
     "topic": "Crafts",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe crafts and interpret or create a simple artwork using suitable Nigerian examples and materials.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe meaning of Crafts, Types, Materials, Tools/Equipment, Locations of Local Crafts and apply the idea in a simple creative task using available materials."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of Crafts, Types, Materials, Tools/Equipment, Locations of Local Crafts",
+        "outcome": "I can describe the meaning of Crafts, Types, Materials, Tools/Equipment, Locations of Local Crafts and apply the idea in a simple creative task using available materials."
+      }
     ],
     "sourcePage": 29
   },
@@ -824,9 +1058,11 @@
     "subjectName": "CULTURAL AND CREATIVE ARTS",
     "sequenceNumber": 4,
     "topic": "Crafts (cont’d)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe crafts (cont’d) and interpret or create a simple artwork using suitable Nigerian examples and materials.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe uses of Crafts in Nigeria and apply the idea in a simple creative task using available materials."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Uses of Crafts in Nigeria",
+        "outcome": "I can describe uses of Crafts in Nigeria and apply the idea in a simple creative task using available materials."
+      }
     ],
     "sourcePage": 29
   },
@@ -837,9 +1073,11 @@
     "subjectName": "CULTURAL AND CREATIVE ARTS",
     "sequenceNumber": 6,
     "topic": "Tie and Dye",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe tie and Dye and interpret or create a simple artwork using suitable Nigerian examples and materials.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe meaning of Tie and Dye, Methods of Tying and apply the idea in a simple creative task using available materials."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of Tie and Dye, Methods of Tying",
+        "outcome": "I can describe the meaning of Tie and Dye, Methods of Tying and apply the idea in a simple creative task using available materials."
+      }
     ],
     "sourcePage": 29
   },
@@ -850,9 +1088,11 @@
     "subjectName": "CULTURAL AND CREATIVE ARTS",
     "sequenceNumber": 8,
     "topic": "Paper Craft",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe paper Craft and interpret or create a simple artwork using suitable Nigerian examples and materials.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe meaning of Paper Craft, Methods of Folding Paper and apply the idea in a simple creative task using available materials."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of Paper Craft, Methods of Folding Paper",
+        "outcome": "I can describe the meaning of Paper Craft, Methods of Folding Paper and apply the idea in a simple creative task using available materials."
+      }
     ],
     "sourcePage": 29
   },
@@ -863,9 +1103,11 @@
     "subjectName": "CULTURAL AND CREATIVE ARTS",
     "sequenceNumber": 9,
     "topic": "Paper Craft (cont’d)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to describe paper Craft (cont’d) and interpret or create a simple artwork using suitable Nigerian examples and materials.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to describe paper Craft Production, Uses of Paper Crafts and apply the idea in a simple creative task using available materials."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Paper Craft Production, Uses of Paper Crafts",
+        "outcome": "I can describe paper Craft Production, Uses of Paper Crafts and apply the idea in a simple creative task using available materials."
+      }
     ],
     "sourcePage": 29
   },
@@ -876,9 +1118,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 1,
     "topic": "Words used in the classroom",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in words used in the classroom in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use classroom instructions and expressions (sit down, stand up, open/close your book, etc.) in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Classroom instructions and expressions (sit down, stand up, open/close your book, etc.)",
+        "outcome": "I can use classroom instructions and expressions (sit down, stand up, open/close your book, etc.) in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -889,9 +1133,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 2,
     "topic": "Saluer (Greeting)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in saluer (Greeting) in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use forms of greetings (formal and informal), responses to greetings, polite expressions in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Forms of greetings (formal and informal), responses to greetings, polite expressions",
+        "outcome": "I can use forms of greetings (formal and informal), responses to greetings, polite expressions in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -902,9 +1148,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 3,
     "topic": "Se présenter (Introducing oneself)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in se présenter (Introducing oneself) in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use giving personal information: name, age, nationality, origin in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Giving personal information: name, age, nationality, origin",
+        "outcome": "I can use giving personal information: name, age, nationality, origin in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -915,9 +1163,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 4,
     "topic": "Épeler un mot / Écrire un mot épelé",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in épeler un mot / Écrire un mot épelé in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use alphabet, spelling names and common words, writing dictated words in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Alphabet, spelling names and common words, writing dictated words",
+        "outcome": "I can use alphabet, spelling names and common words, writing dictated words in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -928,9 +1178,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 6,
     "topic": "Présenter quelqu’un",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in présenter quelqu’un in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use introducing someone else: “Voici…”, “Il/Elle s’appelle…”, polite forms in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Introducing someone else: “Voici…”, “Il/Elle s’appelle…”, polite forms",
+        "outcome": "I can use introducing someone else: “Voici…”, “Il/Elle s’appelle…”, polite forms in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -941,9 +1193,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 8,
     "topic": "Décrire quelqu’un",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in décrire quelqu’un in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use physical description (height, color, appearance) and character traits in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Physical description (height, color, appearance) and character traits",
+        "outcome": "I can use physical description (height, color, appearance) and character traits in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -954,9 +1208,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 9,
     "topic": "Parler de ses loisirs",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in parler de ses loisirs in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use talking about hobbies, leisure activities, likes and dislikes in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Talking about hobbies, leisure activities, likes and dislikes",
+        "outcome": "I can use talking about hobbies, leisure activities, likes and dislikes in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -967,9 +1223,11 @@
     "subjectName": "FRENCH",
     "sequenceNumber": 10,
     "topic": "Exprimer ses goûts et préférences",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to use the words and expressions in exprimer ses goûts et préférences in a short French classroom exchange.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to use expressing likes/dislikes: “J’aime…”, “Je n’aime pas…”, “Je préfère…” in a short French exchange and pronounce the key words clearly."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Expressing likes/dislikes: “J’aime…”, “Je n’aime pas…”, “Je préfère…”",
+        "outcome": "I can use expressing likes/dislikes: “J’aime…”, “Je n’aime pas…”, “Je préfère…” in a short French exchange and pronounce the key words clearly."
+      }
     ],
     "sourcePage": 32
   },
@@ -980,12 +1238,23 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 1,
     "topic": "Introduction to Intermediate Science",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Intermediate Science and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and importance of science and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain branches and scope of science and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain the role of science in everyday life and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain attitudes of a good scientist and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of science",
+        "outcome": "I can explain meaning and importance of science and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Branches and scope of science",
+        "outcome": "I can explain branches and scope of science and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "The role of science in everyday life",
+        "outcome": "I can explain the role of science in everyday life and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Attitudes of a good scientist",
+        "outcome": "I can explain attitudes of a good scientist and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -996,12 +1265,23 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 2,
     "topic": "Environmental Degradation: Erosion",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain environmental Degradation: Erosion and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and types of erosion and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain causes and effects of erosion and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain preventive measures (terracing, tree planting, contour ridges) and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain simple demonstration of soil erosion and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and types of erosion",
+        "outcome": "I can explain meaning and types of erosion and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Causes and effects of erosion",
+        "outcome": "I can explain causes and effects of erosion and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Preventive measures (terracing, tree planting, contour ridges)",
+        "outcome": "I can explain preventive measures (terracing, tree planting, contour ridges) and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Simple demonstration of soil erosion",
+        "outcome": "I can explain simple demonstration of soil erosion and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -1012,12 +1292,23 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 3,
     "topic": "Environmental Degradation: Flooding",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain environmental Degradation: Flooding and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and causes of flooding and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain effects of flooding on the environment and human life and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain flood control measures and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain community roles in flood prevention and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and causes of flooding",
+        "outcome": "I can explain meaning and causes of flooding and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Effects of flooding on the environment and human life",
+        "outcome": "I can explain the effects of flooding on the environment and human life and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Flood control measures",
+        "outcome": "I can explain flood control measures and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Community roles in flood prevention",
+        "outcome": "I can explain community roles in flood prevention and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -1028,12 +1319,23 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 4,
     "topic": "Environmental Degradation: Bush Burning",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain environmental Degradation: Bush Burning and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of bush burning and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain causes and effects on soil, air, and living organisms and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain alternatives to bush burning and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain importance of environmental conservation and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of bush burning",
+        "outcome": "I can explain the meaning of bush burning and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Causes and effects on soil, air, and living organisms",
+        "outcome": "I can explain causes and effects on soil, air, and living organisms and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Alternatives to bush burning",
+        "outcome": "I can explain alternatives to bush burning and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Importance of environmental conservation",
+        "outcome": "I can explain the importance of environmental conservation and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -1044,12 +1346,23 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 7,
     "topic": "Climate and Weather",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain climate and Weather and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain difference between climate and weather and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain factors affecting weather and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain measuring weather elements and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain effects of weather on farming and human activities and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Difference between climate and weather",
+        "outcome": "I can explain difference between climate and weather and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Factors affecting weather",
+        "outcome": "I can explain factors affecting weather and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Measuring weather elements",
+        "outcome": "I can explain measuring weather elements and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Effects of weather on farming and human activities",
+        "outcome": "I can explain the effects of weather on farming and human activities and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -1060,12 +1373,23 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 8,
     "topic": "Environmental Protection",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain environmental Protection and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and importance of environmental protection and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain individual and community roles and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain government agencies (NESREA, FEPA, etc.) and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain activities that promote sustainability and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of environmental protection",
+        "outcome": "I can explain meaning and importance of environmental protection and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Individual and community roles",
+        "outcome": "I can explain individual and community roles and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Government agencies (NESREA, FEPA, etc.)",
+        "outcome": "I can explain government agencies (NESREA, FEPA, etc.) and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Activities that promote sustainability",
+        "outcome": "I can explain activities that promote sustainability and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -1076,12 +1400,23 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 9,
     "topic": "Sanitation and Waste Management",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain sanitation and Waste Management and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of sanitation and waste and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain types and sources of waste and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain waste disposal methods and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain recycling and reusing waste materials and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of sanitation and waste",
+        "outcome": "I can explain the meaning of sanitation and waste and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Types and sources of waste",
+        "outcome": "I can explain types and sources of waste and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Waste disposal methods",
+        "outcome": "I can explain waste disposal methods and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Recycling and reusing waste materials",
+        "outcome": "I can explain recycling and reusing waste materials and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -1092,11 +1427,19 @@
     "subjectName": "INTERMEDIATE SCIENCE",
     "sequenceNumber": 10,
     "topic": "Review on Environmental Degradation",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain review on Environmental Degradation and relate it to an observation or environmental example from Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain summary of erosion, flooding, and bush burning and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain preventive measures and support the explanation with a simple observation, diagram or Nigerian environmental example.",
-      "By the end of this lesson, learners should be able to explain project: Drawing and labeling a scene of an eroded area or floodplain and support the explanation with a simple observation, diagram or Nigerian environmental example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Summary of erosion, flooding, and bush burning",
+        "outcome": "I can explain summary of erosion, flooding, and bush burning and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Preventive measures",
+        "outcome": "I can explain preventive measures and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      },
+      {
+        "subtopic": "Project: Drawing and labeling a scene of an eroded area or floodplain",
+        "outcome": "I can explain project: Drawing and labeling a scene of an eroded area or floodplain and support my explanation with a simple observation, diagram or Nigerian environmental example."
+      }
     ],
     "sourcePage": 35
   },
@@ -1107,11 +1450,19 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 1,
     "topic": "Introduction to Digital Technology",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in introduction to Digital Technology and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of digital technology and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain importance in modern life and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain examples of digital devices and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of digital technology",
+        "outcome": "I can explain the meaning of digital technology and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Importance in modern life",
+        "outcome": "I can explain importance in modern life and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Examples of digital devices",
+        "outcome": "I can explain examples of digital devices and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 39
   },
@@ -1122,12 +1473,23 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 2,
     "topic": "Historical Development of Digital Devices",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in historical Development of Digital Devices and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain early calculating tools (Abacus, Napier’s Bones) and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain generations of computers and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain evolution from analog to digital devices and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain modern digital trends and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Early calculating tools (Abacus, Napier’s Bones)",
+        "outcome": "I can explain early calculating tools (Abacus, Napier’s Bones) and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Generations of computers",
+        "outcome": "I can explain generations of computers and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Evolution from analog to digital devices",
+        "outcome": "I can explain evolution from analog to digital devices and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Modern digital trends",
+        "outcome": "I can explain modern digital trends and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 39
   },
@@ -1138,11 +1500,19 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 3,
     "topic": "Career Opportunities in Information Technology",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in career Opportunities in Information Technology and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain careers in ICT: software, hardware, networking, data and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain emerging digital careers (AI, cybersecurity, robotics) and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain skills needed for IT careers and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Careers in ICT: software, hardware, networking, data",
+        "outcome": "I can explain careers in ICT: software, hardware, networking, data and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Emerging digital careers (AI, cybersecurity, robotics)",
+        "outcome": "I can explain emerging digital careers (AI, cybersecurity, robotics) and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Skills needed for IT careers",
+        "outcome": "I can explain skills needed for IT careers and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 39
   },
@@ -1153,12 +1523,23 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 4,
     "topic": "Basic Computer Hardware Components I",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in basic Computer Hardware Components I and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of hardware and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain input and output devices and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain functions and identification of devices and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain simple maintenance practices and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of hardware",
+        "outcome": "I can explain the meaning of hardware and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Input and output devices",
+        "outcome": "I can explain input and output devices and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Functions and identification of devices",
+        "outcome": "I can explain functions and identification of devices and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Simple maintenance practices",
+        "outcome": "I can explain simple maintenance practices and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 39
   },
@@ -1169,11 +1550,19 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 6,
     "topic": "Basic Computer Hardware Components II: Storage Units",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in basic Computer Hardware Components II: Storage Units and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain primary and secondary storage and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain examples: RAM, ROM, hard disk, flash drive and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain storage measurements (bit, byte, MB, GB, TB) and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Primary and secondary storage",
+        "outcome": "I can explain primary and secondary storage and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Examples: RAM, ROM, hard disk, flash drive",
+        "outcome": "I can explain examples: RAM, ROM, hard disk, flash drive and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Storage measurements (bit, byte, MB, GB, TB)",
+        "outcome": "I can explain storage measurements (bit, byte, MB, GB, TB) and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 39
   },
@@ -1184,12 +1573,23 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 9,
     "topic": "Basic Software Concepts",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in basic Software Concepts and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of software and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain system software and application software and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain examples: OS, Word processors, browsers and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain functions of an operating system and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of software",
+        "outcome": "I can explain the meaning of software and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "System software and application software",
+        "outcome": "I can explain system software and application software and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Examples: OS, Word processors, browsers",
+        "outcome": "I can explain examples: OS, Word processors, browsers and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Functions of an operating system",
+        "outcome": "I can explain the functions of an operating system and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 40
   },
@@ -1200,11 +1600,19 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 10,
     "topic": "Computer Booting and Shutdown Processes",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in computer Booting and Shutdown Processes and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of booting and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain steps in booting and shutting down and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain safe handling of devices and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of booting",
+        "outcome": "I can explain the meaning of booting and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Steps in booting and shutting down",
+        "outcome": "I can explain steps in booting and shutting down and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Safe handling of devices",
+        "outcome": "I can explain safe handling of devices and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 40
   },
@@ -1215,11 +1623,19 @@
     "subjectName": "DIGITAL TECHNOLOGIES",
     "sequenceNumber": 11,
     "topic": "MS Word (Introduction)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain the main ideas in MS Word (Introduction) and apply them to a familiar Nigerian learning or community situation.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain opening, saving, and editing documents and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain formatting text and inserting pictures and give a relevant example from their school or community.",
-      "By the end of this lesson, learners should be able to explain page setup and printing basics and give a relevant example from their school or community."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Opening, saving, and editing documents",
+        "outcome": "I can explain opening, saving, and editing documents and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Formatting text and inserting pictures",
+        "outcome": "I can explain formatting text and inserting pictures and give a relevant example from my school or community."
+      },
+      {
+        "subtopic": "Page setup and printing basics",
+        "outcome": "I can explain page setup and printing basics and give a relevant example from my school or community."
+      }
     ],
     "sourcePage": 40
   },
@@ -1230,9 +1646,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 1,
     "topic": "Overview of Business Studies",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain overview of Business Studies and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning of Business Studies; Components of Business Studies; Importance/Benefits of Business Studies; Career opportunities and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of Business Studies; Components of Business Studies; Importance/Benefits of Business Studies; Career opportunities",
+        "outcome": "I can explain the meaning of Business Studies; Components of Business Studies; Importance/Benefits of Business Studies; Career opportunities and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1243,9 +1661,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 2,
     "topic": "Effective Office Practice I",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain effective Office Practice I and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain the office: meaning, types, and functions and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "The office: meaning, types, and functions",
+        "outcome": "I can explain the office: meaning, types, and functions and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1256,9 +1676,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 3,
     "topic": "Effective Office Practice II",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain effective Office Practice II and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain the office staff – clerical staff, functions, qualities and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "The office staff – clerical staff, functions, qualities",
+        "outcome": "I can explain the office staff – clerical staff, functions, qualities and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1269,9 +1691,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 4,
     "topic": "Right Attitude to Work",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain right Attitude to Work and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain punctuality and regularity; Rewards and punishment; Devotion to duty; Effects on productivity and development and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Punctuality and regularity; Rewards and punishment; Devotion to duty; Effects on productivity and development",
+        "outcome": "I can explain punctuality and regularity; Rewards and punishment; Devotion to duty; Effects on productivity and development and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1282,9 +1706,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 6,
     "topic": "Departments in an Office/Organisation",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain departments in an Office/Organisation and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain various departments in an organisation and their functions and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Various departments in an organisation and their functions",
+        "outcome": "I can explain various departments in an organisation and their functions and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1295,9 +1721,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 8,
     "topic": "Commerce – The Heart of Business I",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain commerce – The Heart of Business I and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain introduction, meaning, importance of commerce; Activities that aid commerce (aids to trade) and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Introduction, meaning, importance of commerce; Activities that aid commerce (aids to trade)",
+        "outcome": "I can explain introduction, meaning, importance of commerce; Activities that aid commerce (aids to trade) and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1308,9 +1736,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 9,
     "topic": "Commerce – The Heart of Business II",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain commerce – The Heart of Business II and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain divisions of commerce – Home trade, foreign trade (imports, exports, entrepôt) and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Divisions of commerce – Home trade, foreign trade (imports, exports, entrepôt)",
+        "outcome": "I can explain divisions of commerce – Home trade, foreign trade (imports, exports, entrepôt) and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1321,9 +1751,11 @@
     "subjectName": "BUSINESS STUDIES",
     "sequenceNumber": 10,
     "topic": "Production I",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain production I and apply its main ideas to a simple office or business situation in Nigeria.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to explain meaning and stages (types) of production; Effects on society and environment and apply it to a practical school-office or small-business example."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and stages (types) of production; Effects on society and environment",
+        "outcome": "I can explain meaning and stages (types) of production; Effects on society and environment and apply it to a practical school-office or small-business example."
+      }
     ],
     "sourcePage": 45
   },
@@ -1334,12 +1766,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 1,
     "topic": "Introduction to Solar Photovoltaic (PV) System",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Solar Photovoltaic (PV) System and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and importance of solar energy and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in difference between solar and other sources of energy and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in components of a basic PV system and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in advantages of solar energy in homes and schools and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of solar energy",
+        "outcome": "I can identify the key ideas in meaning and importance of solar energy and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Difference between solar and other sources of energy",
+        "outcome": "I can identify the key ideas in difference between solar and other sources of energy and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Components of a basic PV system",
+        "outcome": "I can identify the key ideas in components of a basic PV system and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Advantages of solar energy in homes and schools",
+        "outcome": "I can identify the key ideas in advantages of solar energy in homes and schools and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 49
   },
@@ -1350,12 +1793,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 2,
     "topic": "Electrical Appliances Power Load / Load Sizing",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain electrical Appliances Power Load / Load Sizing and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning of load and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in identifying electrical appliances in homes and schools and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in calculating total power load (Wattage) and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in estimating energy consumption using power ratings and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of load",
+        "outcome": "I can identify the key ideas in the meaning of load and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Identifying electrical appliances in homes and schools",
+        "outcome": "I can identify the key ideas in identifying electrical appliances in homes and schools and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Calculating total power load (Wattage)",
+        "outcome": "I can identify the key ideas in calculating total power load (Wattage) and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Estimating energy consumption using power ratings",
+        "outcome": "I can identify the key ideas in estimating energy consumption using power ratings and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 49
   },
@@ -1366,12 +1820,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 3,
     "topic": "Electrical Safety Precautions",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain electrical Safety Precautions and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in definition of electrical safety and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in causes of electrical accidents and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in basic rules for safe use of electricity and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in first aid procedures for electric shock victims and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Definition of electrical safety",
+        "outcome": "I can identify the key ideas in definition of electrical safety and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Causes of electrical accidents",
+        "outcome": "I can identify the key ideas in the causes of electrical accidents and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Basic rules for safe use of electricity",
+        "outcome": "I can identify the key ideas in basic rules for safe use of electricity and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "First aid procedures for electric shock victims",
+        "outcome": "I can identify the key ideas in first aid procedures for electric shock victims and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 49
   },
@@ -1382,12 +1847,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 4,
     "topic": "Safety Precautions in Handling Solar PV System Materials",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain safety Precautions in Handling Solar PV System Materials and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in safe handling of solar panels, batteries, and cables and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in storage and maintenance of solar PV tools and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in use of safety kits (gloves, goggles, boots) and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in environmental considerations in handling PV materials and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Safe handling of solar panels, batteries, and cables",
+        "outcome": "I can identify the key ideas in safe handling of solar panels, batteries, and cables and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Storage and maintenance of solar PV tools",
+        "outcome": "I can identify the key ideas in storage and maintenance of solar PV tools and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Use of safety kits (gloves, goggles, boots)",
+        "outcome": "I can identify the key ideas in use of safety kits (gloves, goggles, boots) and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Environmental considerations in handling PV materials",
+        "outcome": "I can identify the key ideas in environmental considerations in handling PV materials and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 49
   },
@@ -1398,12 +1874,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 6,
     "topic": "Solar PV Components: Solar Panels",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain solar PV Components: Solar Panels and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and function of solar panels and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in types of solar panels (Monocrystalline, Polycrystalline, Thin film) and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in installation position and direction and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in cleaning and maintenance of panels and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and function of solar panels",
+        "outcome": "I can identify the key ideas in meaning and function of solar panels and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Types of solar panels (Monocrystalline, Polycrystalline, Thin film)",
+        "outcome": "I can identify the key ideas in the types of solar panels (Monocrystalline, Polycrystalline, Thin film) and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Installation position and direction",
+        "outcome": "I can identify the key ideas in installation position and direction and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Cleaning and maintenance of panels",
+        "outcome": "I can identify the key ideas in cleaning and maintenance of panels and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 49
   },
@@ -1414,12 +1901,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 8,
     "topic": "Solar PV Components: Inverters",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain solar PV Components: Inverters and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and function of an inverter and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in types of inverters and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in conversion of DC to AC power and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in care and maintenance of inverters and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and function of an inverter",
+        "outcome": "I can identify the key ideas in meaning and function of an inverter and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Types of inverters",
+        "outcome": "I can identify the key ideas in the types of inverters and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Conversion of DC to AC power",
+        "outcome": "I can identify the key ideas in conversion of DC to AC power and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Care and maintenance of inverters",
+        "outcome": "I can identify the key ideas in care and maintenance of inverters and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 50
   },
@@ -1430,12 +1928,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 9,
     "topic": "Solar PV Components: Battery Bank Storage",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain solar PV Components: Battery Bank Storage and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in definition and importance of battery storage and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in types of solar batteries (Lead-acid, Lithium- ion) and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in battery capacity and voltage rating and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in charging and maintenance tips and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Definition and importance of battery storage",
+        "outcome": "I can identify the key ideas in definition and importance of battery storage and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Types of solar batteries (Lead-acid, Lithium- ion)",
+        "outcome": "I can identify the key ideas in the types of solar batteries (Lead-acid, Lithium- ion) and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Battery capacity and voltage rating",
+        "outcome": "I can identify the key ideas in battery capacity and voltage rating and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Charging and maintenance tips",
+        "outcome": "I can identify the key ideas in charging and maintenance tips and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 50
   },
@@ -1446,12 +1955,23 @@
     "subjectName": "SOLAR PHOTOVOLTAIC (PV) INSTALLATION AND MAINTENANCE",
     "sequenceNumber": 10,
     "topic": "System Sizing (Battery & Inverter)",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain system Sizing (Battery & Inverter) and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning of system sizing and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in calculating inverter and battery capacity and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in matching solar components to load requirements and carry out a related practical task while observing safety procedures.",
-      "By the end of this lesson, learners should be able to identify the key ideas in practical exercises on load sizing and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of system sizing",
+        "outcome": "I can identify the key ideas in the meaning of system sizing and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Calculating inverter and battery capacity",
+        "outcome": "I can identify the key ideas in calculating inverter and battery capacity and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Matching solar components to load requirements",
+        "outcome": "I can identify the key ideas in matching solar components to load requirements and carry out a related practical task while observing safety procedures."
+      },
+      {
+        "subtopic": "Practical exercises on load sizing",
+        "outcome": "I can identify the key ideas in practical exercises on load sizing and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 50
   },
@@ -1462,9 +1982,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 1,
     "topic": "Introduction to Garment Making",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Garment Making and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and importance of garment making; Career opportunities in garment making and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of garment making; Career opportunities in garment making",
+        "outcome": "I can identify the key ideas in meaning and importance of garment making; Career opportunities in garment making and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1475,9 +1997,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 2,
     "topic": "Sewing Tools and Equipment",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain sewing Tools and Equipment and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in types of sewing tools and equipment; Uses and identification; Care and arrangement of tools and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Types of sewing tools and equipment; Uses and identification; Care and arrangement of tools",
+        "outcome": "I can identify the key ideas in the types of sewing tools and equipment; Uses and identification; Care and arrangement of tools and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1488,9 +2012,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 3,
     "topic": "Sewing Machine",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain sewing Machine and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and types of sewing machines; Simple parts of the sewing machine and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and types of sewing machines; Simple parts of the sewing machine",
+        "outcome": "I can identify the key ideas in meaning and types of sewing machines; Simple parts of the sewing machine and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1501,9 +2027,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 4,
     "topic": "Parts of the Sewing Machine and Their Functions",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain parts of the Sewing Machine and Their Functions and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in main parts and their functions; Operating the machine correctly and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Main parts and their functions; Operating the machine correctly",
+        "outcome": "I can identify the key ideas in main parts and their functions; Operating the machine correctly and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1514,9 +2042,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 6,
     "topic": "Handling and Maintenance of Sewing Tools and Equipment",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain handling and Maintenance of Sewing Tools and Equipment and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in cleaning and oiling the sewing machine; Proper storage and safety practices and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Cleaning and oiling the sewing machine; Proper storage and safety practices",
+        "outcome": "I can identify the key ideas in cleaning and oiling the sewing machine; Proper storage and safety practices and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1527,9 +2057,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 8,
     "topic": "Basic Sewing Techniques",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain basic Sewing Techniques and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in running, tacking, hemming, overcasting, and back stitches and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Running, tacking, hemming, overcasting, and back stitches",
+        "outcome": "I can identify the key ideas in running, tacking, hemming, overcasting, and back stitches and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1540,9 +2072,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 9,
     "topic": "Fibres and Fabrics",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain fibres and Fabrics and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and classification of fibres (natural and synthetic); Examples of fabrics and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and classification of fibres (natural and synthetic); Examples of fabrics",
+        "outcome": "I can identify the key ideas in meaning and classification of fibres (natural and synthetic); Examples of fabrics and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1553,9 +2087,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 10,
     "topic": "Fabric Identification",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain fabric Identification and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in methods of identifying fabrics (touch, sight, and burn test); Uses of fabrics and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Methods of identifying fabrics (touch, sight, and burn test); Uses of fabrics",
+        "outcome": "I can identify the key ideas in methods of identifying fabrics (touch, sight, and burn test); Uses of fabrics and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1566,9 +2102,11 @@
     "subjectName": "FASHION DESIGN AND GARMENT MAKING",
     "sequenceNumber": 11,
     "topic": "Simple Garment Sketching",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain simple Garment Sketching and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in introduction to freehand sketching; Basic shapes in garment sketching and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Introduction to freehand sketching; Basic shapes in garment sketching",
+        "outcome": "I can identify the key ideas in introduction to freehand sketching; Basic shapes in garment sketching and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 55
   },
@@ -1579,9 +2117,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 1,
     "topic": "Introduction to Livestock Farming",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Livestock Farming and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and importance of livestock farming; Types of livestock animals; Benefits of livestock to humans and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and importance of livestock farming; Types of livestock animals; Benefits of livestock to humans",
+        "outcome": "I can identify the key ideas in meaning and importance of livestock farming; Types of livestock animals; Benefits of livestock to humans and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1592,9 +2132,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 2,
     "topic": "Types of Poultry Birds",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain types of Poultry Birds and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning of poultry; Common types — chicken, turkey, duck, guinea fowl, pigeon, quail; Uses of poultry birds and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of poultry; Common types — chicken, turkey, duck, guinea fowl, pigeon, quail; Uses of poultry birds",
+        "outcome": "I can identify the key ideas in the meaning of poultry; Common types — chicken, turkey, duck, guinea fowl, pigeon, quail; Uses of poultry birds and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1605,9 +2147,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 3,
     "topic": "Breeds of Poultry Birds",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain breeds of Poultry Birds and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in local and exotic breeds (layers, broilers, cockerels); Characteristics of each breed and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Local and exotic breeds (layers, broilers, cockerels); Characteristics of each breed",
+        "outcome": "I can identify the key ideas in local and exotic breeds (layers, broilers, cockerels); Characteristics of each breed and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1618,9 +2162,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 4,
     "topic": "Poultry Housing",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain poultry Housing and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in types of poultry houses; Requirements of a good house; Construction materials and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Types of poultry houses; Requirements of a good house; Construction materials",
+        "outcome": "I can identify the key ideas in the types of poultry houses; Requirements of a good house; Construction materials and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1631,9 +2177,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 6,
     "topic": "Poultry Equipment",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain poultry Equipment and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in types (feeders, drinkers, brooders, laying nests, perches); Uses and maintenance and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Types (feeders, drinkers, brooders, laying nests, perches); Uses and maintenance",
+        "outcome": "I can identify the key ideas in types (feeders, drinkers, brooders, laying nests, perches); Uses and maintenance and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1644,9 +2192,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 8,
     "topic": "Poultry Management Practices",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain poultry Management Practices and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in daily care and management of chicks, growers, and layers; Sanitation and record-keeping and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Daily care and management of chicks, growers, and layers; Sanitation and record-keeping",
+        "outcome": "I can identify the key ideas in daily care and management of chicks, growers, and layers; Sanitation and record-keeping and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1657,9 +2207,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 9,
     "topic": "Poultry Diseases and Control",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain poultry Diseases and Control and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in common diseases (Newcastle, Coccidiosis, Fowl Pox); Symptoms, prevention, and control and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Common diseases (Newcastle, Coccidiosis, Fowl Pox); Symptoms, prevention, and control",
+        "outcome": "I can identify the key ideas in common diseases (Newcastle, Coccidiosis, Fowl Pox); Symptoms, prevention, and control and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1670,9 +2222,11 @@
     "subjectName": "LIVESTOCK FARMING",
     "sequenceNumber": 10,
     "topic": "Classification of Feed Ingredients",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain classification of Feed Ingredients and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning of feed; Ingredients (protein, carbohydrate, vitamins, minerals); Feed formulation and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning of feed; Ingredients (protein, carbohydrate, vitamins, minerals); Feed formulation",
+        "outcome": "I can identify the key ideas in the meaning of feed; Ingredients (protein, carbohydrate, vitamins, minerals); Feed formulation and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 58
   },
@@ -1683,9 +2237,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 1,
     "topic": "Introduction to Beauty and Cosmetology",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Beauty and Cosmetology and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning, origin, and importance of beauty and cosmetology and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning, origin, and importance of beauty and cosmetology",
+        "outcome": "I can identify the key ideas in meaning, origin, and importance of beauty and cosmetology and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1696,9 +2252,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 2,
     "topic": "Tools and Equipment",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain tools and Equipment and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in identification and uses of comb, brush, mirror, apron, towel, and hair dryer and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Identification and uses of comb, brush, mirror, apron, towel, and hair dryer",
+        "outcome": "I can identify the key ideas in identification and uses of comb, brush, mirror, apron, towel, and hair dryer and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1709,9 +2267,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 3,
     "topic": "Personal Hygiene and Grooming",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain personal Hygiene and Grooming and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in importance of cleanliness and daily grooming routines and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Importance of cleanliness and daily grooming routines",
+        "outcome": "I can identify the key ideas in the importance of cleanliness and daily grooming routines and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1722,9 +2282,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 4,
     "topic": "Safety Precautions in the Salon",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain safety Precautions in the Salon and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in safety measures in handling tools and electrical appliances and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Safety measures in handling tools and electrical appliances",
+        "outcome": "I can identify the key ideas in safety measures in handling tools and electrical appliances and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1735,9 +2297,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 6,
     "topic": "Basic Hair Care Practices",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain basic Hair Care Practices and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in brushing, washing, and simple styling of natural hair and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Brushing, washing, and simple styling of natural hair",
+        "outcome": "I can identify the key ideas in brushing, washing, and simple styling of natural hair and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1748,9 +2312,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 8,
     "topic": "Skin Care and Cleansing",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain skin Care and Cleansing and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in steps in facial cleansing and types of skin and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Steps in facial cleansing and types of skin",
+        "outcome": "I can identify the key ideas in steps in facial cleansing and types of skin and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1761,9 +2327,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 9,
     "topic": "Nail Care",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain nail Care and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in simple manicure and pedicure procedures and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Simple manicure and pedicure procedures",
+        "outcome": "I can identify the key ideas in simple manicure and pedicure procedures and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1774,9 +2342,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 10,
     "topic": "Introduction to Makeup",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Makeup and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning and types of makeup; makeup tools and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning and types of makeup; makeup tools",
+        "outcome": "I can identify the key ideas in meaning and types of makeup; makeup tools and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1787,9 +2357,11 @@
     "subjectName": "BEAUTY AND COSMETOLOGY",
     "sequenceNumber": 11,
     "topic": "Simple Makeup Techniques",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain simple Makeup Techniques and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in application of facial powder, lip gloss, eyebrow shaping (theory only) and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Application of facial powder, lip gloss, eyebrow shaping (theory only)",
+        "outcome": "I can identify the key ideas in application of facial powder, lip gloss, eyebrow shaping (theory only) and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 61
   },
@@ -1800,9 +2372,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 1,
     "topic": "Introduction to Computer Hardware & GSM Repairs",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Computer Hardware & GSM Repairs and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in meaning, importance, career opportunities and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Meaning, importance, career opportunities",
+        "outcome": "I can identify the key ideas in meaning, importance, career opportunities and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1813,9 +2387,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 2,
     "topic": "History of Computers & GSM",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain history of Computers & GSM and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in development of computers and mobile phones and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Development of computers and mobile phones",
+        "outcome": "I can identify the key ideas in development of computers and mobile phones and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1826,9 +2402,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 3,
     "topic": "Basic Computer Hardware Components",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain basic Computer Hardware Components and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in input, output, processing, storage devices and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Input, output, processing, storage devices",
+        "outcome": "I can identify the key ideas in input, output, processing, storage devices and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1839,9 +2417,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 4,
     "topic": "Identification of GSM Components",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain identification of GSM Components and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in screen, keypad, battery, SIM, circuit board and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Screen, keypad, battery, SIM, circuit board",
+        "outcome": "I can identify the key ideas in screen, keypad, battery, SIM, circuit board and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1852,9 +2432,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 6,
     "topic": "Safety Precautions in Workshop",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain safety Precautions in Workshop and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in handling tools, electricity, ESD safety and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Handling tools, electricity, ESD safety",
+        "outcome": "I can identify the key ideas in handling tools, electricity, ESD safety and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1865,9 +2447,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 8,
     "topic": "Tools for Computer & GSM Repairs",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain tools for Computer & GSM Repairs and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in screwdrivers, testers, soldering iron, pliers and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Screwdrivers, testers, soldering iron, pliers",
+        "outcome": "I can identify the key ideas in screwdrivers, testers, soldering iron, pliers and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1878,9 +2462,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 9,
     "topic": "Peripheral Devices",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain peripheral Devices and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in printers, scanners, flash drives and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Printers, scanners, flash drives",
+        "outcome": "I can identify the key ideas in printers, scanners, flash drives and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1891,9 +2477,11 @@
     "subjectName": "COMPUTER HARDWARE AND GSM REPAIRS",
     "sequenceNumber": 10,
     "topic": "Basic Care & Maintenance of Computer/GSM",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain basic Care & Maintenance of Computer/GSM and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in cleaning, charging, battery care and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": "Cleaning, charging, battery care",
+        "outcome": "I can identify the key ideas in cleaning, charging, battery care and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 64
   },
@@ -1904,9 +2492,11 @@
     "subjectName": "HORTICULTURE AND CROP PRODUCTION",
     "sequenceNumber": 1,
     "topic": "Introduction to Crop Production",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain introduction to Crop Production and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in  Importance of crop production to national economy and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": " Importance of crop production to national economy",
+        "outcome": "I can identify the key ideas in  Importance of crop production to national economy and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 67
   },
@@ -1917,9 +2507,11 @@
     "subjectName": "HORTICULTURE AND CROP PRODUCTION",
     "sequenceNumber": 2,
     "topic": "Farm Tools and Safety Measures",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain farm Tools and Safety Measures and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in  ommon farm tools and their uses  Maintenance of farm tools  Safety precautions on the farm  First aid and emergency procedures and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": " ommon farm tools and their uses  Maintenance of farm tools  Safety precautions on the farm  First aid and emergency procedures",
+        "outcome": "I can identify the key ideas in  ommon farm tools and their uses  Maintenance of farm tools  Safety precautions on the farm  First aid and emergency procedures and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 67
   },
@@ -1930,9 +2522,11 @@
     "subjectName": "HORTICULTURE AND CROP PRODUCTION",
     "sequenceNumber": 3,
     "topic": "Farmland Preparation Practices",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain farmland Preparation Practices and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in  Importance of farmland preparation  Stages: clearing, ploughing, harrowing, ridging  Farm layout and land demarcation  Tools used in each stage and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": " Importance of farmland preparation  Stages: clearing, ploughing, harrowing, ridging  Farm layout and land demarcation  Tools used in each stage",
+        "outcome": "I can identify the key ideas in  Importance of farmland preparation  Stages: clearing, ploughing, harrowing, ridging  Farm layout and land demarcation  Tools used in each stage and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 67
   },
@@ -1943,9 +2537,11 @@
     "subjectName": "HORTICULTURE AND CROP PRODUCTION",
     "sequenceNumber": 4,
     "topic": "Soil and Its Properties",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain soil and Its Properties and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in  Meaning and types of soil  Importance of soil to crop production  Physical properties: colour, texture, structure  Effects of soil on crop growth and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": " Meaning and types of soil  Importance of soil to crop production  Physical properties: colour, texture, structure  Effects of soil on crop growth",
+        "outcome": "I can identify the key ideas in  Meaning and types of soil  Importance of soil to crop production  Physical properties: colour, texture, structure  Effects of soil on crop growth and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 67
   },
@@ -1956,9 +2552,11 @@
     "subjectName": "HORTICULTURE AND CROP PRODUCTION",
     "sequenceNumber": 6,
     "topic": "Soil Texture and Structure",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain soil Texture and Structure and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in  Determining soil texture and structure  Importance of soil texture to crop type  Soil management practices  Soil testing (simple classroom activity) and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": " Determining soil texture and structure  Importance of soil texture to crop type  Soil management practices  Soil testing (simple classroom activity)",
+        "outcome": "I can identify the key ideas in  Determining soil texture and structure  Importance of soil texture to crop type  Soil management practices  Soil testing (simple classroom activity) and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 67
   },
@@ -1969,9 +2567,11 @@
     "subjectName": "HORTICULTURE AND CROP PRODUCTION",
     "sequenceNumber": 8,
     "topic": "Site Selection and Crop Types",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain site Selection and Crop Types and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in  Factors influencing site selection  Classification of crops based on lifespan  Types of crops (arable, horticultural, plantation)  Suitable sites for different crops and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": " Factors influencing site selection  Classification of crops based on lifespan  Types of crops (arable, horticultural, plantation)  Suitable sites for different crops",
+        "outcome": "I can identify the key ideas in  Factors influencing site selection  Classification of crops based on lifespan  Types of crops (arable, horticultural, plantation)  Suitable sites for different crops and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 67
   },
@@ -1982,9 +2582,11 @@
     "subjectName": "HORTICULTURE AND CROP PRODUCTION",
     "sequenceNumber": 9,
     "topic": "Crop Classification",
-    "outcome": "By the end of this lesson, JSS 1 learners should be able to explain crop Classification and demonstrate a related practical skill while following appropriate safety procedures.",
-    "objectives": [
-      "By the end of this lesson, learners should be able to identify the key ideas in  Food crops, cash crops, industrial crops  Annual, biennial, perennial crops  Importance of crop classification and carry out a related practical task while observing safety procedures."
+    "subtopicOutcomes": [
+      {
+        "subtopic": " Food crops, cash crops, industrial crops  Annual, biennial, perennial crops  Importance of crop classification",
+        "outcome": "I can identify the key ideas in  Food crops, cash crops, industrial crops  Annual, biennial, perennial crops  Importance of crop classification and carry out a related practical task while observing safety procedures."
+      }
     ],
     "sourcePage": 67
   }

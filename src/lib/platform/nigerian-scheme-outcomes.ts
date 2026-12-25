@@ -1,4 +1,5 @@
-import schemeOutcomeData from "@/lib/platform/data/jss1-first-term-scheme-outcomes.json";
+import firstTermOutcomeData from "@/lib/platform/data/jss1-first-term-scheme-outcomes.json";
+import secondTermOutcomeData from "@/lib/platform/data/jss1-second-term-scheme-outcomes.json";
 import type { SchemeClassLevel, SchemeTerm } from "@/lib/platform/types";
 
 type SchemeOutcomeEntry = {
@@ -12,7 +13,10 @@ type SchemeOutcomeEntry = {
   sourcePage: number | null;
 };
 
-const outcomes = schemeOutcomeData as Record<string, SchemeOutcomeEntry>;
+const outcomes = {
+  ...(firstTermOutcomeData as Record<string, SchemeOutcomeEntry>),
+  ...(secondTermOutcomeData as Record<string, SchemeOutcomeEntry>),
+};
 
 function key(classLevel: SchemeClassLevel, term: SchemeTerm, subjectSlug: string, sequenceNumber: number) {
   return `${classLevel}|${term}|${subjectSlug}|${sequenceNumber}`;
@@ -29,10 +33,12 @@ export function getNigerianSchemeLearningGoals(
   return entry ? { subtopicOutcomes: entry.subtopicOutcomes } : null;
 }
 
-export function getNigerianSchemeOutcomeCount() {
-  return Object.keys(outcomes).length;
+export function getNigerianSchemeOutcomeCount(term?: SchemeTerm) {
+  const entries = Object.values(outcomes);
+  return term ? entries.filter((entry) => entry.term === term).length : entries.length;
 }
 
-export function getNigerianSchemeSubtopicOutcomeCount() {
-  return Object.values(outcomes).reduce((total, entry) => total + entry.subtopicOutcomes.length, 0);
+export function getNigerianSchemeSubtopicOutcomeCount(term?: SchemeTerm) {
+  const entries = Object.values(outcomes).filter((entry) => !term || entry.term === term);
+  return entries.reduce((total, entry) => total + entry.subtopicOutcomes.length, 0);
 }

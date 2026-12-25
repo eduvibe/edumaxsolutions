@@ -11,7 +11,17 @@ The outcome and objective wording is EduMax-authored from the supplied topic/sub
 Regenerate it from the checked-in scheme seed batches with:
 
 ```sh
-python3 scripts/generate-jss1-first-term-outcomes.py
+python3 scripts/generate-jss1-scheme-outcomes.py
+```
+
+## Batch 3 — JSS1 Second Term scheme of work
+
+`jss1-second-term-scheme-outcomes.json` adds 259 first-person subtopic outcomes for 144 instructional topics across the same 18 subjects. Administrative weeks are excluded, and content rows that continue a previous week's blank topic are attached to that parent lesson rather than displayed as an empty week. Outcomes use the selected subtopic and specific curriculum skill, not a repeated “By the end of the lesson” template.
+
+Regenerate this term's batch with:
+
+```sh
+python3 scripts/generate-jss1-scheme-outcomes.py "Second Term"
 ```
 
 To regenerate after reviewing a new CSV:

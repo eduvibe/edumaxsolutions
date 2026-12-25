@@ -617,7 +617,7 @@ function mapTemplateRowToTemplate(row: DbRow): PresentationTemplate {
     id: String(pick(row, ["id"]) ?? ""),
     title: String(pick(row, ["title"]) ?? ""),
     description: String(pick(row, ["description"]) ?? ""),
-    subjectCategory: String(pick(row, ["subject_category", "subjectCategory"]) ?? "General"),
+    subjectCategory: String(pick(row, ["subject_category", "subjectCategory", "subject_slug"]) ?? "General"),
     subjectId: null,
     topicId: null,
     resourceType,
@@ -1862,7 +1862,7 @@ export async function createEssayQuestion(input: {
   return essay;
 }
 
-const TEMPLATE_SELECT = "id,title,description,subject_category,resource_type,lesson_number,file_url,preview_image_url,uploaded_by,date_uploaded,downloads";
+export const TEMPLATE_SELECT = "id,title,description,subject_slug,resource_type,lesson_number,file_url,preview_image_url,uploaded_by,date_uploaded,downloads";
 
 const cachedTemplateList = unstable_cache(
   async () => readOptionalSupabaseRelation("templates", async () => {
